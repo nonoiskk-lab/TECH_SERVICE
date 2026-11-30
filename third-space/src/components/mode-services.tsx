@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import Image from "next/image";
-import { THEATRE_PHOTO } from "@/config/images";
+import { SERVICE_PHOTOS } from "@/config/images";
 import { ModeBadge } from "./mode-badge";
 import { CreatorScene, PodcastScene, RoomScene } from "./illustrations";
 
@@ -58,15 +58,24 @@ export function ModeServices({ items, labels }: { items: ServiceItem[]; labels: 
         {shown.map((s) => (
           <article key={s.id} className="ts-card ts-service-card flex flex-col p-6 pt-7" data-mode={s.mode} data-testid="service-card">
             <div className="-mx-6 -mt-7 mb-5 overflow-hidden" style={{ aspectRatio: "16 / 9" }} data-testid="service-cover">
-              {s.mode === "theatre" ? (
-                THEATRE_PHOTO ? (
-                  <div className="relative h-full w-full">
-                    <Image src={THEATRE_PHOTO.src} alt={THEATRE_PHOTO.alt} fill sizes="(min-width: 768px) 380px, 100vw" className="object-cover" />
-                  </div>
-                ) : (
-                  <RoomScene className="h-full w-full" />
-                )
-              ) : s.mode === "podcast" ? <PodcastScene className="h-full w-full" /> : <CreatorScene className="h-full w-full" />}
+              {SERVICE_PHOTOS[s.mode].photo ? (
+                <div className="relative h-full w-full">
+                  <Image
+                    src={SERVICE_PHOTOS[s.mode].photo!.src}
+                    alt={SERVICE_PHOTOS[s.mode].photo!.alt}
+                    fill
+                    sizes="(min-width: 768px) 380px, 100vw"
+                    className="object-cover"
+                    style={{ objectPosition: SERVICE_PHOTOS[s.mode].focus }}
+                  />
+                </div>
+              ) : s.mode === "theatre" ? (
+                <RoomScene className="h-full w-full" />
+              ) : s.mode === "podcast" ? (
+                <PodcastScene className="h-full w-full" />
+              ) : (
+                <CreatorScene className="h-full w-full" />
+              )}
             </div>
             <p className="t-overline flex items-center gap-2" style={{ color: `var(--ts-mode-${s.mode}-text)` }}>
               <ModeBadge mode={s.mode} className="h-7 w-7 shrink-0" />

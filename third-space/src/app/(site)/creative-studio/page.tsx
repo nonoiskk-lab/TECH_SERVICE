@@ -9,7 +9,8 @@ import { tl } from "@/i18n";
 import { bookingDates } from "@/lib/booking-dates";
 import { flowEnv } from "@/lib/flow-env";
 import { BulletList, PackageCard, PageHeader, Section } from "@/components/ui";
-import { CreatorScene } from "@/components/illustrations";
+import { PhotoBand } from "@/components/photo-band";
+import { STUDIO_PHOTO } from "@/config/images";
 import { BookingFlow } from "@/components/booking-flow";
 import { EnquiryForm } from "@/components/enquiry-form";
 import { currentCustomer } from "@/server/customer-auth";
@@ -27,7 +28,12 @@ export default async function CreativeStudioPage() {
   const purposes = enquiryPurposes.filter((p) => !p.gated || isLegalGateOpen()).map((p) => ({ id: p.id, label: tl(p.label, locale) }));
   return (
     <>
-      <PageHeader eyebrow={c.eyebrow} title={c.title} intro={c.intro} art={<CreatorScene className="h-full w-full" />} />
+      <PageHeader eyebrow={c.eyebrow} title={c.title} intro={c.intro} />
+      {STUDIO_PHOTO && (
+        <Section className="!pb-0">
+          <PhotoBand photo={STUDIO_PHOTO} testId="studio-photo" />
+        </Section>
+      )}
       <Section title={c.usesTitle} id="uses">
         <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
           <div className="ts-card p-6">

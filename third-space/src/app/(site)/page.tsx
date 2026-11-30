@@ -2,7 +2,7 @@ import Link from "next/link";
 import { enquiryPurposes, isLegalGateOpen } from "@/config/site";
 import { bookablePackages, fromPrice, getPackage } from "@/config/packages";
 import Image from "next/image";
-import { THEATRE_PHOTO } from "@/config/images";
+import { SERVICE_PHOTOS } from "@/config/images";
 import { HeroMedia } from "@/components/hero-media";
 import { ModeServices, type ServiceItem } from "@/components/mode-services";
 import { durationText, priceLabel } from "@/lib/session";
@@ -164,14 +164,14 @@ export default async function Home() {
       {/* 4. Experience rows: illustration + dark panel, alternating sides (the reference's split feature rows). */}
       <div id="picker">
         {[
-          { id: "watch", n: h.exp[0].n, title: h.exp[0].title, text: gateOpen ? h.exp[0].text : t.home.pickWatchClosed, href: "/private-theatre", Art: RoomScene, Icon: ScreenIcon, soon: !gateOpen },
-          { id: "create", n: h.exp[1].n, title: h.exp[1].title, text: h.exp[1].text, href: "/podcast-studio", Art: PodcastScene, Icon: MicIcon, soon: false },
-          { id: "creative", n: h.exp[2].n, title: h.exp[2].title, text: h.exp[2].text, href: "/creative-studio", Art: CreatorScene, Icon: CameraIcon, soon: false },
+          { id: "watch", n: h.exp[0].n, title: h.exp[0].title, text: gateOpen ? h.exp[0].text : t.home.pickWatchClosed, href: "/private-theatre", Art: RoomScene, Icon: ScreenIcon, soon: !gateOpen, photo: SERVICE_PHOTOS.theatre.photo ? SERVICE_PHOTOS.theatre : null },
+          { id: "create", n: h.exp[1].n, title: h.exp[1].title, text: h.exp[1].text, href: "/podcast-studio", Art: PodcastScene, Icon: MicIcon, soon: false, photo: SERVICE_PHOTOS.podcast.photo ? SERVICE_PHOTOS.podcast : null },
+          { id: "creative", n: h.exp[2].n, title: h.exp[2].title, text: h.exp[2].text, href: "/creative-studio", Art: CreatorScene, Icon: CameraIcon, soon: false, photo: SERVICE_PHOTOS.studio.photo ? SERVICE_PHOTOS.studio : null },
         ].map((x, i) => (
           <section key={x.id} className="grid md:grid-cols-2" data-testid={`pick-${x.id}`}>
-            {x.id === "watch" && THEATRE_PHOTO ? (
-              <div className={`relative min-h-[280px] overflow-hidden md:min-h-[460px] ${i % 2 === 1 ? "md:order-2" : ""}`} data-testid="pick-watch-photo">
-                <Image src={THEATRE_PHOTO.src} alt={THEATRE_PHOTO.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-[60%_50%]" />
+            {x.photo ? (
+              <div className={`relative min-h-[280px] overflow-hidden md:min-h-[460px] ${i % 2 === 1 ? "md:order-2" : ""}`} data-testid={`pick-${x.id}-photo`}>
+                <Image src={x.photo.photo!.src} alt={x.photo.photo!.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" style={{ objectPosition: x.photo.focus }} />
               </div>
             ) : (
               <div aria-hidden="true" className={`min-h-[280px] overflow-hidden md:min-h-[460px] ${i % 2 === 1 ? "md:order-2" : ""}`}>

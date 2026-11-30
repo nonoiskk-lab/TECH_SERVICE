@@ -174,3 +174,12 @@ Used on: home Service Card (theatre cover, 16:9), home "Private Theatre" experie
 Quality note: the supplied file is 560x315, so it was upscaled to 1120x620. It is fine at card size and acceptable as a 960 px band, but it is soft on large or high-density screens. For the final site, supply the same picture at 1600x900 or larger (or a real photo) and re-run `scripts/make-theatre-image.mjs` (or replace the WebP).
 
 Not yet placed (no image slot exists there today): Pricing cards, Book-flow package cards, per-page share image for the theatre page. Candidates once approved.
+
+## 12. Podcast and Content Creation pictures placed (2026-11-30)
+
+| Service | Picture | Where | Crop focus (frames narrower than 16:9) |
+|---|---|---|---|
+| Podcast | two armchairs, two boom-arm microphones, mixer | home Podcast card cover, home "Podcast Studio" row, `/podcast-studio` band, `/podcast-studio-in-dhanbad` band | centre (symmetrical, both microphones stay in view) |
+| Content Creation (Studio) | creator at the desk, camera, ring light, softbox | home Content Creation card cover, home "Creative Studio" row, `/creative-studio` band | 72% from the left (keeps creator, laptop and ring light; trims the camera at the far left first) |
+
+Config: `PODCAST_PHOTO`, `STUDIO_PHOTO`, `SERVICE_PHOTOS` in `src/config/images.ts`. A test (`e2e/assets.spec.ts`) checks that the two pictures are never swapped. Not changed: `/creator-plans`, Pricing and Book-flow (no image slot there). The site stays orange and white; the pictures carry their own dark and red tones, so keep other surrounding UI light.

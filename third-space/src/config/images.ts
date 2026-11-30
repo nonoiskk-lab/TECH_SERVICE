@@ -31,3 +31,32 @@ export const THEATRE_PHOTO = {
   height: 620,
   alt: "Private theatre room at THIRD SPACE with a large screen, plush orange seating and a snack table.",
 } as Photo | null;
+
+/**
+ * Podcast Studio room, 1600x853 WebP (two armchairs, two boom-arm microphones, mixer). AI-generated concept image, supplied by the
+ * owner on 2026-11-30; the generator watermark was cropped off. Used for the Podcast service only. See docs/ASSET_LICENCES.md.
+ */
+export const PODCAST_PHOTO = {
+  src: "/images/podcast/third-space-podcast.webp",
+  width: 1600,
+  height: 853,
+  alt: "Podcast studio at THIRD SPACE with two armchairs, boom-arm microphones, headphones and a mixing desk on a round table.",
+} as Photo | null;
+
+/**
+ * Content Creation (creative) studio, 1600x900 WebP (creator at the desk with laptop and microphone, camera on a tripod, ring light, softbox).
+ * AI-generated concept image supplied by the owner on 2026-11-30. Used for the Content Creation / Creative Studio service only.
+ */
+export const STUDIO_PHOTO = {
+  src: "/images/studio/third-space-studio.webp",
+  width: 1600,
+  height: 900,
+  alt: "Content creation studio at THIRD SPACE: a creator recording at a desk with a microphone and laptop, with a camera, ring light and studio lighting.",
+} as Photo | null;
+
+/** Photo and crop focus per service, for covers and rows. `focus` is the CSS object-position used when the frame is narrower than 16:9. */
+export const SERVICE_PHOTOS: Record<"theatre" | "podcast" | "studio", { photo: Photo | null; focus: string }> = {
+  theatre: { photo: THEATRE_PHOTO, focus: "60% 50%" },
+  podcast: { photo: PODCAST_PHOTO, focus: "50% 50%" }, // symmetrical: both microphones stay in the centre
+  studio: { photo: STUDIO_PHOTO, focus: "72% 50%" }, // keeps the creator, laptop and ring light; trims the camera at the far left first
+};

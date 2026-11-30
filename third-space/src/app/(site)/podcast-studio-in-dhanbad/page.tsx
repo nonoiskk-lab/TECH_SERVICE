@@ -3,6 +3,7 @@ import { packages } from "@/config/packages";
 import { getDict } from "@/lib/locale";
 import { podcastSeo } from "@/i18n/seo";
 import { publicBusiness } from "@/lib/business";
+import { PODCAST_PHOTO } from "@/config/images";
 import { SeoPage } from "@/components/seo-page";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,6 +23,7 @@ export default async function PodcastSeoPage() {
       pkgs={packages.filter((p) => p.mode === "create")}
       ctaHref="/podcast-studio#estimator"
       hoursLabel={publicBusiness(locale).hoursLabel}
+      photo={PODCAST_PHOTO}
     />
   );
 }

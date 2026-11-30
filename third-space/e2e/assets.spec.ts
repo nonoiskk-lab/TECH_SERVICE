@@ -89,6 +89,28 @@ test.describe("brand assets", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
+  test("podcast and content-creation pictures sit with the right service and are never swapped", async ({ page }) => {
+    await page.goto("/");
+    const src = async (loc: ReturnType<typeof page.locator>) => decodeURIComponent((await loc.getAttribute("src")) ?? "");
+    const cards = page.getByTestId("service-card");
+    expect(await src(cards.nth(1).getByTestId("service-cover").locator("img"))).toContain("third-space-podcast");
+    expect(await src(cards.nth(2).getByTestId("service-cover").locator("img"))).toContain("third-space-studio");
+    expect(await src(page.getByTestId("pick-create-photo").locator("img"))).toContain("third-space-podcast");
+    expect(await src(page.getByTestId("pick-creative-photo").locator("img"))).toContain("third-space-studio");
+    for (const [path, id, name] of [
+      ["/podcast-studio", "podcast-photo", "third-space-podcast"],
+      ["/creative-studio", "studio-photo", "third-space-studio"],
+      ["/podcast-studio-in-dhanbad", "seo-photo", "third-space-podcast"],
+    ] as const) {
+      await page.goto(path);
+      const img = page.getByTestId(id).locator("img");
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), path).toBe(true);
+      expect(await src(img)).toContain(name);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `no overflow on ${path}`).toBe(true);
+    }
+  });
+
   test("404 page shows the illustration and a way home", async ({ page }) => {
     const res = await page.goto("/no-such-page-xyz");
     expect(res?.status()).toBe(404);
