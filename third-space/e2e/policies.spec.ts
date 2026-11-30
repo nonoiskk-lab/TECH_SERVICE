@@ -2,8 +2,6 @@ import { expect, test } from "@playwright/test";
 import { isOpen } from "./helpers";
 
 test("policy pages show version 2.0, the full master policy and each addendum", async ({ page }, info) => {
-  await page.goto("/");
-  await expect(page.getByTestId("adults-only")).toHaveText("18+ only");
   await page.goto("/policies");
   await expect(page.getByTestId("policy-version").first()).toContainText("Version 2.0");
   await expect(page.getByTestId("easy-summary")).toContainText("Strict 18+ venue");

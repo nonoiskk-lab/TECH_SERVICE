@@ -53,8 +53,6 @@ export const hi: Dict = {
     metaTitle: "THIRD SPACE, Dhanbad: podcast studio aur private room",
     metaDescription:
       "Dhanbad me podcast studio lagbhag ek minute me book karein. Price dekhiye, slot chuniye aur online chhota advance dijiye.",
-    launch: "Opening 25 Nov 2026, shaam 6 baje",
-    adultsOnly: "Sirf 18+",
     heroLine: "Dhanbad ka private experience aur creator destination: apno ke liye private theatre aur aapki awaaz ke liye studio.",
     heroCtaBook: "Price aur slot dekhiye",
     heroCtaVisit: "Room free me dekhne aaiye",

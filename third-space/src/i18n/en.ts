@@ -55,8 +55,6 @@ export const en = {
     metaTitle: "THIRD SPACE, Dhanbad: podcast studio and private room",
     metaDescription:
       "Book a podcast studio session in Dhanbad in about a minute. See the price, pick a slot and pay a small advance online.",
-    launch: "Opening 25 Nov 2026, 6 PM",
-    adultsOnly: "18+ only",
     heroLine: "Dhanbad\u2019s private experience and creator destination: a private theatre for your people and a studio for your voice.",
     heroCtaBook: "See prices and slots",
     heroCtaVisit: "Visit the room for free",
