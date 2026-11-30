@@ -19,3 +19,15 @@ export const HERO_PHOTO = {
 
 /** Two small overlap tiles on the hero (4:3, 640x480): podcast desk and creative studio. */
 export const HERO_TILES: { podcast: Photo | null; studio: Photo | null } = { podcast: null, studio: null };
+
+/**
+ * Private theatre room, 16:9, 1120x620 WebP. AI-generated concept image (not a photograph of the venue); the screen content was
+ * replaced with a neutral sunset because the supplied picture showed a trademarked film character. See docs/ASSET_LICENCES.md.
+ * Used on: home Service Card and "Watch" row, /private-theatre and /private-theatre-in-dhanbad (only when the Legal Gate is open).
+ */
+export const THEATRE_PHOTO = {
+  src: "/images/theatre/third-space-theatre.webp",
+  width: 1120,
+  height: 620,
+  alt: "Private theatre room at THIRD SPACE with a large screen, plush orange seating and a snack table.",
+} as Photo | null;

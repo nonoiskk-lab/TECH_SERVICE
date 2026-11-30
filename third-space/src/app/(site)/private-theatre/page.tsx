@@ -8,7 +8,8 @@ import { getDict } from "@/lib/locale";
 import { tl } from "@/i18n";
 import { formatINR } from "@/lib/pricing";
 import { PackageCard, PageHeader, Section } from "@/components/ui";
-import { RoomScene } from "@/components/illustrations";
+import { PhotoBand } from "@/components/photo-band";
+import { THEATRE_PHOTO } from "@/config/images";
 import { TrackOnView } from "@/components/client-bits";
 import { activeTitles } from "@/server/titles";
 import { durationText, resolveSession } from "@/lib/session";
@@ -51,7 +52,12 @@ export default async function WatchPage() {
   const titles = await activeTitles();
   return (
     <>
-      <PageHeader title={t.watch.title} intro={t.watch.intro} art={<RoomScene className="h-full w-full" />} />
+      <PageHeader title={t.watch.title} intro={t.watch.intro} />
+      {THEATRE_PHOTO && (
+        <Section className="!pb-0">
+          <PhotoBand photo={THEATRE_PHOTO} testId="theatre-photo" />
+        </Section>
+      )}
       <Section>
         <div className="grid gap-4 md:grid-cols-2">
           {watchPkgs.map((p) => (

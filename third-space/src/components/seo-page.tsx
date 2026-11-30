@@ -5,6 +5,8 @@ import type { Locale, Package } from "@/config/site";
 import { formatINR } from "@/lib/pricing";
 import { priceLabel } from "@/lib/session";
 import { Container, Faq, HowItWorks, PageHeader, Section, durationLabel } from "./ui";
+import type { Photo } from "@/config/images";
+import { PhotoBand } from "./photo-band";
 import { JsonLd, faqLd } from "./json-ld";
 
 export function SeoPage({
@@ -16,6 +18,7 @@ export function SeoPage({
   pkgs,
   ctaHref,
   hoursLabel,
+  photo,
 }: {
   t: Dict;
   locale: Locale;
@@ -25,10 +28,16 @@ export function SeoPage({
   pkgs: Package[];
   ctaHref: string;
   hoursLabel: string;
+  photo?: Photo | null;
 }) {
   return (
     <>
       <PageHeader title={title} intro={intro} />
+      {photo && (
+        <Section className="!pb-0">
+          <PhotoBand photo={photo} testId="seo-photo" />
+        </Section>
+      )}
       <Section>
         <div className="ts-card overflow-x-auto p-5">
           <table className="w-full text-left text-sm">

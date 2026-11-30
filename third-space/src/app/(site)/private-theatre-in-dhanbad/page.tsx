@@ -5,6 +5,7 @@ import { packages } from "@/config/packages";
 import { getDict } from "@/lib/locale";
 import { theatreSeo } from "@/i18n/seo";
 import { publicBusiness } from "@/lib/business";
+import { THEATRE_PHOTO } from "@/config/images";
 import { SeoPage } from "@/components/seo-page";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,6 +28,7 @@ export default async function TheatreSeoPage() {
       pkgs={packages.filter((p) => p.mode === "watch")}
       ctaHref="/private-theatre"
       hoursLabel={publicBusiness(locale).hoursLabel}
+      photo={THEATRE_PHOTO}
     />
   );
 }

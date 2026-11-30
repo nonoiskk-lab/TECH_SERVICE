@@ -56,6 +56,28 @@ test.describe("brand assets", () => {
     await expect(page.getByTestId("hero-book")).toHaveAttribute("href", "/book");
   });
 
+  test("private theatre picture: home card and row always; theatre pages only when the Legal Gate is open", async ({ page }) => {
+    await page.goto("/");
+    const open = (await page.locator("body").getAttribute("data-gate")) === "open";
+    const cardImg = page.getByTestId("service-card").first().getByTestId("service-cover").locator("img");
+    await expect(cardImg).toHaveAttribute("alt", /private theatre room/i);
+    const rowImg = page.getByTestId("pick-watch-photo").locator("img");
+    await rowImg.scrollIntoViewIfNeeded();
+    await expect.poll(() => rowImg.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    await page.goto("/private-theatre");
+    if (open) {
+      const photo = page.getByTestId("theatre-photo").locator("img");
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+      await page.goto("/private-theatre-in-dhanbad");
+      await expect(page.getByTestId("seo-photo")).toBeVisible();
+    } else {
+      await expect(page.getByTestId("watch-closed")).toBeVisible();
+      await expect(page.getByTestId("theatre-photo")).toHaveCount(0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
   test("404 page shows the illustration and a way home", async ({ page }) => {
     const res = await page.goto("/no-such-page-xyz");
     expect(res?.status()).toBe(404);

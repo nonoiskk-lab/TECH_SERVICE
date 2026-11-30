@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { enquiryPurposes, isLegalGateOpen } from "@/config/site";
 import { bookablePackages, fromPrice, getPackage } from "@/config/packages";
+import Image from "next/image";
+import { THEATRE_PHOTO } from "@/config/images";
 import { HeroMedia } from "@/components/hero-media";
 import { ModeServices, type ServiceItem } from "@/components/mode-services";
 import { durationText, priceLabel } from "@/lib/session";
@@ -167,9 +169,15 @@ export default async function Home() {
           { id: "creative", n: h.exp[2].n, title: h.exp[2].title, text: h.exp[2].text, href: "/creative-studio", Art: CreatorScene, Icon: CameraIcon, soon: false },
         ].map((x, i) => (
           <section key={x.id} className="grid md:grid-cols-2" data-testid={`pick-${x.id}`}>
-            <div aria-hidden="true" className={`min-h-[280px] overflow-hidden md:min-h-[460px] ${i % 2 === 1 ? "md:order-2" : ""}`}>
-              <x.Art className="h-full w-full object-cover" />
-            </div>
+            {x.id === "watch" && THEATRE_PHOTO ? (
+              <div className={`relative min-h-[280px] overflow-hidden md:min-h-[460px] ${i % 2 === 1 ? "md:order-2" : ""}`} data-testid="pick-watch-photo">
+                <Image src={THEATRE_PHOTO.src} alt={THEATRE_PHOTO.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover object-[60%_50%]" />
+              </div>
+            ) : (
+              <div aria-hidden="true" className={`min-h-[280px] overflow-hidden md:min-h-[460px] ${i % 2 === 1 ? "md:order-2" : ""}`}>
+                <x.Art className="h-full w-full object-cover" />
+              </div>
+            )}
             <div className="ts-band-dark relative flex flex-col justify-center gap-5 px-6 py-14 sm:px-12 lg:px-20">
               <span className="ts-icon !bg-white/15 !text-white">
                 <x.Icon className="h-7 w-7" />

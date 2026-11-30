@@ -166,3 +166,11 @@ How to place them: copy the files into `third-space/public/img/home/`, then set 
 `public/images/hero/third-space-hero.webp` (1600x900, WebP q85, 224 KB; master kept in `design-assets/hero/`). It is an **AI-generated concept visual**, registered in `docs/ASSET_LICENCES.md`; replace it with a real photo after the shoot (same slot in `src/config/images.ts`). The earlier arch-and-tiles composition (section 9) stays in the code as the fallback when no photo is set.
 
 Presentation: clean rounded rectangle (32 px, 24 px on phones), thin orange ring, soft shadow, no overlays. Phones show a 4:3 crop positioned at 42% so the podcast desk, the studio set and the screen all stay in view; from 640 px up the whole 16:9 picture is shown. On wide screens the picture extends up to 96 px toward the page edge, so the text and both buttons keep their original width.
+
+## 11. Private theatre picture placements (2026-11-30)
+
+Used on: home Service Card (theatre cover, 16:9), home "Private Theatre" experience row (left half), `/private-theatre` and `/private-theatre-in-dhanbad` (wide band under the title). The two theatre pages show it only when the Legal Gate is open; with the gate closed they keep the "coming soon" text only. Config: `THEATRE_PHOTO` in `src/config/images.ts`.
+
+Quality note: the supplied file is 560x315, so it was upscaled to 1120x620. It is fine at card size and acceptable as a 960 px band, but it is soft on large or high-density screens. For the final site, supply the same picture at 1600x900 or larger (or a real photo) and re-run `scripts/make-theatre-image.mjs` (or replace the WebP).
+
+Not yet placed (no image slot exists there today): Pricing cards, Book-flow package cards, per-page share image for the theatre page. Candidates once approved.
