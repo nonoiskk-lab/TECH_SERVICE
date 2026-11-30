@@ -5,8 +5,17 @@
  */
 export type Photo = { src: string; width: number; height: number; alt: string };
 
-/** Home hero, right side. 4:5 portrait, 1080x1350, theatre room wide in warm light, screen glow in the upper half. */
-export const HERO_PHOTO: Photo | null = null;
+/**
+ * Home hero, right side. One unified interior (private theatre, podcast studio, creative studio), 16:9, 1600x900 WebP.
+ * NOTE: this picture is AI-generated (a concept visual), not a photograph of the venue. See docs/ASSET_LICENCES.md.
+ * Replace it with a real photo of the room after the shoot (same slot, same file name or a new path here).
+ */
+export const HERO_PHOTO = {
+  src: "/images/hero/third-space-hero.webp",
+  width: 1600,
+  height: 900,
+  alt: "THIRD SPACE experience featuring a private theatre, podcast recording studio and creative content production setup.",
+} as Photo | null;
 
 /** Two small overlap tiles on the hero (4:3, 640x480): podcast desk and creative studio. */
 export const HERO_TILES: { podcast: Photo | null; studio: Photo | null } = { podcast: null, studio: null };

@@ -160,3 +160,9 @@ The hero now has a **doorway-arch frame** (same shape as the logo door), one mai
 | Tile 2 (right, upper) | Creative studio: backdrop and light, or a ring light with a phone | 640x480 (4:3) | Fills the tile | `HERO_TILES.studio` |
 
 How to place them: copy the files into `third-space/public/img/home/`, then set the path, size and alt text in `src/config/images.ts`. Until a value is set, the original illustration shows in the same frame, so the page never breaks and never presents a drawing as the real room. Check after placing: no horizontal scroll, LCP under 2.5 s on a throttled phone, and the heading stays readable (the photo is on the right only).
+
+## 10. Home hero now uses the owner's three-in-one concept image (2026-11-30)
+
+`public/images/hero/third-space-hero.webp` (1600x900, WebP q85, 224 KB; master kept in `design-assets/hero/`). It is an **AI-generated concept visual**, registered in `docs/ASSET_LICENCES.md`; replace it with a real photo after the shoot (same slot in `src/config/images.ts`). The earlier arch-and-tiles composition (section 9) stays in the code as the fallback when no photo is set.
+
+Presentation: clean rounded rectangle (32 px, 24 px on phones), thin orange ring, soft shadow, no overlays. Phones show a 4:3 crop positioned at 42% so the podcast desk, the studio set and the screen all stay in view; from 640 px up the whole 16:9 picture is shown. On wide screens the picture extends up to 96 px toward the page edge, so the text and both buttons keep their original width.

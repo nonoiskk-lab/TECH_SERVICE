@@ -33,6 +33,29 @@ test.describe("brand assets", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
+  test("hero shows the three-in-one interior, loaded, with alt text, rounded, uncropped from tablet up, no overflow", async ({ page }) => {
+    await page.goto("/");
+    const media = page.getByTestId("hero-media");
+    await expect(media).toHaveAttribute("data-photo", "real");
+    const img = media.locator("img");
+    await expect(img).toHaveAttribute("alt", /private theatre, podcast recording studio and creative content/i);
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    const frame = media.locator("> div").first();
+    expect(await frame.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(24);
+    for (const width of [360, 390, 430, 768, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `no overflow at ${width}`).toBe(true);
+      const box = await media.boundingBox();
+      expect(box && box.width > 300, `hero image wide enough at ${width}`).toBe(true);
+    }
+    // from 640 px the whole 16:9 picture is shown (no crop)
+    await page.setViewportSize({ width: 1024, height: 800 });
+    const b = await frame.boundingBox();
+    expect(b && Math.abs(b.width / b.height - 16 / 9) < 0.05).toBe(true);
+    // both hero buttons stay, with their links unchanged
+    await expect(page.getByTestId("hero-book")).toHaveAttribute("href", "/book");
+  });
+
   test("404 page shows the illustration and a way home", async ({ page }) => {
     const res = await page.goto("/no-such-page-xyz");
     expect(res?.status()).toBe(404);
