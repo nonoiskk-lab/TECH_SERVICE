@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.describe("brand assets", () => {
   test("icons, apple icon, share image and manifest are served", async ({ request }) => {
-    for (const path of ["/icon-192.png", "/icon-512.png", "/icon-512-maskable.png", "/brand/logo-mark.svg", "/brand/logo-mark-white.svg", "/brand/logo-mark-ink.svg", "/brand/logo-mark-on-orange.svg"]) {
+    for (const path of ["/icon-192.png", "/icon-512.png", "/icon-512-maskable.png", "/brand/third-space-logo.svg", "/brand/third-space-logo-white.svg", "/brand/third-space-logo-512.png"]) {
       const r = await request.get(path);
       expect(r.status(), path).toBe(200);
     }
@@ -15,6 +15,17 @@ test.describe("brand assets", () => {
     expect(m.background_color).toBe("#FFFFFF");
     expect(m.theme_color).toBe("#FF7A1A");
     expect(m.icons.some((i: { purpose?: string }) => i.purpose === "maskable")).toBe(true);
+  });
+
+  test("official logo is in the header and footer, loads, and links home", async ({ page }) => {
+    await page.goto("/");
+    const head = page.locator("header").first().locator('img[src*="third-space-logo"]');
+    await expect(head).toHaveCount(1);
+    await expect.poll(() => head.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+    const box = await head.boundingBox();
+    expect(box && box.width >= 44 && Math.abs(box.width - box.height) < 1).toBe(true);
+    await expect(page.getByRole("link", { name: "THIRD SPACE home" }).first()).toHaveAttribute("href", "/");
+    await expect(page.getByTestId("site-footer").locator('img[src*="third-space-logo"]')).toHaveCount(1);
   });
 
   test("head links the icons and the share image", async ({ page }) => {

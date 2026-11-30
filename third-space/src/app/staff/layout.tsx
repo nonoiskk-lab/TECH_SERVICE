@@ -13,7 +13,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
       <header className="ts-topbar ts-glass">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-2">
           <Link href="/staff" className="flex min-h-11 items-center gap-2">
-            <Wordmark />
+            <Wordmark size="h-11 w-11" />
             <span className="rounded-full border border-line px-2 text-xs text-muted">Staff</span>
           </Link>
           <form action={logoutAction} className="flex items-center gap-2 text-sm">

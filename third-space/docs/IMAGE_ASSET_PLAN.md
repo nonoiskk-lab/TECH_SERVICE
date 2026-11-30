@@ -191,3 +191,7 @@ All of these are original vector work made from the existing doorway mark. They 
 | Empty / error art | `EmptyArt`, `ErrorArt` ready, not yet placed on screens | `src/components/state-art.tsx` |
 
 Tests: `e2e/assets.spec.ts` (icons, share image, manifest, head links, covers and badges, no overflow, 404 art). Still open: L1/L3 final wordmark files (need the owner's logo), L11 email/WhatsApp header (providers not connected), per-route share images, every real photo in section 2.
+
+## 11. Official logo placed (2026-11-30)
+
+The owner supplied the final logo (black circle badge with the microphone as the "I" of THIRD, sound waves above and a waveform below). It replaces the placeholder doorway mark everywhere: site header (56 px phone, 68 px desktop), footer (96 px), admin and staff headers, admin login, favicon (on a white disc), apple icon, PWA icons (192, 512, maskable), share image, manifest and structured data (`logo`, `image`). Because the logo already contains the name, it is used alone, with "THIRD SPACE home" as the accessible link name. Items L1, L2, L4 (one colour: the logo itself), L5 (white), L7, L8, L9, L10 are done. Still open: L3 stacked version (the badge itself is already stacked), L6 on-orange (use the white version), L11 email and WhatsApp header (providers not connected), L12 usage sheet. The logo is black only, as supplied; it is not recoloured to orange.

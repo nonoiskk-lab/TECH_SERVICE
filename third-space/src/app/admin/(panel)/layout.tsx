@@ -38,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="sticky top-0 z-30 border-b border-line bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2">
           <Link href="/admin" className="flex min-h-11 items-center gap-2">
-            <Wordmark />
+            <Wordmark size="h-11 w-11" />
             <span className="rounded-full border border-line px-2 text-xs text-faint">Admin</span>
           </Link>
           <form action={logoutAction} className="flex items-center gap-2 text-sm">

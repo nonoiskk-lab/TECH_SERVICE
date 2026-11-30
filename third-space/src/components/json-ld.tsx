@@ -17,6 +17,8 @@ export function localBusinessLd(biz: PublicBusiness) {
     "@id": `${biz.url}/#business`,
     name: biz.name,
     url: biz.url,
+    logo: `${biz.url}/brand/third-space-logo-512.png`,
+    image: `${biz.url}/opengraph-image`,
     address: {
       "@type": "PostalAddress",
       streetAddress: biz.address,

@@ -4,7 +4,8 @@ Every image, icon and font on the site is listed here: source, licence and conse
 
 | Asset | File | Source | Licence / status | Consent needed |
 |---|---|---|---|---|
-| Logo mark and colourways | `public/brand/logo-mark*.svg`, `src/app/icon.svg`, PNG icons | Original vector work for this project (placeholder until the owner supplies the final logo) | Project-owned | No |
+| **THIRD SPACE logo (official)** | master `design-assets/brand/third-space-logo-master.webp` (1254x1254, black on white); vector trace `public/brand/third-space-logo.svg` and `-white.svg` (script `scripts/make-logo.mjs`, 0.8% edge-pixel difference from the master); icons `public/icon-*.png`, `src/app/apple-icon.png`, `src/app/icon.svg`, `assets/og-logo.png`, `public/brand/third-space-logo-512.png` (script `scripts/make-icons.mjs`) | Supplied by the owner on 2026-11-30 | Owner's brand. Only change made: vector trace, a white one-colour version, and white or round backgrounds for icons. Colours and proportions are as supplied | No |
+| Earlier placeholder doorway mark | removed | Original placeholder, replaced by the official logo | n/a | No |
 | Illustrations (4 scenes, 404, empty, error) | `src/components/illustrations.tsx`, `state-art.tsx` | Original vector work | Project-owned | No |
 | Mode badges | `src/components/mode-badge.tsx` | Original vector work | Project-owned | No |
 | Decorative backgrounds | `public/backgrounds/*.svg` | Original vector work | Project-owned | No |

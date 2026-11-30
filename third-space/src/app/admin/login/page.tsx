@@ -12,7 +12,7 @@ export default async function LoginPage() {
   return (
     <div className="theme-light theme-light-root min-h-dvh">
     <main id="main" className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-4">
-      <Wordmark className="mb-6 text-2xl" />
+      <Wordmark className="mb-6" size="h-28 w-28" />
       {adminEnabled() ? (
         <ActionForm action={loginAction} submit="Log in" testId="admin-login">
           <label className="block">

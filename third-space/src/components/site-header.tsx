@@ -1,35 +1,33 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Dict } from "@/i18n";
 import type { Locale } from "@/config/site";
 import { LocaleToggle } from "./client-bits";
 
-/** Logo mark: a doorway in a gold circle (the "third place" between home and work). */
-const MARKS = {
-  primary: { circle: "#FF7A1A", door: "#1C1410", inner: "#FFFFFF", knob: "#FF7A1A" },
-  white: { circle: "#FFFFFF", door: "#A63500", inner: "#FFEEDD", knob: "#A63500" }, // on the deep-orange band
-  ink: { circle: "#1C1410", door: "#FFFFFF", inner: "#1C1410", knob: "#FFFFFF" }, // one colour
-  onOrange: { circle: "#1C1410", door: "#FF7A1A", inner: "#FFFFFF", knob: "#1C1410" }, // on the bright-orange band
-} as const;
-
-export function LogoMark({ className = "h-9 w-9", variant = "primary" }: { className?: string; variant?: keyof typeof MARKS }) {
-  const m = MARKS[variant];
+/**
+ * The official THIRD SPACE logo (owner-supplied, traced to vector: public/brand/third-space-logo*.svg).
+ * It already contains the name, so it is used on its own; the surrounding link carries the accessible name.
+ * "white" is the one-colour version for dark or orange bands.
+ */
+export function BrandLogo({ className = "h-12 w-12", tone = "ink" }: { className?: string; tone?: "ink" | "white" }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <circle cx="32" cy="32" r="30" fill={m.circle} />
-      <path d="M20 50V30a12 12 0 0 1 24 0v20z" fill={m.door} />
-      <path d="M26 50V32a6 6 0 0 1 12 0v18z" fill={m.inner} />
-      <circle cx="35" cy="41" r="1.6" fill={m.knob} />
-    </svg>
+    <Image
+      src={tone === "white" ? "/brand/third-space-logo-white.svg" : "/brand/third-space-logo.svg"}
+      alt=""
+      width={1254}
+      height={1254}
+      unoptimized
+      priority
+      className={`shrink-0 ${className}`}
+    />
   );
 }
 
-export function Wordmark({ className = "" }: { className?: string }) {
+export function Wordmark({ className = "", tone = "ink", size = "h-14 w-14 sm:h-[4.25rem] sm:w-[4.25rem]" }: { className?: string; tone?: "ink" | "white"; size?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 whitespace-nowrap font-sans text-base font-medium tracking-[0.08em] sm:text-lg ${className}`}>
-      <LogoMark className="h-8 w-8 sm:h-9 sm:w-9" />
-      <span>
-        THIRD<span className="text-warm"> SPACE</span>
-      </span>
+    <span className={`inline-flex items-center ${className}`}>
+      <BrandLogo className={size} tone={tone} />
+      <span className="sr-only">THIRD SPACE</span>
     </span>
   );
 }
