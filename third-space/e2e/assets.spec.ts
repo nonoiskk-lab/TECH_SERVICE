@@ -28,7 +28,8 @@ test.describe("brand assets", () => {
     const cards = page.getByTestId("service-card");
     await expect(cards).toHaveCount(3);
     await expect(page.getByTestId("service-cover")).toHaveCount(3);
-    await expect(page.getByTestId("mode-badge")).toHaveCount(3);
+    await expect(cards.getByTestId("mode-badge")).toHaveCount(3);
+    await expect(page.getByTestId("hero-media")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 

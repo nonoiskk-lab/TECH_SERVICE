@@ -148,3 +148,15 @@ Not allowed: a generated picture presented as the real room, real equipment, rea
 2. Day 1 evening: candid people shots with consenting guests, celebration decor.
 3. Designer: final logo set, 7 remaining illustrations, per-page share images.
 4. After upload: we place them (service covers, hero, package thumbnails, gallery) and re-run every test.
+
+## 9. Home hero, right side: the exact composition (built 2026-11-30)
+
+The hero now has a **doorway-arch frame** (same shape as the logo door), one main picture and two small overlap tiles, each with its mode badge.
+
+| Slot | Photo to supply | Size | How it is cropped | Config |
+|---|---|---|---|---|
+| Main arch | Theatre room wide, warm light, screen glow in the upper half, seats in the lower half, orange cushion or lamp as the accent | 1080x1350 (4:5 portrait) | Arch cuts the top corners and the label bar covers the bottom 40 px: keep the subject in the middle 70%, leave the top corners and the bottom edge empty | `HERO_PHOTO` in `src/config/images.ts` |
+| Tile 1 (bottom left) | Podcast desk with two mics, tidy | 640x480 (4:3) | Fills the tile | `HERO_TILES.podcast` |
+| Tile 2 (right, upper) | Creative studio: backdrop and light, or a ring light with a phone | 640x480 (4:3) | Fills the tile | `HERO_TILES.studio` |
+
+How to place them: copy the files into `third-space/public/img/home/`, then set the path, size and alt text in `src/config/images.ts`. Until a value is set, the original illustration shows in the same frame, so the page never breaks and never presents a drawing as the real room. Check after placing: no horizontal scroll, LCP under 2.5 s on a throttled phone, and the heading stays readable (the photo is on the right only).

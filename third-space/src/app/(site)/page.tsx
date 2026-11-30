@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { enquiryPurposes, isLegalGateOpen } from "@/config/site";
 import { bookablePackages, fromPrice, getPackage } from "@/config/packages";
+import { HeroMedia } from "@/components/hero-media";
 import { ModeServices, type ServiceItem } from "@/components/mode-services";
 import { durationText, priceLabel } from "@/lib/session";
 import { PriceList } from "@/components/price-list";
@@ -108,14 +109,7 @@ export default async function Home() {
             </div>
             <p className="mt-4 text-[13px] text-faint">{h.helper}</p>
           </div>
-          <div aria-hidden="true" className="relative mx-auto w-full max-w-[520px]">
-            <Sparkle className="absolute -top-2 right-10 z-10 h-14 w-14 text-gold" />
-            <Sparkle className="absolute right-0 top-16 z-10 h-7 w-7 text-gold/70" />
-            <div className="ts-blob aspect-[5/4] w-full">
-              <RoomScene className="h-full w-full" />
-            </div>
-            <span className="absolute -bottom-3 left-6 h-4 w-4 rounded-full border-2 border-text bg-bg" />
-          </div>
+          <HeroMedia labels={{ theatre: t.home.modeTheatre, podcast: t.home.modePodcast, studio: t.home.modeStudio }} />
         </Container>
       </section>
 
