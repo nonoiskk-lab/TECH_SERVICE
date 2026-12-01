@@ -4,9 +4,9 @@ import { acceptTerms, addTitle, chooseDate, fillDetailsAndVerify, firstAvailable
 test.describe("Legal Gate closed", () => {
   test.beforeEach(({}, info) => test.skip(isOpen(info), "closed-gate only"));
 
-  test("home says Podcast Studio is bookable; theatre is coming soon", async ({ page }) => {
+  test("home shows no banner; theatre is coming soon", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByTestId("gate-banner")).toContainText("Podcast Studio is bookable now");
+    await expect(page.getByTestId("gate-banner")).toHaveCount(0);
     await expect(page.getByTestId("pick-watch")).toContainText("Coming soon");
     await expect(page.getByTestId("from-price")).toHaveText("₹799"); // minimum booking price
   });

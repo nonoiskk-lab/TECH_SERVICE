@@ -56,7 +56,6 @@ export const hi: Dict = {
     heroLine: "Dhanbad ka private experience aur creator destination: apno ke liye private theatre aur aapki awaaz ke liye studio.",
     heroCtaBook: "Price aur slot dekhiye",
     heroCtaVisit: "Room free me dekhne aaiye",
-    gateClosedBanner: "Podcast Studio abhi bookable hai. Private room jald khulega.",
     pickerTitle: "Aap kya karna chahte hain?",
     pickWatch: "Private Theatre",
     pickWatchOpen: "5 logon tak ke liye private room, recliners aur dumdaar sound ke saath.",

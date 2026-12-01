@@ -58,7 +58,6 @@ export const en = {
     heroLine: "Dhanbad\u2019s private experience and creator destination: a private theatre for your people and a studio for your voice.",
     heroCtaBook: "See prices and slots",
     heroCtaVisit: "Visit the room for free",
-    gateClosedBanner: "Podcast Studio is bookable now. The private room opens soon.",
     pickerTitle: "What do you want to do?",
     pickWatch: "Private Theatre",
     pickWatchOpen: "A private room for up to 5 people, with recliners and big sound.",

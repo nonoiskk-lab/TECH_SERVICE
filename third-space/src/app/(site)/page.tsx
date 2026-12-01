@@ -90,11 +90,6 @@ export default async function Home() {
             <p className="mt-3 text-xs uppercase tracking-[0.2em] text-faint" data-testid="endorsement">
               {t.pages.endorsement}
             </p>
-            {!gateOpen && (
-              <p className="ts-card mt-6 inline-block px-4 py-3 text-sm font-medium" data-testid="gate-banner">
-                {t.home.gateClosedBanner}
-              </p>
-            )}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/book" className="ts-btn ts-btn-primary ts-btn-lg" data-testid="hero-book">
                 {t.home.heroCtaBook} · {t.common.from} {from}
