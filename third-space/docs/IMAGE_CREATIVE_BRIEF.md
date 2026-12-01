@@ -195,3 +195,7 @@ Birthday & Anniversary was removed from: the header navigation (desktop and menu
 ## 14. Private theatre sections now use the sign picture (2026-12-01)
 
 The private theatre picture on the home Service Card, the home "Private Theatre" row, `/private-theatre` and `/private-theatre-in-dhanbad` is now the 1600x900 picture with the THIRD SPACE sign (the same file as the gallery, so it downloads once). It replaces the earlier 560 px picture, which was removed. The owner sent the version with a real film title card on the screen twice; it is never published, and the neutral sunset screen is built in by `scripts/make-gallery-images.mjs`. To show a title on the screen later, use an owned or licensed title card.
+
+## 15. Home "INSIDE THIRD SPACE": the private theatre as the wide feature (2026-12-01)
+
+On the home page the "INSIDE THIRD SPACE" section now shows the private theatre at its natural 16:9 proportions across the full content width (1166 px wide on desktop, uncropped), with the podcast and creative studio side by side below (4:3). All three have a caption; the alt text of the theatre is "Inside THIRD SPACE private theatre featuring premium recliner seating, a large cinematic screen and immersive warm lighting." The gallery page keeps its own layout. The film title card on the screen stays replaced by a neutral sunset (see section 14).

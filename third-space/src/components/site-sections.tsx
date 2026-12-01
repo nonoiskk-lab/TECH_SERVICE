@@ -5,35 +5,36 @@ import { GALLERY_SHOTS } from "@/config/images";
 import { ModeBadge } from "@/components/mode-badge";
 
 /**
- * Gallery: the three venue pictures as an editorial layout (one wide feature, then two squares), each with a short caption and its mode badge.
- * `compact` is the home-page version: one row of three 4:3 tiles. Space is reserved by aspect boxes (no layout shift); only the first picture
- * of the full gallery loads eagerly, the rest are lazy.
+ * Gallery: the three venue pictures as an editorial layout: one wide 16:9 feature (the private theatre, shown at its natural proportions, not cropped),
+ * then podcast and creative studio side by side. Each has its mode badge and a short caption. `compact` is the home-page version
+ * ("INSIDE THIRD SPACE"): same layout, with the two studio pictures at 4:3 so the section stays short. Space is reserved by aspect boxes (no layout
+ * shift); only the first picture of the full gallery page loads eagerly, everything else is lazy.
  */
 export function GalleryShowcase({ t, compact = false }: { t: Dict; compact?: boolean }) {
   const caption = t.pages.galleryCaptions;
   const names = { theatre: t.nav.watch, podcast: t.nav.create, studio: t.nav.creative };
   return (
-    <div className={compact ? "grid gap-4 md:grid-cols-3" : "grid gap-5 md:grid-cols-2"} data-testid="gallery-showcase">
+    <div className="grid gap-5 text-left md:grid-cols-2" data-testid="gallery-showcase">
       {GALLERY_SHOTS.map((g, i) => {
-        const feature = !compact && i === 0;
+        const feature = i === 0;
         return (
           <figure key={g.id} className={`ts-card group overflow-hidden ${feature ? "md:col-span-2" : ""}`} data-testid={`gallery-${g.id}`}>
-            <div className={`relative w-full overflow-hidden ${compact ? "aspect-[4/3]" : feature ? "aspect-video" : "aspect-square"}`}>
+            <div className={`relative w-full overflow-hidden ${feature ? "aspect-video" : compact ? "aspect-[4/3]" : "aspect-square"}`}>
               <Image
                 src={g.photo.src}
                 alt={g.photo.alt}
                 fill
-                priority={feature}
-                sizes={compact ? "(min-width: 768px) 380px, 100vw" : feature ? "(min-width: 1280px) 1168px, 100vw" : "(min-width: 1280px) 576px, (min-width: 768px) 50vw, 100vw"}
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                style={{ objectPosition: compact ? g.focus : "50% 50%" }}
+                priority={feature && !compact}
+                sizes={feature ? "(min-width: 1280px) 1168px, 100vw" : "(min-width: 1280px) 576px, (min-width: 768px) 50vw, 100vw"}
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                style={{ objectPosition: "50% 50%" }}
               />
             </div>
             <figcaption className="flex items-start gap-3 p-4 sm:p-5">
               <ModeBadge mode={g.id} className="mt-0.5 h-8 w-8 shrink-0" />
               <span>
                 <span className="block font-semibold">{names[g.id]}</span>
-                {!compact && <span className="mt-0.5 block text-sm text-muted">{caption[g.id]}</span>}
+                <span className="mt-0.5 block text-sm text-muted">{caption[g.id]}</span>
               </span>
             </figcaption>
           </figure>

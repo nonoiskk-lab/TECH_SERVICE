@@ -130,6 +130,12 @@ test.describe("brand assets", () => {
     // home keeps a compact version of the same three
     await page.goto("/");
     await expect(page.locator("#gallery").getByTestId("gallery-showcase").locator("figure")).toHaveCount(3);
+    // INSIDE THIRD SPACE: the private theatre is the wide feature at its natural 16:9 proportions
+    const theatre = page.locator("#gallery").getByTestId("gallery-theatre");
+    await theatre.scrollIntoViewIfNeeded();
+    const frame = await theatre.locator("img").locator("xpath=..").boundingBox();
+    expect(frame && frame.width > 340 && Math.abs(frame.width / frame.height - 16 / 9) < 0.05).toBe(true);
+    await expect(theatre.locator("img")).toHaveAttribute("alt", /private theatre featuring premium recliner seating, a large cinematic screen/i);
   });
 
   test("Birthday & Anniversary is gone from the navigation, footer, home and sitemap", async ({ page, request }) => {

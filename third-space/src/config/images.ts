@@ -30,7 +30,7 @@ export const THEATRE_PHOTO = {
   src: "/images/gallery/third-space-theatre-sign.webp",
   width: 1600,
   height: 900,
-  alt: "Private theatre at THIRD SPACE: a lit THIRD SPACE sign on the wall, leather recliners, a large screen and a table with popcorn and drinks.",
+  alt: "Inside THIRD SPACE private theatre featuring premium recliner seating, a large cinematic screen and immersive warm lighting.",
 } as Photo | null;
 
 /**
@@ -77,7 +77,7 @@ export const GALLERY_SHOTS: GalleryShot[] = [
       src: "/images/gallery/third-space-theatre-sign.webp",
       width: 1600,
       height: 900,
-      alt: "Private theatre at THIRD SPACE: a lit THIRD SPACE sign on the wall, leather recliners, a large screen and a table with popcorn and drinks.",
+      alt: "Inside THIRD SPACE private theatre featuring premium recliner seating, a large cinematic screen and immersive warm lighting.",
     },
   },
   {
