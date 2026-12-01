@@ -21,15 +21,16 @@ export const HERO_PHOTO = {
 export const HERO_TILES: { podcast: Photo | null; studio: Photo | null } = { podcast: null, studio: null };
 
 /**
- * Private theatre room, 16:9, 1120x620 WebP. AI-generated concept image (not a photograph of the venue); the screen content was
- * replaced with a neutral sunset because the supplied picture showed a trademarked film character. See docs/ASSET_LICENCES.md.
- * Used on: home Service Card and "Watch" row, /private-theatre and /private-theatre-in-dhanbad (only when the Legal Gate is open).
+ * Private theatre room, 16:9, 1600x900 WebP, with the lit THIRD SPACE sign on the wall. AI-generated concept image supplied by the owner
+ * (not a photograph of the venue). The supplied picture showed a real film title card (film name and an actor's likeness) on the screen;
+ * that area is replaced with a neutral sunset in scripts/make-gallery-images.mjs. See docs/ASSET_LICENCES.md.
+ * Used on: home Service Card and "Watch" row, /private-theatre and /private-theatre-in-dhanbad (only when the Legal Gate is open), and the gallery.
  */
 export const THEATRE_PHOTO = {
-  src: "/images/theatre/third-space-theatre.webp",
-  width: 1120,
-  height: 620,
-  alt: "Private theatre room at THIRD SPACE with a large screen, plush orange seating and a snack table.",
+  src: "/images/gallery/third-space-theatre-sign.webp",
+  width: 1600,
+  height: 900,
+  alt: "Private theatre at THIRD SPACE: a lit THIRD SPACE sign on the wall, leather recliners, a large screen and a table with popcorn and drinks.",
 } as Photo | null;
 
 /**
@@ -56,7 +57,7 @@ export const STUDIO_PHOTO = {
 
 /** Photo and crop focus per service, for covers and rows. `focus` is the CSS object-position used when the frame is narrower than 16:9. */
 export const SERVICE_PHOTOS: Record<"theatre" | "podcast" | "studio", { photo: Photo | null; focus: string }> = {
-  theatre: { photo: THEATRE_PHOTO, focus: "60% 50%" },
+  theatre: { photo: THEATRE_PHOTO, focus: "42% 50%" }, // keeps the sign on the left and most of the screen
   podcast: { photo: PODCAST_PHOTO, focus: "50% 50%" }, // symmetrical: both microphones stay in the centre
   studio: { photo: STUDIO_PHOTO, focus: "72% 50%" }, // keeps the creator, laptop and ring light; trims the camera at the far left first
 };

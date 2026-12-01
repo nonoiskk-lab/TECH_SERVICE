@@ -71,7 +71,7 @@ test.describe("brand assets", () => {
     await page.goto("/");
     const open = (await page.locator("body").getAttribute("data-gate")) === "open";
     const cardImg = page.getByTestId("service-card").first().getByTestId("service-cover").locator("img");
-    await expect(cardImg).toHaveAttribute("alt", /private theatre room/i);
+    await expect(cardImg).toHaveAttribute("alt", /private theatre/i);
     const rowImg = page.getByTestId("pick-watch-photo").locator("img");
     await rowImg.scrollIntoViewIfNeeded();
     await expect.poll(() => rowImg.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);

@@ -191,3 +191,7 @@ Gallery (`/gallery`, and a compact row on the home page under "THIRD SPACE KE AN
 The theatre picture had a real film title card on its screen; it was replaced with a neutral sunset (see `ASSET_LICENCES.md`).
 
 Birthday & Anniversary was removed from: the header navigation (desktop and menu), the footer, the home page promo card and the sitemap. Not removed: the `/celebrations` page itself (reachable by direct URL, redirect `/celebrate` still works), the celebration packages on Pricing and in the booking flow, and the admin settings. Those are booking features; removing them is a separate decision for the owner.
+
+## 14. Private theatre sections now use the sign picture (2026-12-01)
+
+The private theatre picture on the home Service Card, the home "Private Theatre" row, `/private-theatre` and `/private-theatre-in-dhanbad` is now the 1600x900 picture with the THIRD SPACE sign (the same file as the gallery, so it downloads once). It replaces the earlier 560 px picture, which was removed. The owner sent the version with a real film title card on the screen twice; it is never published, and the neutral sunset screen is built in by `scripts/make-gallery-images.mjs`. To show a title on the screen later, use an owned or licensed title card.
