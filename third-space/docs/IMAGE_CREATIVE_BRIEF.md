@@ -183,3 +183,11 @@ Not yet placed (no image slot exists there today): Pricing cards, Book-flow pack
 | Content Creation (Studio) | creator at the desk, camera, ring light, softbox | home Content Creation card cover, home "Creative Studio" row, `/creative-studio` band | 72% from the left (keeps creator, laptop and ring light; trims the camera at the far left first) |
 
 Config: `PODCAST_PHOTO`, `STUDIO_PHOTO`, `SERVICE_PHOTOS` in `src/config/images.ts`. A test (`e2e/assets.spec.ts`) checks that the two pictures are never swapped. Not changed: `/creator-plans`, Pricing and Book-flow (no image slot there). The site stays orange and white; the pictures carry their own dark and red tones, so keep other surrounding UI light.
+
+## 13. Gallery page and the removal of Birthday & Anniversary (2026-12-01)
+
+Gallery (`/gallery`, and a compact row on the home page under "THIRD SPACE KE ANDAR"): three pictures, each showing the lit THIRD SPACE sign. Layout: one wide 16:9 feature (private theatre, loaded eagerly), then two squares (podcast studio, creative studio), each in a card with its mode badge and a one-line caption. Home uses three 4:3 tiles with per-picture crop focus. Admin-added photos (Content panel) still appear below the set. The illustration placeholders and the "coming soon" and "as they are taken" texts were removed.
+
+The theatre picture had a real film title card on its screen; it was replaced with a neutral sunset (see `ASSET_LICENCES.md`).
+
+Birthday & Anniversary was removed from: the header navigation (desktop and menu), the footer, the home page promo card and the sitemap. Not removed: the `/celebrations` page itself (reachable by direct URL, redirect `/celebrate` still works), the celebration packages on Pricing and in the booking flow, and the admin settings. Those are booking features; removing them is a separate decision for the owner.

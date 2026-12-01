@@ -60,3 +60,43 @@ export const SERVICE_PHOTOS: Record<"theatre" | "podcast" | "studio", { photo: P
   podcast: { photo: PODCAST_PHOTO, focus: "50% 50%" }, // symmetrical: both microphones stay in the centre
   studio: { photo: STUDIO_PHOTO, focus: "72% 50%" }, // keeps the creator, laptop and ring light; trims the camera at the far left first
 };
+
+/**
+ * Gallery set: three pictures, each with the THIRD SPACE sign on the wall. AI-generated concept images supplied by the owner on 2026-12-01
+ * (not photographs of the venue). The theatre picture originally showed a film title card and an actor's likeness on the screen; that area
+ * was replaced with a neutral sunset (scripts/make-gallery-images.mjs). See docs/ASSET_LICENCES.md.
+ * `focus` is the CSS object-position used when a frame crops the picture (compact home row, 4:3).
+ */
+export type GalleryShot = { id: "theatre" | "podcast" | "studio"; photo: Photo; focus: string };
+export const GALLERY_SHOTS: GalleryShot[] = [
+  {
+    id: "theatre",
+    focus: "40% 50%",
+    photo: {
+      src: "/images/gallery/third-space-theatre-sign.webp",
+      width: 1600,
+      height: 900,
+      alt: "Private theatre at THIRD SPACE: a lit THIRD SPACE sign on the wall, leather recliners, a large screen and a table with popcorn and drinks.",
+    },
+  },
+  {
+    id: "podcast",
+    focus: "50% 50%",
+    photo: {
+      src: "/images/gallery/third-space-podcast-sign.webp",
+      width: 1254,
+      height: 1254,
+      alt: "Podcast studio at THIRD SPACE: a round table with two boom-arm microphones, headphones and a mixer, two orange chairs and the THIRD SPACE sign on the wall.",
+    },
+  },
+  {
+    id: "studio",
+    focus: "50% 50%",
+    photo: {
+      src: "/images/gallery/third-space-creative-sign.webp",
+      width: 1254,
+      height: 1254,
+      alt: "Creative studio at THIRD SPACE: a camera on a tripod, a softbox, a ring light and a chair in front of the lit THIRD SPACE sign.",
+    },
+  },
+];

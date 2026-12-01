@@ -1,35 +1,54 @@
 import type { Dict } from "@/i18n";
 import type { GalleryItem, TestimonialItem } from "@/server/content";
-import { CelebrationScene, CreatorScene, PodcastScene, RoomScene } from "@/components/illustrations";
+import Image from "next/image";
+import { GALLERY_SHOTS } from "@/config/images";
+import { ModeBadge } from "@/components/mode-badge";
 
-const FALLBACK = [
-  { id: "podcast", Art: PodcastScene },
-  { id: "creator", Art: CreatorScene },
-  { id: "celebration", Art: CelebrationScene },
-  { id: "room", Art: RoomScene },
-];
-
-/** Photo grid; falls back to labelled illustrations until real photos are uploaded. */
-export function GalleryGrid({ images, t, limit }: { images: GalleryItem[]; t: Dict; limit?: number }) {
-  if (images.length === 0) {
-    return (
-      <div>
-        <p className="mb-4 text-sm text-faint" data-testid="gallery-empty">
-          {t.pages.galleryEmpty}
-        </p>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {FALLBACK.map(({ id, Art }) => (
-            <div key={id} aria-hidden="true" className="aspect-square overflow-hidden rounded-2xl border border-line">
-              <Art className="h-full w-full" />
+/**
+ * Gallery: the three venue pictures as an editorial layout (one wide feature, then two squares), each with a short caption and its mode badge.
+ * `compact` is the home-page version: one row of three 4:3 tiles. Space is reserved by aspect boxes (no layout shift); only the first picture
+ * of the full gallery loads eagerly, the rest are lazy.
+ */
+export function GalleryShowcase({ t, compact = false }: { t: Dict; compact?: boolean }) {
+  const caption = t.pages.galleryCaptions;
+  const names = { theatre: t.nav.watch, podcast: t.nav.create, studio: t.nav.creative };
+  return (
+    <div className={compact ? "grid gap-4 md:grid-cols-3" : "grid gap-5 md:grid-cols-2"} data-testid="gallery-showcase">
+      {GALLERY_SHOTS.map((g, i) => {
+        const feature = !compact && i === 0;
+        return (
+          <figure key={g.id} className={`ts-card group overflow-hidden ${feature ? "md:col-span-2" : ""}`} data-testid={`gallery-${g.id}`}>
+            <div className={`relative w-full overflow-hidden ${compact ? "aspect-[4/3]" : feature ? "aspect-video" : "aspect-square"}`}>
+              <Image
+                src={g.photo.src}
+                alt={g.photo.alt}
+                fill
+                priority={feature}
+                sizes={compact ? "(min-width: 768px) 380px, 100vw" : feature ? "(min-width: 1280px) 1168px, 100vw" : "(min-width: 1280px) 576px, (min-width: 768px) 50vw, 100vw"}
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                style={{ objectPosition: compact ? g.focus : "50% 50%" }}
+              />
             </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
+            <figcaption className="flex items-start gap-3 p-4 sm:p-5">
+              <ModeBadge mode={g.id} className="mt-0.5 h-8 w-8 shrink-0" />
+              <span>
+                <span className="block font-semibold">{names[g.id]}</span>
+                {!compact && <span className="mt-0.5 block text-sm text-muted">{caption[g.id]}</span>}
+              </span>
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Extra photos added by the owner in the admin panel (external URLs). Shows nothing when there are none. */
+export function GalleryGrid({ images, limit }: { images: GalleryItem[]; limit?: number }) {
+  if (images.length === 0) return null;
   const list = limit ? images.slice(0, limit) : images;
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3" data-testid="gallery">
+    <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3" data-testid="gallery">
       {list.map((g) => (
         // eslint-disable-next-line @next/next/no-img-element -- admin-supplied external URLs
         <img key={g.id} src={g.url} alt={g.alt} loading="lazy" className="aspect-square w-full rounded-2xl border border-line object-cover" />

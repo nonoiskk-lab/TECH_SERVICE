@@ -37,7 +37,6 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
     { href: "/private-theatre", label: t.nav.watch },
     { href: "/podcast-studio", label: t.nav.create },
     { href: "/creative-studio", label: t.nav.creative },
-    { href: "/celebrations", label: t.nav.celebrate },
     { href: "/pricing", label: t.nav.pricing },
   ];
   const more = [

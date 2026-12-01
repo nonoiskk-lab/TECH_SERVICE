@@ -111,6 +111,40 @@ test.describe("brand assets", () => {
     }
   });
 
+  test("gallery shows the three venue pictures with captions, no placeholder text, no overflow", async ({ page }) => {
+    await page.goto("/gallery");
+    const shots = page.getByTestId("gallery-showcase").locator("figure");
+    await expect(shots).toHaveCount(3);
+    for (const id of ["theatre", "podcast", "studio"]) {
+      const img = page.getByTestId(`gallery-${id}`).locator("img");
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), id).toBe(true);
+      await expect(img).toHaveAttribute("alt", /THIRD SPACE/);
+      // never stretched: displayed ratio matches the frame, and the image keeps object-fit cover
+      expect(await img.evaluate((i) => getComputedStyle(i).objectFit)).toBe("cover");
+    }
+    await expect(page.getByTestId("gallery-empty")).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText(/coming soon|illustrations show|as they are taken/i);
+    await expect(page.getByTestId("gallery-theatre").locator("figcaption")).toContainText("Private Theatre");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // home keeps a compact version of the same three
+    await page.goto("/");
+    await expect(page.locator("#gallery").getByTestId("gallery-showcase").locator("figure")).toHaveCount(3);
+  });
+
+  test("Birthday & Anniversary is gone from the navigation, footer, home and sitemap", async ({ page, request }) => {
+    await page.goto("/");
+    expect(await page.locator("header").innerHTML()).not.toMatch(/Birthday|\/celebrations/);
+    expect(await page.getByTestId("site-footer").innerHTML()).not.toMatch(/Birthday|\/celebrations/);
+    await expect(page.getByTestId("pick-celebrate")).toHaveCount(0);
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).not.toContain("/celebrations");
+    // the remaining navigation still works
+    for (const href of ["/podcast-studio", "/creative-studio", "/pricing", "/gallery"]) {
+      expect((await request.get(href)).status(), href).toBe(200);
+    }
+  });
+
   test("404 page shows the illustration and a way home", async ({ page }) => {
     const res = await page.goto("/no-such-page-xyz");
     expect(res?.status()).toBe(404);

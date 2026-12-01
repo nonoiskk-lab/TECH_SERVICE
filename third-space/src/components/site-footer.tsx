@@ -12,7 +12,6 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
     ["/private-theatre", t.nav.watch],
     ["/podcast-studio", t.nav.create],
     ["/creative-studio", t.nav.creative],
-    ["/celebrations", t.nav.celebrate],
     ["/pricing", t.nav.pricing],
     ["/creator-plans", t.nav.plans],
     ["/gallery", t.nav.gallery],

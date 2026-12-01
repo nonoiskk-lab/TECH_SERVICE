@@ -13,13 +13,13 @@ import { formatINR } from "@/lib/pricing";
 import { tl } from "@/i18n";
 import { Container, Faq, PackageCard, Section, Sparkle } from "@/components/ui";
 import { JsonLd, faqLd } from "@/components/json-ld";
-import { CakeIcon, CalendarIcon, CameraIcon, ClockIcon, LockIcon, MicIcon, ScreenIcon, ShieldIcon, UserIcon, WalletIcon } from "@/components/icons";
+import { CalendarIcon, CameraIcon, ClockIcon, LockIcon, MicIcon, ScreenIcon, ShieldIcon, UserIcon, WalletIcon } from "@/components/icons";
 import { CelebrationScene, CreatorScene, PodcastScene, RoomScene } from "@/components/illustrations";
 import { flowEnv } from "@/lib/flow-env";
 import { publicBusiness } from "@/lib/business";
 import { ensureCatalog } from "@/server/catalog";
 import { galleryImages, testimonials } from "@/server/content";
-import { GalleryGrid, MapEmbed, Testimonials } from "@/components/site-sections";
+import { GalleryGrid, GalleryShowcase, MapEmbed, Testimonials } from "@/components/site-sections";
 import { EnquiryForm } from "@/components/enquiry-form";
 
 /**
@@ -191,29 +191,6 @@ export default async function Home() {
             </div>
           </section>
         ))}
-        <Container>
-          <Link
-            href="/celebrations"
-            className="ts-card ts-card-hover relative my-10 flex items-center gap-4 overflow-hidden p-6"
-            data-testid="pick-celebrate"
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 hidden w-[520px] bg-cover bg-right bg-no-repeat sm:block"
-              style={{ backgroundImage: "url('/backgrounds/celebration-accent.svg')" }}
-            />
-            <span className="ts-icon relative">
-              <CakeIcon className="h-6 w-6" />
-            </span>
-            <span className="relative flex-1">
-              <span className="block text-2xl font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
-                {h.celebrateTitle}
-              </span>
-              <span className="block text-muted">{h.celebrateText}</span>
-            </span>
-            <span className="ts-btn ts-btn-ghost relative hidden sm:inline-flex">{t.common.learnMore}</span>
-          </Link>
-        </Container>
       </div>
 
       {/* 5. Dark feature band: eyebrow, centred heading, divider, two-column white cards with icon discs. */}
@@ -308,7 +285,8 @@ export default async function Home() {
 
       {/* 10. Gallery. */}
       <Section title={t.pages.galleryHome} id="gallery" className="ts-band-light" center>
-        <GalleryGrid images={photos} t={t} limit={6} />
+        <GalleryShowcase t={t} compact />
+        <GalleryGrid images={photos} limit={6} />
         <div className="mt-8 text-center">
           <Link href="/gallery" className="ts-btn ts-btn-dark">
             {t.nav.gallery}
