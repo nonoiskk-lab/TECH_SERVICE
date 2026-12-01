@@ -356,7 +356,7 @@ export const en = {
     amenitiesTitle: "Included with our packages",
     testimonialsTitle: "What guests say",
     locationTitle: "Find us",
-    galleryHome: "Inside THIRD SPACE",
+    galleryHome: "INSIDE THIRD SPACE",
     popularTitle: "Popular packages",
     bookCta: "Book your experience",
   },

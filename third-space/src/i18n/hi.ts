@@ -352,7 +352,7 @@ export const hi: Dict = {
     amenitiesTitle: "Packages me shaamil",
     testimonialsTitle: "Guests kya kehte hain",
     locationTitle: "Hum kahan hain",
-    galleryHome: "THIRD SPACE ke andar",
+    galleryHome: "THIRD SPACE KE ANDAR",
     popularTitle: "Popular packages",
     bookCta: "Apna experience book kijiye",
   },
