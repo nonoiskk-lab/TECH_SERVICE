@@ -136,7 +136,7 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
   background: var(--ts-bg-raised); border: 1px solid var(--ts-border-strong); color: var(--ts-text);
   font-size: var(--text-body-m); line-height: var(--lh-body-m);
 }
-.ts-input::placeholder { color: var(--ts-text-muted); opacity: 1; }
+.ts-input::placeholder { color: var(--p-taupe-700); opacity: 1; } /* stays softer than typed text */
 .ts-input:focus { border-color: var(--ts-ring); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ts-ring) 35%, transparent); }
 .ts-input[aria-invalid="true"] { border-color: var(--ts-danger); }
 .ts-prose p + p { margin-top: .75rem; }
@@ -159,8 +159,8 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 .ts-chip small { font-size: var(--text-caption); line-height: var(--lh-caption); font-weight: 400; color: var(--ts-text-muted); }
 .ts-chip[aria-pressed="true"], .ts-chip[data-selected="true"] { background: var(--ts-gold); border-color: var(--ts-gold); color: var(--ts-on-gold); box-shadow: var(--ts-glow-primary); }
 .ts-chip[aria-pressed="true"] small, .ts-chip[data-selected="true"] small { color: var(--ts-on-gold); }
-.ts-chip[data-status="booked"] { background: transparent; border-color: var(--ts-line); color: var(--ts-text-muted); text-decoration: line-through; cursor: not-allowed; }
-.ts-chip[data-status="held"] { background: transparent; border-style: dashed; border-color: var(--ts-border-strong); color: var(--ts-text-muted); cursor: not-allowed; }
+.ts-chip[data-status="booked"] { background: transparent; border-color: var(--ts-line); color: var(--p-taupe-700); text-decoration: line-through; cursor: not-allowed; }
+.ts-chip[data-status="held"] { background: transparent; border-style: dashed; border-color: var(--ts-border-strong); color: var(--p-taupe-700); cursor: not-allowed; }
 .ts-chip[data-status="past"], .ts-chip[disabled]:not([data-status]) { opacity: .5; cursor: not-allowed; }
 
 /* ---- Mode Tab: Current true/false, per mode colour ---- */

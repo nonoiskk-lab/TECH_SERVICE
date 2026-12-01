@@ -46,8 +46,8 @@
   --ts-line: var(--p-warm-300);
   --ts-border-strong: var(--p-taupe-500);
   --ts-text: var(--p-ink);
-  --ts-text-muted: var(--p-taupe-700);
-  --ts-text-faint: var(--p-taupe-700);
+  --ts-text-muted: var(--p-ink);   /* body copy under headings: black (owner request, 2026-12-01) */
+  --ts-text-faint: var(--p-ink);
   --ts-gold: var(--p-orange-500);            /* primary fill (name kept from v5) */
   --ts-gold-strong: var(--p-orange-400);     /* hover */
   --ts-gold-pressed: var(--p-orange-600);    /* pressed */
@@ -167,8 +167,8 @@
   --ts-line: var(--p-warm-300);
   --ts-border-strong: var(--p-taupe-500);
   --ts-text: var(--p-ink);
-  --ts-text-muted: var(--p-taupe-700);
-  --ts-text-faint: var(--p-taupe-700);
+  --ts-text-muted: var(--p-ink);   /* body copy under headings: black (owner request, 2026-12-01) */
+  --ts-text-faint: var(--p-ink);
   --ts-warm: var(--p-orange-800);
   --ts-warm-strong: var(--p-orange-800);
   --ts-ring: var(--p-orange-800);
@@ -178,8 +178,8 @@
 .ts-band-gold {
   --ts-bg: var(--p-orange-500);
   --ts-text: var(--p-ink);
-  --ts-text-muted: #3a1d08;
-  --ts-text-faint: #3a1d08;
+  --ts-text-muted: var(--p-ink);
+  --ts-text-faint: var(--p-ink);
   --ts-warm: var(--p-ink);
   --ts-line: rgba(28, 20, 16, 0.3);
   background: var(--ts-bg);

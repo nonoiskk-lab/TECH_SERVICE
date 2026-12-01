@@ -19,7 +19,7 @@ export default async function OpengraphImage() {
           <div style={{ display: "flex", marginTop: 28, fontSize: 64, fontWeight: 700, lineHeight: 1.1, color: "#1C1410" }}>
             Private Theatre &amp; Creator Studio
           </div>
-          <div style={{ display: "flex", marginTop: 24, fontSize: 32, color: "#6A5646" }}>Your Voice. Your Space. Your Story.</div>
+          <div style={{ display: "flex", marginTop: 24, fontSize: 32, color: "#1C1410" }}>Your Voice. Your Space. Your Story.</div>
           <div style={{ display: "flex", marginTop: 40, fontSize: 28, fontWeight: 600, color: "#1C1410" }}>Dhanbad, Jharkhand</div>
         </div>
         <div style={{ display: "flex", width: 330, background: "#A63500", alignItems: "center", justifyContent: "center" }}>

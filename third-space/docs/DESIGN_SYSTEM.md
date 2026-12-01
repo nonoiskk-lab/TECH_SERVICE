@@ -113,3 +113,7 @@ Defects found and fixed while building: grid column widened by the date strip (p
 - Customer-facing notification delivery is still only as real as the provider connection (none).
 - Real photography; the owner has not reviewed the dark theme on a real phone.
 - Enquiry owner on the bookings table (the plan lists it; leads have no owner field).
+
+## Update 2026-12-01: body copy under headings is black
+
+By the owner's request, `--ts-text-muted` and `--ts-text-faint` are now the ink colour (`#1c1410`) on white, warm-white, card and bright-orange surfaces (contrast about 17:1 or better). On the deep-orange band they stay light (`#ffe0cc`), because black on that orange would be unreadable. Placeholders in inputs and booked or held time slots keep the softer taupe (`--p-taupe-700`) so they still look different from typed text and available slots.
