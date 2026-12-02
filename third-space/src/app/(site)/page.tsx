@@ -12,7 +12,7 @@ import { getDict } from "@/lib/locale";
 import { faqItems } from "@/lib/faq";
 import { formatINR } from "@/lib/pricing";
 import { tl } from "@/i18n";
-import { Container, Faq, PackageCard, Section, Sparkle } from "@/components/ui";
+import { Container, Faq, Section, Sparkle } from "@/components/ui";
 import { JsonLd, faqLd } from "@/components/json-ld";
 import { CalendarIcon, CameraIcon, ClockIcon, LockIcon, MicIcon, ScreenIcon, ShieldIcon, UserIcon, WalletIcon } from "@/components/icons";
 import { CelebrationScene, CreatorScene, PodcastScene, RoomScene } from "@/components/illustrations";

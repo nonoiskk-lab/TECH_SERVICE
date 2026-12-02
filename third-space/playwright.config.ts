@@ -28,12 +28,33 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: { trace: "off" },
   projects: [
-    { name: "gate-closed", testIgnore: /live\.spec/, use: { ...use, baseURL: "http://localhost:3100" } },
-    { name: "gate-open", testIgnore: /live\.spec/, use: { ...use, baseURL: "http://localhost:3101" } },
+    { name: "gate-closed", testIgnore: /live\.spec|razorpay\.spec/, use: { ...use, baseURL: "http://localhost:3100" } },
+    { name: "gate-open", testIgnore: /live\.spec|razorpay\.spec/, use: { ...use, baseURL: "http://localhost:3101" } },
     // Settings of the live site without Razorpay keys or an SMS provider.
     { name: "live-mode", testMatch: /live\.spec/, use: { ...use, baseURL: "http://localhost:3102" } },
+    // Razorpay mode against a local stand-in for the Razorpay API (tests/stubs/razorpay-stub.mjs): the real adapter code makes real HTTP calls.
+    { name: "razorpay-stub", testMatch: /razorpay\.spec/, use: { ...use, baseURL: "http://localhost:3103" } },
   ],
   webServer: [
+    {
+      command: "node tests/stubs/razorpay-stub.mjs 3199",
+      url: "http://localhost:3199/__test/calls",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npx next start -p 3103",
+      url: "http://localhost:3103/api/public-config",
+      env: {
+        ...contactEnv,
+        THIRD_SPACE_LEGAL_GATE: "closed",
+        PAYMENTS_MODE: "mock",
+        RAZORPAY_KEY_ID: "rzp_test_stubkey",
+        RAZORPAY_KEY_SECRET: "stub-secret-for-tests",
+        RAZORPAY_API_BASE: "http://localhost:3199",
+        RAZORPAY_WEBHOOK_SECRET: "test-webhook-secret",
+      },
+      reuseExistingServer: !process.env.CI,
+    },
     {
       command: "npx next start -p 3100",
       url: "http://localhost:3100/api/public-config",

@@ -2,7 +2,11 @@
 
 Updated 2026-11-28. Companion documents: PRODUCT_REQUIREMENTS, SYSTEM_ARCHITECTURE, DESIGN_SYSTEM, DATABASE_SCHEMA, BOOKING_ENGINE, API_DOCUMENTATION, RAZORPAY_INTEGRATION, SECURITY_AUDIT, TESTING_REPORT, DEPLOYMENT_GUIDE, ASSUMPTIONS_AND_DECISIONS, RELEASE_CHECKLIST. Earlier discovery work: `docs/v4/`.
 
-## Latest (2026-12-02): website weakness audit
+## Latest (2026-12-02, later): payment section completed up to the point that needs keys
+
+Capture of authorised payments, `payment.authorized` and `refund.failed` webhooks, a secure-payment note, a local Razorpay stand-in with 11 unit tests (real HTTP) and 6 end-to-end tests (paid, authorised, window closed, wrong amount, failed, webhook chain), and `docs/RAZORPAY_TEST_MODE_CHECKLIST.md`. **Not done and cannot be done without the owner's Razorpay test keys:** the one run in Razorpay test mode that proves Razorpay accepts our requests. Live site stays pay-at-venue.
+
+## Earlier (2026-12-02): website weakness audit
 
 See `docs/WEBSITE_AUDIT_2026-12-02.md`: measured baseline, 11 weaknesses with evidence, what was fixed (home page 20% shorter on phones, honest messaging copy, SEO and share images, one accessibility defect, one fragile test) and what still needs the owner (real photos, WhatsApp and email, staging, legal approval, reviews).
 

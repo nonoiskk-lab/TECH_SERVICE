@@ -31,6 +31,8 @@ export type BookingFlowProps = {
   otpMode: "sms" | "mock" | "off";
   /** 0 when the site takes no online payment (whole amount paid at the venue). */
   advancePercent: number;
+  /** True only when real Razorpay keys are set: shows the secure-payment note. */
+  gateway?: boolean;
   /** Add-ons, tax, hold time and refund tiers from the admin-edited catalogue. */
   catalog: ClientCatalog;
   /** Details of the signed-in customer, used to prefill the form. */
@@ -919,6 +921,11 @@ export function BookingFlow(props: BookingFlowProps) {
                   ? t.book.confirmVenue.replace("{amount}", formatINR(quote?.total ?? 0))
                   : `${t.book.pay} ${formatINR(quote?.advance ?? 0)}`}
           </button>
+          {props.gateway && !isFree && advancePercent > 0 && (
+            <p className="text-center text-sm text-muted" data-testid="pay-trust">
+              {t.book.payTrust}
+            </p>
+          )}
         </section>
       </div>
 

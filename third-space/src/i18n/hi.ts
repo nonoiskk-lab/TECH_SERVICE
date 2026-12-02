@@ -291,6 +291,7 @@ export const hi: Dict = {
     consentPromotional: "THIRD SPACE apne promotion ke liye mere session ki photo, awaaz ya clip use kar sakta hai. (Terms se alag; mana kar sakte hain.)",
     consentMarketing: "Mujhe WhatsApp ya email par offers aur updates bhejiye.",
     paymentCancelled: "Payment poora nahi hua. Slot abhi bhi hold hai; dobara try kijiye.",
+    payTrust: "Razorpay se surakshit online payment: UPI, cards ya netbanking. Aapke card ki details hum nahi dekhte.",
   },
   confirmation: {
     metaTitle: "Booking confirm | THIRD SPACE",

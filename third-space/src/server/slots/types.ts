@@ -75,6 +75,11 @@ export interface PaymentService {
   refund(input: { paymentId: string; amount: number; receipt: string }): Promise<{ refundId: string; status: "pending" | "processed" | "failed" }>;
   /** Payments the gateway holds for an order (reconciliation). Amounts in paise. */
   listOrderPayments(orderId: string): Promise<GatewayPayment[]>;
+  /**
+   * After the guest pays: read the payment from the gateway, check it is for exactly `expectedAmount` paise in INR, and capture it if the
+   * gateway only authorised it (accounts with auto-capture off). Returns the gateway's own amount and currency for the final check.
+   */
+  settle?(paymentId: string, expectedAmount: number): Promise<{ ok: boolean; status?: GatewayPayment["status"]; amount?: number; currency?: string }>;
 }
 
 export type GatewayPayment = { id: string; status: "created" | "authorized" | "captured" | "refunded" | "failed"; amount: number; currency: string };

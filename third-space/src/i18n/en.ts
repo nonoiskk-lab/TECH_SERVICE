@@ -295,6 +295,7 @@ export const en = {
     consentPromotional: "THIRD SPACE may use photos, voice or clips from my session for its own promotion. (Separate from the terms; you can say no.)",
     consentMarketing: "Send me offers and updates on WhatsApp or email.",
     paymentCancelled: "Payment was not completed. Your slot is still held; try again.",
+    payTrust: "Secure online payment by Razorpay: UPI, cards or netbanking. We never see your card details.",
   },
   confirmation: {
     metaTitle: "Booking confirmed | THIRD SPACE",

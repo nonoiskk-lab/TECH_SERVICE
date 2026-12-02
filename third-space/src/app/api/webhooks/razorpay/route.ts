@@ -1,13 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { db } from "@/server/db";
-import { confirmPayment } from "@/server/slots";
+import { confirmPayment, paymentService } from "@/server/slots";
 import { ensureCatalog } from "@/server/catalog";
 import { notifyBooking } from "@/server/notify";
 import { audit } from "@/server/audit";
 
 /**
  * Razorpay webhook (Dashboard → Webhooks → this URL, secret = RAZORPAY_WEBHOOK_SECRET).
- * Events: payment.captured, payment.failed, refund.processed.
+ * Events: payment.authorized (captured here when the account does not auto-capture), payment.captured, payment.failed, refund.processed, refund.failed.
  * Verifies X-Razorpay-Signature on the raw body and ignores repeated event ids.
  */
 export async function POST(req: Request) {
@@ -58,7 +58,15 @@ type WebhookEvent = {
 async function handleEvent(evt: WebhookEvent) {
   await ensureCatalog();
   const payment = evt.payload?.payment?.entity;
-  if (evt.event === "payment.captured" && payment) {
+  if (evt.event === "payment.authorized" && payment) {
+    // Accounts with auto-capture off: capture exactly the ordered amount; "payment.captured" follows and confirms the booking.
+    const svc = paymentService();
+    const row = await db.payment.findUnique({ where: { orderId: payment.order_id }, select: { amount: true } });
+    if (svc.settle && row) {
+      const s = await svc.settle(payment.id, row.amount);
+      if (!s.ok) await audit(null, "razorpay-webhook", "payment.settle_failed", "Payment", payment.order_id, { status: s.status, amount: s.amount });
+    }
+  } else if (evt.event === "payment.captured" && payment) {
     // The gateway's own amount and currency are checked against what we ordered (paise).
     const gateway = typeof payment.amount === "number" ? { amount: payment.amount, currency: payment.currency } : undefined;
     const r = await confirmPayment(payment.order_id, payment.id, "razorpay-webhook", gateway);
@@ -66,6 +74,11 @@ async function handleEvent(evt: WebhookEvent) {
   } else if (evt.event === "payment.failed" && payment) {
     await db.payment.updateMany({ where: { orderId: payment.order_id, status: "created" }, data: { status: "failed", note: payment.error_description ?? "" } });
     await audit(null, "razorpay-webhook", "payment.failed", "Payment", payment.order_id);
+  } else if (evt.event === "refund.failed" && evt.payload?.refund?.entity) {
+    // The money did not go back. Leave the booking in refund_pending so staff retry or refund another way; make it visible in the audit log.
+    const rf = evt.payload.refund.entity;
+    const orig = await db.payment.findUnique({ where: { paymentId: rf.payment_id } });
+    await audit(null, "razorpay-webhook", "refund.failed", "Booking", orig?.bookingId ?? rf.payment_id, { refundId: rf.id, amount: rf.amount });
   } else if (evt.event === "refund.processed" && evt.payload?.refund?.entity) {
     const rf = evt.payload.refund.entity;
     const orig = await db.payment.findUnique({ where: { paymentId: rf.payment_id } });

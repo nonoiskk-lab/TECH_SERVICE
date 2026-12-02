@@ -17,7 +17,7 @@ Legend: ☑ done and evidenced · ☐ not done (owner or external) · ◐ partly
 ## B. Before taking real payments (blocking)
 
 - ☐ Razorpay account, KYC, **test-mode** keys and webhook secret in Vercel.
-- ☐ Razorpay test-mode run: (1) successful payment confirms once; (2) failed payment leaves `pending_payment`; (3) abandoned checkout expires; (4) closing the tab after paying is recovered by the webhook; (5) the same webhook delivered twice; (6) full and partial refund via "Refund via Razorpay" reaches `refunded`; (7) reconciliation recovers a payment whose webhook was blocked. Record results in TESTING_REPORT.
+- ☐ Razorpay test-mode run (follow `docs/RAZORPAY_TEST_MODE_CHECKLIST.md`): (1) successful payment confirms once; (2) failed payment leaves `pending_payment`; (3) abandoned checkout expires; (4) closing the tab after paying is recovered by the webhook; (5) the same webhook delivered twice; (6) full and partial refund via "Refund via Razorpay" reaches `refunded`; (7) reconciliation recovers a payment whose webhook was blocked. Record results in TESTING_REPORT.
 - ☐ `CRON_SECRET` set; cron scheduled at least every 15 minutes (paid Vercel plan or external scheduler).
 - ☐ Backup plan confirmed on Supabase and one restore drill timed (O4).
 - ☐ Staging database; previews pointed at it (O3).

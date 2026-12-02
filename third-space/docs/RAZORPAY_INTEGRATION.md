@@ -30,6 +30,7 @@ Code: `src/server/payments.ts` (adapters), `src/server/slots/engine.ts` (`confir
 |---|---|
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Orders, refunds, order listing. Server only. |
 | `RAZORPAY_WEBHOOK_SECRET` | Webhook signature. Without it the webhook answers 503. |
+| `RAZORPAY_API_BASE` | Tests only: points the adapter at a local stand-in (localhost only; ignored everywhere else and on Vercel production). |
 | `PAYMENTS_MODE` | `razorpay`, `mock` (tests only), `venue`. Production without keys is `venue`; mock refunds are refused in production. |
 
 Use **test-mode keys** first; never put live keys in development or CI.
@@ -40,3 +41,10 @@ Use **test-mode keys** first; never put live keys in development or CI.
 - Reconciliation runs from the daily cron only. Razorpay's retries cover most missed webhooks; for a tighter safety net run `/api/cron/run` every 15 minutes from an external scheduler or a paid Vercel plan.
 - Payment-failure and abandoned-checkout UX is covered by hold expiry, not by a "retry payment" screen.
 - Partial refund UI beyond the amount field at cancellation; no refund for balance paid at the venue (that is cash or UPI handled outside the app).
+
+## Update 2026-12-02: HTTP-level verification and capture
+
+- The adapter now reads the payment back from Razorpay after the guest pays (`settle`): it checks the exact amount in paise and INR, and **captures** a payment that was only authorised (accounts with auto-capture off). A wrong amount or currency is never captured or confirmed. The webhook also handles `payment.authorized` (capture) and `refund.failed` (audit entry, booking stays `refund_pending`).
+- 11 unit tests and 6 end-to-end tests run the real adapter over HTTP against a local stand-in (`tests/stubs/razorpay-stub.mjs`). This proves our side of the contract, **not** that Razorpay accepts it: follow `docs/RAZORPAY_TEST_MODE_CHECKLIST.md`.
+- A "Secure online payment by Razorpay" note appears under the pay button only when real keys are set.
+- Still not done: a "retry payment" screen for abandoned checkouts (the hold expiry covers it), the daily-only reconciliation schedule, and partial refund UI beyond the amount field.
