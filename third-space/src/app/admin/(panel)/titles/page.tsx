@@ -15,7 +15,7 @@ export default async function TitlesPage() {
     <>
       <H1>Titles for the private room</H1>
       {!isLegalGateOpen() && (
-        <p className="ts-card mb-4 p-4 text-sm text-warm">
+        <p className="ts-card mb-4 p-4 text-sm text-accent">
           The Legal Gate is closed, so guests cannot see or book these yet. You can prepare the list now.
         </p>
       )}

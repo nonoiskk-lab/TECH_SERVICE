@@ -24,7 +24,7 @@ export default async function ContentPage() {
           {feedback.map((fb) => (
             <li key={fb.id} className="flex flex-wrap items-start justify-between gap-3 py-3" data-testid="feedback-row">
               <span className="min-w-0 flex-1">
-                <strong className="text-warm">{"★".repeat(fb.rating)}</strong> {fb.displayName} ·{" "}
+                <strong className="text-accent">{"★".repeat(fb.rating)}</strong> {fb.displayName} ·{" "}
                 <a href={`/admin/bookings/${fb.booking.id}`} className="underline-offset-4 hover:underline">
                   {fb.booking.id}
                 </a>{" "}

@@ -22,7 +22,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/account/s
           {accountsEnabled() ? <SignupForm l={a} next={next} /> : <p className="ts-card p-5">{a.disabled}</p>}
           <p className="text-center text-sm text-muted">
             {a.haveAccount}{" "}
-            <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="font-semibold text-warm">
+            <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="font-semibold text-accent">
               {a.login}
             </Link>
           </p>

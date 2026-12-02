@@ -3,7 +3,7 @@ import type { Dict } from "@/i18n";
 import { telHref, type PublicBusiness } from "@/lib/business";
 import { Wordmark } from "./site-header";
 
-const linkCls = "inline-flex min-h-9 items-center text-[15px] text-muted transition-colors hover:text-warm";
+const linkCls = "inline-flex min-h-9 items-center text-base text-muted transition-colors hover:text-accent";
 
 /** White four-column footer: brand, explore, policies & guides, contact; legal row below. */
 export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness; gateOpen: boolean }) {
@@ -28,11 +28,11 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
     ...(gateOpen ? ([["/private-theatre-in-dhanbad", t.seo.theatreTitle]] as [string, string][]) : []),
   ];
   return (
-    <footer className="mt-0 border-t border-line bg-card pb-28 sm:pb-10" data-testid="site-footer">
+    <footer className="ts-band-night mt-0 pb-28 sm:pb-10" data-testid="site-footer">
       <div className="mx-auto grid max-w-[var(--ts-maxw)] gap-10 px-4 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr]">
         <div className="space-y-3">
-          <Wordmark size="h-24 w-24" />
-          <p className="max-w-xs text-[15px] text-muted">{t.footer.about}</p>
+          <Wordmark tone="white" size="h-24 w-24" />
+          <p className="max-w-xs text-base text-muted">{t.footer.about}</p>
           <p className="text-xs uppercase tracking-[0.18em] text-faint">{t.pages.endorsement}</p>
         </div>
         <nav aria-label={t.footer.explore}>
@@ -61,7 +61,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
         </nav>
         <div>
           <h2 className="mb-3 font-sans text-base font-bold">{t.nav.contact}</h2>
-          <address className="space-y-2 text-[15px] not-italic text-muted">
+          <address className="space-y-2 text-base not-italic text-muted">
             <p>
               <span className="sr-only">{t.common.address}: </span>
               <span data-consistency="address">{biz.address}</span>
@@ -73,7 +73,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
             {tel && (
               <p>
                 <span className="text-faint">{t.common.call}: </span>
-                <a href={tel} className="text-warm hover:underline" data-consistency="phone">
+                <a href={tel} className="text-accent hover:underline" data-consistency="phone">
                   {biz.phone}
                 </a>
               </p>
@@ -81,7 +81,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
             {biz.email && (
               <p>
                 <span className="text-faint">{t.common.email}: </span>
-                <a href={`mailto:${biz.email}`} className="break-all text-warm hover:underline" data-consistency="email">
+                <a href={`mailto:${biz.email}`} className="break-all text-accent hover:underline" data-consistency="email">
                   {biz.email}
                 </a>
               </p>
@@ -99,13 +99,13 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
           © 2026 {t.footer.rights} · {t.pages.endorsement}
         </span>
         <span className="flex flex-wrap gap-4">
-          <Link href="/terms" className="hover:text-warm">
+          <Link href="/terms" className="hover:text-accent">
             {t.nav.terms}
           </Link>
-          <Link href="/privacy" className="hover:text-warm">
+          <Link href="/privacy" className="hover:text-accent">
             {t.nav.privacy}
           </Link>
-          <Link href="/cancellation-refund" className="hover:text-warm">
+          <Link href="/cancellation-refund" className="hover:text-accent">
             {t.nav.refunds}
           </Link>
         </span>

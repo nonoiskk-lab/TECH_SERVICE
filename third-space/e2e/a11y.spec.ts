@@ -29,7 +29,7 @@ test("no serious accessibility violations on the light staff and admin screens",
   await page.goto("/admin/login", { waitUntil: "networkidle" });
   expect(await axeSerious(page), "/admin/login").toEqual([]);
   await adminLogin(page);
-  for (const path of ["/admin", "/staff", "/staff/checklist", "/admin/bookings", "/admin/bookings/new", "/admin/slots", "/admin/memberships"]) {
+  for (const path of ["/admin", "/staff", "/staff/checklist", "/admin/bookings", "/admin/bookings/new", "/admin/slots", "/admin/memberships", "/admin/design"]) {
     await page.goto(path, { waitUntil: "networkidle" });
     expect(await axeSerious(page), path).toEqual([]);
   }

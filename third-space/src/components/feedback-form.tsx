@@ -22,7 +22,7 @@ export function FeedbackForm({ bookingId, token, l }: { bookingId: string; token
               <label
                 key={n}
                 className={`flex min-h-11 min-w-11 cursor-pointer flex-col items-center justify-center rounded-xl border px-3 py-2 text-sm transition-colors ${
-                  rating >= n ? "border-gold bg-gold text-on-gold" : "border-line hover:border-gold"
+                  rating >= n ? "border-brand bg-brand text-on-brand" : "border-line hover:border-brand"
                 }`}
               >
                 <input type="radio" name="rating" value={n} className="sr-only" onChange={() => setRating(n)} required data-testid={`rating-${n}`} />

@@ -52,7 +52,7 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
   ];
   return (
     <header className="ts-topbar ts-band-dark">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:rounded focus:bg-warm focus:px-3 focus:py-2 focus:text-warm-ink">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink">
         {t.nav.skip}
       </a>
       <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between gap-3 px-4 lg:px-6">

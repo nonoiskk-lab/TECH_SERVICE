@@ -31,6 +31,10 @@
   --p-indigo-600: #4a4bd0;            /* indigo pressed */
   --p-indigo-800: #3f3bbf;            /* indigo as TEXT on white and cool white (8:1) */
   --p-indigo-900: #2f2b9a;            /* deepest indigo */
+  --p-night-900: #14123a;            /* NIGHT: deep indigo-black for photo stages (rows, gallery, footer). White on it 16:1 */
+  --p-night-800: #1d1a52;            /* night, one step lighter (cards on night) */
+  --p-spark-400: #ffb454;            /* SPARK: the one warm accent (echoes the amber light in the room pictures). Fill or decoration, never text on white */
+  --p-spark-300: #ffd08a;
   --p-amber-500: #f2a33a;      /* podcast */
   --p-amber-800: #8a5300;
   --p-ember-500: #e4572e;      /* theatre */
@@ -49,13 +53,13 @@
   --ts-text: var(--p-ink);
   --ts-text-muted: var(--p-ink);   /* body copy under headings: black (owner request, 2026-12-01) */
   --ts-text-faint: var(--p-ink);
-  --ts-gold: var(--p-indigo-500);            /* primary fill (name kept from v5; it is indigo now) */
-  --ts-gold-strong: var(--p-indigo-600);     /* hover (darker, so white text keeps its contrast) */
-  --ts-gold-pressed: var(--p-indigo-800);    /* pressed */
-  --ts-on-gold: var(--p-white);
-  --ts-warm: var(--p-indigo-800);            /* accent colour used as text (indigo) */
-  --ts-warm-strong: var(--p-indigo-800);
-  --ts-warm-ink: var(--p-ink);
+  --ts-brand: var(--p-indigo-500);            /* primary fill (name kept from v5; it is indigo now) */
+  --ts-brand-hover: var(--p-indigo-600);     /* hover (darker, so white text keeps its contrast) */
+  --ts-brand-pressed: var(--p-indigo-800);    /* pressed */
+  --ts-on-brand: var(--p-white);
+  --ts-accent: var(--p-indigo-800);            /* accent colour used as text (indigo) */
+  --ts-accent-strong: var(--p-indigo-800);
+  --ts-accent-ink: var(--p-ink);
   --ts-espresso: var(--p-lav-100);
   --ts-ivory: var(--p-lav-50);
   --ts-ok: var(--p-green-700);
@@ -74,8 +78,13 @@
 
   /* ---- Effects ---------------------------------------------------------------------------------------------- */
   --ts-glow-primary: 0 0 24px rgba(91, 92, 226, 0.35);
-  --ts-shadow-cover: 0 16px 40px rgba(40, 30, 120, 0.22);
-  --ts-shadow-card: 0 2px 12px rgba(40, 30, 120, 0.12);
+  /* Elevation: three levels only. 1 = cards, 2 = raised cards and pictures, 3 = the hero picture. Glow is for selected and focus, never for resting cards. */
+  --elev-1: 0 1px 2px rgba(21, 19, 43, 0.06), 0 4px 14px rgba(40, 30, 120, 0.08);
+  --elev-2: 0 2px 4px rgba(21, 19, 43, 0.06), 0 14px 36px rgba(40, 30, 120, 0.16);
+  --elev-3: 0 4px 8px rgba(14, 12, 58, 0.2), 0 30px 70px rgba(14, 12, 58, 0.42);
+  --ts-shadow-cover: var(--elev-2);
+  --ts-shadow-card: var(--elev-1);
+  --ts-spark: var(--p-spark-400);
   --ts-shadow-nav: 0 1px 0 var(--p-lav-300);
   --ts-glow: var(--ts-shadow-card);
   --ts-glass-bg: rgba(255, 255, 255, 0.86);
@@ -101,7 +110,10 @@
   --ts-radius-lg: 16px;
   --ts-radius-xl: 24px;
   --ts-radius-pill: 999px;
-  --ts-radius: var(--ts-radius-lg);          /* cards */
+  /* Shape: four values. 12 = fields and small chips, 20 = cards, 28 = pictures and large media, pill = buttons, tabs and chips. */
+  --ts-radius-card: 20px;
+  --ts-radius-media: 28px;
+  --ts-radius: var(--ts-radius-card);        /* cards */
   --ts-btn-radius: var(--ts-radius-pill);    /* set to var(--ts-radius-md) for rounded-square buttons */
 
   /* ---- Sizes ----------------------------------------------------------------------------------------------- */
@@ -109,33 +121,30 @@
   --ts-btn-h: 44px;
   --ts-btn-h-lg: 56px;
 
-  /* ---- Type scale (Poppins): size / line-height, weight ---------------------------------------------------- */
-  --text-display: 32px;   --lh-display: 40px;   --fw-display: 800;
-  --text-h1: 24px;        --lh-h1: 32px;        --fw-h1: 800;
-  --text-h2: 20px;        --lh-h2: 28px;        --fw-h2: 700;
-  --text-h3: 16px;        --lh-h3: 24px;        --fw-h3: 600;
-  --text-body-l: 16px;    --lh-body-l: 24px;
-  --text-body-m: 14px;    --lh-body-m: 20px;
-  --text-body-s: 12px;    --lh-body-s: 16px;
-  --text-label-m: 14px;   --lh-label-m: 20px;   --fw-label: 500;
-  --text-label-btn: 14px; --lh-label-btn: 20px; --fw-label-btn: 600;
-  --text-caption: 12px;   --lh-caption: 16px;
-  --text-overline: 12px;  --lh-overline: 16px;
-  --text-price: 24px;     --lh-price: 32px;     --fw-price: 700;
+  /* ---- Type scale: ONE fluid scale (Bricolage Grotesque for headings, Poppins for text) -------------------------------- */
+  --fs-display-xl: clamp(2.75rem, 7.4vw, 6.5rem);   /* the home hero only */
+  --fs-display: clamp(2.5rem, 6.4vw, 5rem);          /* h1: page titles */
+  --fs-title: clamp(2rem, 4.2vw, 3.25rem);           /* h2: section titles */
+  --fs-heading: clamp(1.375rem, 1.5vw + 0.9rem, 1.75rem); /* h3: card and feature titles */
+  --fs-subheading: 1.125rem;                         /* h4 */
+  --text-display: var(--fs-display);   --lh-display: 1.02;  --fw-display: 800;
+  --text-h1: var(--fs-title);          --lh-h1: 1.08;       --fw-h1: 800;
+  --text-h2: var(--fs-heading);        --lh-h2: 1.2;        --fw-h2: 700;
+  --text-h3: var(--fs-subheading);     --lh-h3: 1.35;       --fw-h3: 700;
+  /* Text: 16 / 26 is the body size. Nothing smaller than 12. */
+  --text-body-l: 1.125rem; --lh-body-l: 1.7;
+  --text-body-m: 1rem;     --lh-body-m: 1.65;
+  --text-body-s: 0.875rem; --lh-body-s: 1.5;
+  --text-label-m: 0.9375rem; --lh-label-m: 1.4;   --fw-label: 500;
+  --text-label-btn: 0.9375rem; --lh-label-btn: 1.35; --fw-label-btn: 600;
+  --text-caption: 0.75rem; --lh-caption: 1.4;
+  --text-overline: 0.75rem; --lh-overline: 1.4;
+  --text-price: 1.5rem;    --lh-price: 1.25;   --fw-price: 800;
 
   --ts-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ts-dur: 250ms;
   background: var(--ts-bg);
   color: var(--ts-text);
-}
-
-/* Larger screens: the web scales Display and H1 up (the file defines the 375 px app sizes). */
-@media (min-width: 1024px) {
-  :root {
-    --text-display: 48px; --lh-display: 56px;
-    --text-h1: 32px;      --lh-h1: 40px;
-    --text-h2: 24px;      --lh-h2: 32px;
-  }
 }
 
 /* ---- Bands: alternating sections ------------------------------------------------------------------------------ */
@@ -153,8 +162,8 @@
   --ts-text: var(--p-white);
   --ts-text-muted: #f3f2ff;
   --ts-text-faint: #f3f2ff;
-  --ts-warm: var(--p-white);
-  --ts-warm-strong: var(--p-white);
+  --ts-accent: var(--p-white);
+  --ts-accent-strong: var(--p-white);
   --ts-line: rgba(255, 255, 255, 0.35);
   --ts-border-strong: rgba(255, 255, 255, 0.7);
   --ts-ring: var(--p-white);
@@ -170,18 +179,48 @@
   --ts-text: var(--p-ink);
   --ts-text-muted: var(--p-ink);   /* body copy under headings: black (owner request, 2026-12-01) */
   --ts-text-faint: var(--p-ink);
-  --ts-warm: var(--p-indigo-800);
-  --ts-warm-strong: var(--p-indigo-800);
+  --ts-accent: var(--p-indigo-800);
+  --ts-accent-strong: var(--p-indigo-800);
   --ts-ring: var(--p-indigo-800);
   color: var(--ts-text);
 }
+/* Night band: deep indigo-black, for the room pictures (cinema-dark stage), the gallery and the footer. White text; the spark accent shows here. */
+.ts-band-night {
+  --ts-bg: var(--p-night-900);
+  --ts-bg-card: var(--p-night-800);
+  --ts-bg-raised: var(--p-night-800);
+  --ts-text: var(--p-white);
+  --ts-text-muted: #e4e2ff;
+  --ts-text-faint: #cfcdf5;
+  --ts-accent: var(--p-spark-400);
+  --ts-accent-strong: var(--p-spark-400);
+  --ts-line: rgba(255, 255, 255, 0.16);
+  --ts-border-strong: rgba(255, 255, 255, 0.5);
+  --ts-ring: var(--p-spark-400);
+  background: var(--ts-bg);
+  color: var(--ts-text);
+}
+.ts-band-night .ts-card {
+  --ts-bg-card: var(--p-white);
+  --ts-bg-raised: var(--p-lav-100);
+  --ts-line: var(--p-lav-300);
+  --ts-border-strong: var(--p-slate-500);
+  --ts-text: var(--p-ink);
+  --ts-text-muted: var(--p-ink);
+  --ts-text-faint: var(--p-ink);
+  --ts-accent: var(--p-indigo-800);
+  --ts-accent-strong: var(--p-indigo-800);
+  --ts-ring: var(--p-indigo-800);
+  color: var(--ts-text);
+}
+
 /* Lavender statement band: ink text. */
-.ts-band-gold {
+.ts-band-lavender {
   --ts-bg: var(--p-lav-200);
   --ts-text: var(--p-ink);
   --ts-text-muted: var(--p-ink);
   --ts-text-faint: var(--p-ink);
-  --ts-warm: var(--p-ink);
+  --ts-accent: var(--p-ink);
   --ts-line: rgba(21, 19, 43, 0.3);
   background: var(--ts-bg);
   color: var(--ts-text);
@@ -193,16 +232,16 @@
  * Declared on every surface that re-themes the ts-* tokens, because a custom property that
  * references another is resolved where it is declared.
  */
-:root, .theme-light, .ts-band-light, .ts-band-dark, .ts-dark, .ts-band-gold {
+:root, .theme-light, .ts-band-light, .ts-band-dark, .ts-dark, .ts-band-lavender {
   --background: var(--ts-bg);
   --foreground: var(--ts-text);
   --card: var(--ts-bg-card);
   --card-foreground: var(--ts-text);
-  --primary: var(--ts-gold);
-  --primary-foreground: var(--ts-on-gold);
-  --primary-hover: var(--ts-gold-strong);
-  --primary-pressed: var(--ts-gold-pressed);
-  --accent-text: var(--ts-warm);
+  --primary: var(--ts-brand);
+  --primary-foreground: var(--ts-on-brand);
+  --primary-hover: var(--ts-brand-hover);
+  --primary-pressed: var(--ts-brand-pressed);
+  --accent-text: var(--ts-accent);
   --muted: var(--ts-bg-raised);
   --muted-foreground: var(--ts-text-muted);
   --border: var(--ts-line);

@@ -112,7 +112,7 @@ export function BookingCalendar({
           ›
         </button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] uppercase tracking-wide text-faint" aria-hidden="true">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs uppercase tracking-wide text-faint" aria-hidden="true">
         {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => (
           <span key={d}>{d}</span>
         ))}
@@ -135,9 +135,9 @@ export function BookingCalendar({
               data-status={status}
               className={`relative flex h-11 items-center justify-center rounded-xl text-sm tabular-nums transition ${
                 isSel
-                  ? "bg-gold font-semibold text-on-gold"
+                  ? "bg-brand font-semibold text-on-brand"
                   : status === "available"
-                    ? "border border-line bg-card text-text hover:border-gold"
+                    ? "border border-line bg-card text-text hover:border-brand"
                     : status === "full"
                       ? "bg-raised text-faint line-through"
                       : "text-faint/60"

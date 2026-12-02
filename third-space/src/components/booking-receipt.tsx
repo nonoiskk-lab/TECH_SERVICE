@@ -28,7 +28,7 @@ export function BookingReceipt({ b, t, locale, token }: { b: Booking & { payment
       )}
       <div className="ts-card p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="font-heading text-3xl tracking-wide text-warm" data-testid="receipt-id">
+          <p className="font-heading text-3xl tracking-wide text-accent" data-testid="receipt-id">
             {b.id}
           </p>
           <StatusBadge status={b.status} label={m.statusLabels[b.status as keyof typeof m.statusLabels] ?? b.status} testId="receipt-status" />

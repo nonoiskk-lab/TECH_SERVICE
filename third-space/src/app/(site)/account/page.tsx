@@ -44,7 +44,7 @@ export default async function AccountPage() {
   const Row = ({ b }: { b: (typeof bookings)[number] }) => (
     <li className="ts-card flex flex-wrap items-center justify-between gap-3 p-4" data-testid="account-booking">
       <div>
-        <p className="font-heading text-lg text-warm">{b.id}</p>
+        <p className="font-heading text-lg text-accent">{b.id}</p>
         <p className="text-sm">{b.packageName || b.packageId}</p>
         <p className="text-sm text-muted">
           {when(b.start)} · {formatINR(b.total)}
@@ -135,7 +135,7 @@ export default async function AccountPage() {
                         <strong>{Number(used.toFixed(1))}</strong> / {p.hoursTotal} {t.common.hours} {a.planUsed}
                       </p>
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-raised" role="progressbar" aria-valuemin={0} aria-valuemax={p.hoursTotal} aria-valuenow={Number(used.toFixed(1))} aria-label={a.plan}>
-                        <div className="h-full rounded-full bg-gold" style={{ width: `${pct}%` }} />
+                        <div className="h-full rounded-full bg-brand" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );

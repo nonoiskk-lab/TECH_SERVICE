@@ -46,7 +46,7 @@ export function LocaleToggle({ next, label }: { next: "en" | "hi"; label: string
     <button
       type="button"
       data-testid="locale-toggle"
-      className="min-h-11 rounded-full border border-line px-3 text-sm text-muted hover:border-warm hover:text-text"
+      className="min-h-11 rounded-full border border-line px-3 text-sm text-muted hover:border-accent hover:text-text"
       onClick={() => {
         document.cookie = `${LOCALE_COOKIE}=${next}; Max-Age=31536000; Path=/; SameSite=Lax`;
         router.refresh();

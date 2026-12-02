@@ -89,7 +89,7 @@ export default async function WatchPage() {
                       r.ok ? (
                         <li key={p.id} className="flex justify-between gap-3">
                           <span>{tl(p.name, locale)}</span>
-                          <a href={`/book?package=${p.id}`} className="font-semibold text-warm" data-testid={`title-price-${p.id}`}>
+                          <a href={`/book?package=${p.id}`} className="font-semibold text-accent" data-testid={`title-price-${p.id}`}>
                             {formatINR(r.session.basePrice)}
                           </a>
                         </li>
@@ -117,7 +117,7 @@ export default async function WatchPage() {
           {addOnsFor("watch").map((a) => (
             <li key={a.id} className="ts-card flex justify-between px-4 py-3">
               <span>{tl(a.name, locale)}</span>
-              <span className="font-semibold text-warm">+{formatINR(a.price)}</span>
+              <span className="font-semibold text-accent">+{formatINR(a.price)}</span>
             </li>
           ))}
         </ul>

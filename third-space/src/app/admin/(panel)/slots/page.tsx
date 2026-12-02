@@ -192,14 +192,14 @@ export default async function SlotsPage({
                       x.kind === "block"
                         ? "bg-[repeating-linear-gradient(45deg,var(--ts-line),var(--ts-line)_6px,transparent_6px,transparent_12px)] text-muted"
                         : x.kind === "hold"
-                          ? "border border-dashed border-gold bg-gold/10 text-warm"
-                          : "bg-gold text-on-gold";
+                          ? "border border-dashed border-brand bg-brand/10 text-accent"
+                          : "bg-brand text-on-brand";
                     // Two short lines (time, then ID/reason); both truncate so narrow blocks never overlap their neighbours.
                     const inner =
                       x.e - x.s < 45 * 60_000 ? (
                         <span className="sr-only">{`${x.time} ${x.label}`}</span>
                       ) : (
-                        <span className="block overflow-hidden px-1.5 py-1 text-[11px] font-semibold leading-tight">
+                        <span className="block overflow-hidden px-1.5 py-1 text-xs font-semibold leading-tight">
                           <span className="block truncate">{x.time}</span>
                           <span className="block truncate font-normal opacity-80">
                             {x.label}
@@ -243,7 +243,7 @@ export default async function SlotsPage({
                   })}
                 </div>
                 <div
-                  className="relative mt-1 h-4 text-[10px] text-faint"
+                  className="relative mt-1 h-4 text-xs text-faint"
                   aria-hidden="true"
                 >
                   {hours.map((h, i) =>
@@ -263,11 +263,11 @@ export default async function SlotsPage({
           })}
           <p className="flex flex-wrap gap-4 text-xs text-muted">
             <span>
-              <span className="mr-1 inline-block h-3 w-3 rounded bg-gold align-middle" />
+              <span className="mr-1 inline-block h-3 w-3 rounded bg-brand align-middle" />
               Booked
             </span>
             <span>
-              <span className="mr-1 inline-block h-3 w-3 rounded border border-dashed border-gold bg-gold/10 align-middle" />
+              <span className="mr-1 inline-block h-3 w-3 rounded border border-dashed border-brand bg-brand/10 align-middle" />
               Held in checkout / awaiting payment
             </span>
             <span>

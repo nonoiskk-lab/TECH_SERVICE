@@ -3,7 +3,7 @@ import Link from "next/link";
 import { enquiryPurposes, isLegalGateOpen } from "@/config/site";
 import { bookablePackages, fromPrice, getPackage } from "@/config/packages";
 import Image from "next/image";
-import { SERVICE_PHOTOS } from "@/config/images";
+import { GALLERY_SHOTS, SERVICE_PHOTOS } from "@/config/images";
 import { GlassShapes } from "@/components/glass-shapes";
 import { HeroMedia } from "@/components/hero-media";
 import { ModeServices, type ServiceItem } from "@/components/mode-services";
@@ -13,10 +13,10 @@ import { getDict } from "@/lib/locale";
 import { faqItems } from "@/lib/faq";
 import { formatINR } from "@/lib/pricing";
 import { tl } from "@/i18n";
-import { Container, Faq, Section, Sparkle } from "@/components/ui";
+import { Container, Faq, Section } from "@/components/ui";
 import { JsonLd, faqLd } from "@/components/json-ld";
 import { CalendarIcon, CameraIcon, ClockIcon, LockIcon, MicIcon, ScreenIcon, ShieldIcon, UserIcon, WalletIcon } from "@/components/icons";
-import { CelebrationScene, CreatorScene, PodcastScene, RoomScene } from "@/components/illustrations";
+import { CreatorScene, PodcastScene, RoomScene } from "@/components/illustrations";
 import { flowEnv } from "@/lib/flow-env";
 import { publicBusiness } from "@/lib/business";
 import { ensureCatalog } from "@/server/catalog";
@@ -118,9 +118,9 @@ export default async function Home() {
             labels={{ title: t.home.chooseSpace, all: t.home.modeAll, theatre: t.home.modeTheatre, podcast: t.home.modePodcast, studio: t.home.modeStudio, book: t.home.serviceBook, learn: t.common.learnMore, soon: t.home.serviceSoon }}
           />
           {plan && bookable.some((b) => b.id === plan.id) && (
-            <div className="ts-card ts-glow mt-6 flex flex-wrap items-center justify-between gap-4 border-gold p-6" data-testid="plan-banner" style={{ boxShadow: "var(--ts-glow-primary)" }}>
+            <div className="ts-card ts-glow mt-6 flex flex-wrap items-center justify-between gap-4 border-brand p-6" data-testid="plan-banner" style={{ boxShadow: "var(--ts-glow-primary)" }}>
               <div>
-                <p className="t-overline text-warm">{t.home.planBannerTitle}</p>
+                <p className="t-overline text-accent">{t.home.planBannerTitle}</p>
                 <p className="t-h2 mt-1">{tl(plan.summary, locale)}</p>
               </div>
               <div className="flex items-center gap-4">
@@ -135,12 +135,12 @@ export default async function Home() {
       </section>
       <div className="border-y border-line bg-card">
         <Container>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-4 py-8 text-[15px] text-muted lg:grid-cols-4" data-testid="trust-strip">
+          <ul className="grid grid-cols-2 gap-x-6 gap-y-4 py-8 text-base text-muted lg:grid-cols-4" data-testid="trust-strip">
             {h.trust.map((x, i) => {
               const Icon = [ShieldIcon, CalendarIcon, ClockIcon, UserIcon][i] ?? ShieldIcon;
               return (
                 <li key={x} className="flex items-center gap-3">
-                  <Icon className="h-6 w-6 shrink-0 text-warm" />
+                  <Icon className="h-6 w-6 shrink-0 text-accent" />
                   {x}
                 </li>
               );
@@ -153,7 +153,7 @@ export default async function Home() {
       {reviews.length > 0 && (
         <section className="ts-band-light ts-section" id="testimonials">
           <Container>
-            <h2 className="mb-10 text-center text-3xl sm:text-[3.25rem]">{t.pages.testimonialsTitle}</h2>
+            <h2 className="mb-10">{t.pages.testimonialsTitle}</h2>
             <Testimonials items={reviews} />
           </Container>
         </section>
@@ -176,7 +176,7 @@ export default async function Home() {
                 <x.Art className="h-full w-full object-cover" />
               </div>
             )}
-            <div className="ts-band-dark relative flex flex-col justify-center gap-5 px-6 py-14 sm:px-12 lg:px-20">
+            <div className="ts-band-night relative flex flex-col justify-center gap-5 px-6 py-14 sm:px-12 lg:px-20">
               <span className="ts-icon !bg-white/15 !text-white">
                 <x.Icon className="h-7 w-7" />
               </span>
@@ -184,7 +184,7 @@ export default async function Home() {
                 Experience {x.n}
                 {x.soon && <span className="ml-2 rounded-md border border-line px-2 py-0.5 normal-case tracking-normal">{t.common.comingSoon}</span>}
               </p>
-              <h2 className="text-4xl leading-[1.1] sm:text-[3.5rem]">{x.title}</h2>
+              <h2>{x.title}</h2>
               <p className="max-w-md text-lg text-muted">{x.text}</p>
               <div>
                 <Link href={x.href} className="ts-btn ts-btn-primary ts-btn-lg">
@@ -196,67 +196,49 @@ export default async function Home() {
         ))}
       </div>
 
-      {/* 5. Dark feature band: eyebrow, centred heading, divider, two-column white cards with icon discs. */}
-      <section className="ts-band-dark ts-section relative overflow-hidden" id="features">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-right bg-no-repeat"
-          style={{ backgroundImage: "url('/backgrounds/band-arch-texture.svg')" }}
-        />
-        <Container className="relative">
-          <div className="mx-auto mb-12 max-w-3xl text-center">
-            <p className="ts-eyebrow justify-center !text-faint">{h.eyebrow}</p>
-            <h2 className="mt-3 text-3xl leading-tight sm:text-[3.25rem]">{h.featTitle}</h2>
-            <span className="ts-divider" aria-hidden="true" />
-            <p className="mt-5 text-lg text-muted">{h.featIntro}</p>
-          </div>
-          <div className="mx-auto grid max-w-4xl gap-5 md:grid-cols-2" data-testid="features">
-            {feats.map((f, i) => {
-              const Icon = featIcons[i];
-              return (
-                <div key={f.t} className="ts-card flex items-start gap-4 p-6">
-                  <span className="ts-icon">
-                    <Icon className="h-6 w-6" />
-                  </span>
-                  <span>
-                    <h3 className="font-sans text-lg font-bold">{f.t}</h3>
-                    <p className="mt-1 text-[15px] text-muted">{f.d}</p>
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-          <div className="mt-12 text-center">
-            <Link href="/book" className="ts-btn ts-btn-primary ts-btn-lg">
-              {t.nav.book}
-            </Link>
-          </div>
-        </Container>
-      </section>
+      {/* 5. Features on the cool-white band: left-aligned title, three columns of white cards with icon discs. */}
+      <Section eyebrow={h.eyebrow} title={h.featTitle} intro={h.featIntro} id="features" className="ts-band-light">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-testid="features">
+          {feats.map((f, i) => {
+            const Icon = featIcons[i];
+            return (
+              <div key={f.t} className="ts-card flex flex-col gap-4 p-6">
+                <span className="ts-icon">
+                  <Icon className="h-6 w-6" />
+                </span>
+                <span>
+                  <h3>{f.t}</h3>
+                  <p className="mt-2 text-muted">{f.d}</p>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-12">
+          <Link href="/book" className="ts-btn ts-btn-primary ts-btn-lg">
+            {t.nav.book}
+          </Link>
+        </div>
+      </Section>
 
       {/* 7. How booking works: four centred step cards. */}
-      <Section eyebrow={t.home.eyebrowProcess} title={`${t.home.stepsAccent} ${t.home.stepsRest}`} id="steps" center>
+      <Section eyebrow={t.home.eyebrowProcess} title={`${t.home.stepsAccent} ${t.home.stepsRest}`} id="steps">
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.t} className="ts-card p-7 text-center">
               <span className="ts-num">{String(i + 1).padStart(2, "0")}</span>
               <h3 className="mt-4 font-sans text-lg font-bold">{s.t}</h3>
-              <p className="mt-2 text-[15px] text-muted">{s.d}</p>
+              <p className="mt-2 text-base text-muted">{s.d}</p>
             </li>
           ))}
         </ol>
       </Section>
 
-      {/* 8. Gold statement band: one large serif sentence and a white CTA. */}
-      <section className="ts-band-gold ts-section relative overflow-hidden" data-testid="statement-band">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-right bg-no-repeat"
-          style={{ backgroundImage: "url('/backgrounds/band-arch-texture.svg')" }}
-        />
-        <Sparkle className="absolute right-[6%] top-8 h-16 w-16 text-ink/40" />
+      {/* 8. Statement band: indigo, one large sentence and a white CTA. */}
+      <section className="ts-band-dark ts-section relative overflow-hidden" data-testid="statement-band">
+        <GlassShapes variant="band" />
         <Container className="relative">
-          <p className="max-w-4xl text-3xl leading-[1.25] sm:text-[3.25rem]" style={{ fontFamily: "var(--font-heading)", fontWeight: 600 }}>
+          <p className="max-w-4xl text-[length:var(--fs-title)] leading-[1.12] tracking-[-0.025em]" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>
             {h.bandFrom.replace("{price}", from)}. <span className="opacity-80">{h.bandLine}.</span>
           </p>
           <Link href="/book" className="ts-btn ts-btn-primary ts-btn-lg mt-8">
@@ -266,7 +248,7 @@ export default async function Home() {
       </section>
 
       {/* 9. Full price list. */}
-      <Section eyebrow={t.home.eyebrowPrices} title={`${t.home.pricesAccent} ${t.home.pricesRest}`} id="prices" center>
+      <Section eyebrow={t.home.eyebrowPrices} title={`${t.home.pricesAccent} ${t.home.pricesRest}`} id="prices">
         <PriceList pkgs={bookable} t={t} locale={locale} />
         <div className="mt-8 text-center">
           <Link href="/pricing" className="ts-btn ts-btn-dark ts-btn-lg">
@@ -276,7 +258,7 @@ export default async function Home() {
       </Section>
 
       {/* 10. Gallery. */}
-      <Section title={t.pages.galleryHome} id="gallery" className="ts-band-light" center>
+      <Section title={t.pages.galleryHome} id="gallery" className="ts-band-night">
         <GalleryShowcase t={t} compact />
         <GalleryGrid images={photos} limit={6} />
         <div className="mt-8 text-center">
@@ -288,11 +270,11 @@ export default async function Home() {
 
       {/* 11. "See it first" split: illustration left, dark form panel right (real enquiry form). */}
       <section className="grid md:grid-cols-2" id="visit">
-        <div aria-hidden="true" className="min-h-[280px] overflow-hidden">
-          <CelebrationScene className="h-full w-full" />
+        <div className="relative min-h-[280px] overflow-hidden md:min-h-[520px]">
+          <Image src={GALLERY_SHOTS[2].photo.src} alt={GALLERY_SHOTS[2].photo.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
         </div>
         <div className="ts-band-dark flex flex-col justify-center gap-4 px-6 py-14 sm:px-12 lg:px-20">
-          <h2 className="text-4xl sm:text-5xl">{h.visitTitle}</h2>
+          <h2>{h.visitTitle}</h2>
           <p className="text-muted">{h.visitText}</p>
           <div className="flex flex-wrap gap-3">
             <Link href="/visit" className="ts-btn ts-btn-primary">
@@ -306,7 +288,7 @@ export default async function Home() {
       </section>
 
       {/* 12. Location. */}
-      <Section title={t.pages.locationTitle} id="location" center>
+      <Section title={t.pages.locationTitle} id="location">
         <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
           <div className="ts-card space-y-3 p-7">
             <p className="text-muted">
@@ -334,14 +316,14 @@ export default async function Home() {
       {/* 13. FAQ as an open question list, plus a price card. */}
       <section className="ts-section border-t border-line" id="faq">
         <Container>
-          <h2 className="mb-10 text-3xl sm:text-[2.5rem]">
+          <h2 className="mb-10">
             {t.home.faqAccent} {t.home.faqRest}
           </h2>
           <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
             <Faq items={faqs} open />
             <div className="ts-card h-fit p-7 lg:sticky lg:top-28">
               <p className="text-sm text-muted">{t.common.from}</p>
-              <p className="text-5xl text-warm" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>
+              <p className="text-[length:var(--fs-title)] text-accent" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>
                 {from}
               </p>
               <p className="mt-2 text-sm text-faint">{tl({ en: "Before GST. Exact price shown before you pay.", hi: "GST se pehle. Payment se pehle exact price dikhega." }, locale)}</p>

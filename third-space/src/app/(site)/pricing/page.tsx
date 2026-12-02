@@ -61,14 +61,14 @@ export default async function PricingPage() {
                 return (
                   <tr key={p.id} data-testid={`compare-${p.id}`}>
                     <th scope="row" className="font-semibold">
-                      <Link href={`/book?package=${p.id}`} className="hover:text-warm">
+                      <Link href={`/book?package=${p.id}`} className="hover:text-accent">
                         {tl(p.name, locale)}
                       </Link>
                     </th>
                     <td>{p.mode === "create" ? P.spaceStudio : P.spaceRoom}</td>
                     <td>{p.pricing.kind === "fixed" ? durationText(p.durationMinutes) : t.book.timeAuto}</td>
                     <td>{p.capacity}</td>
-                    <td className="font-semibold text-warm">{priceLabel(p, formatINR, t.common.free)}</td>
+                    <td className="font-semibold text-accent">{priceLabel(p, formatINR, t.common.free)}</td>
                     <td>{rate ? `${formatINR(rate)}${t.common.perHour}` : "—"}</td>
                     <td className="text-muted">{p.includes.map((x) => tl(x, locale)).join(" · ")}</td>
                   </tr>

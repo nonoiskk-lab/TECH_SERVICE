@@ -22,7 +22,7 @@ export default async function AboutPage() {
             {t.pages.aboutBody.map((p) => (
               <p key={p}>{p}</p>
             ))}
-            <p className="font-heading text-2xl text-warm">Your Voice. Your Space. Your Story.</p>
+            <p className="font-heading text-2xl text-accent">Your Voice. Your Space. Your Story.</p>
           </div>
           <div className="ts-card h-fit space-y-3 p-6 text-sm">
             <p>{t.pages.aboutVisit}</p>

@@ -27,7 +27,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/account/lo
           </p>
           <p className="text-center text-sm text-muted">
             {a.noAccount}{" "}
-            <Link href={`/account/signup?next=${encodeURIComponent(next)}`} className="font-semibold text-warm">
+            <Link href={`/account/signup?next=${encodeURIComponent(next)}`} className="font-semibold text-accent">
               {a.signup}
             </Link>
           </p>

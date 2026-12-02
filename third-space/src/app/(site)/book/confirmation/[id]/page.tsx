@@ -53,7 +53,7 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
       <Section>
         <div className="ts-card ts-glow max-w-xl p-6">
           <p className="text-sm text-muted">{t.confirmation.idLabel}</p>
-          <p className="font-heading text-3xl font-extrabold tracking-wider text-warm" data-testid="booking-id">
+          <p className="font-heading text-3xl font-extrabold tracking-wider text-accent" data-testid="booking-id">
             {b.id}
           </p>
           <p className="mt-2">

@@ -75,7 +75,7 @@ export function RescheduleForm({
                 type="button"
                 onClick={() => setStart(s.start)}
                 aria-pressed={start === s.start}
-                className={`min-h-11 rounded-xl border text-sm tabular-nums ${start === s.start ? "border-gold bg-gold font-semibold text-on-gold" : "border-line hover:border-gold"}`}
+                className={`min-h-11 rounded-xl border text-sm tabular-nums ${start === s.start ? "border-brand bg-brand font-semibold text-on-brand" : "border-line hover:border-brand"}`}
                 data-testid="reschedule-slot"
               >
                 {timeOf(s.start)}

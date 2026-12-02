@@ -63,6 +63,11 @@ export default async function SettingsPage() {
         </Card>
         <Card title="Set on the server (environment)">
           <ul className="space-y-1 text-sm">
+            <li>
+              <a href="/admin/design" className="underline">
+                Design system (style guide)
+              </a>
+            </li>
             <li>Film licence gate: {isLegalGateOpen() ? "open" : "closed"} (THIRD_SPACE_LEGAL_GATE)</li>
             <li>Razorpay: {process.env.RAZORPAY_KEY_ID ? "keys set" : "not set → pay at venue"}</li>
             <li>UPI: {process.env.PAYMENTS_MODE === "upi" ? (process.env.THIRD_SPACE_UPI_ID ? "on (PAYMENTS_MODE=upi)" : "PAYMENTS_MODE=upi but THIRD_SPACE_UPI_ID is missing → pay at venue") : "off (PAYMENTS_MODE, THIRD_SPACE_UPI_ID)"}</li>

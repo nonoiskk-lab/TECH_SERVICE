@@ -4,7 +4,8 @@
 import sharp from "sharp";
 
 /**
- * Brand colour grade (v7, indigo and white): the supplied pictures have a deep RED wall, red cushions and a red light arc, which is not in the
+ * OPTIONAL colour grade (run with RECOLOR=indigo; OFF by default, the owner preferred the original warm pictures). Turns reds into indigo.
+ * Original note: (v7, indigo and white): the supplied pictures have a deep RED wall, red cushions and a red light arc, which is not in the
  * palette. Saturated reds are turned into indigo-violet; oranges, ambers, wood, skin and everything else stay as they are.
  * (Hue 0 +/- 7 degrees is fully remapped, fading out by +/- 16; low-saturation pixels are untouched, so skin and wood tones are safe.)
  */
@@ -37,7 +38,7 @@ const jobs = [
 ];
 for (const j of jobs) {
   const { data, info: raw } = await sharp(j.src).extract(j.crop).resize({ width: 1600, kernel: "lanczos3" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  redsToIndigo(data, raw.channels);
+  if (process.env.RECOLOR === "indigo") redsToIndigo(data, raw.channels); // opt-in only: the owner preferred the original colours (2026-12-03)
   const info = await sharp(data, { raw: { width: raw.width, height: raw.height, channels: raw.channels } }).webp({ quality: 84, effort: 6, smartSubsample: true }).toFile(j.out);
   console.log(j.out, info.width + "x" + info.height, info.size, "bytes");
 }

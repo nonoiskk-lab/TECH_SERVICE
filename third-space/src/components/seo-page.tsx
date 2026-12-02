@@ -58,7 +58,7 @@ export function SeoPage({
                   <td className="py-2 pr-4">
                     {t.common.upTo} {p.capacity}
                   </td>
-                  <td className="py-2 font-semibold text-warm">{priceLabel(p, formatINR, t.common.free)}</td>
+                  <td className="py-2 font-semibold text-accent">{priceLabel(p, formatINR, t.common.free)}</td>
                 </tr>
               ))}
             </tbody>

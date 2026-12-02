@@ -20,7 +20,7 @@ export function BookingTable({ rows, empty = "No bookings." }: { rows: Booking[]
               </span>
             </span>
             <span className="flex items-center gap-3 text-sm">
-              {b.balanceDue > 0 && !b.balancePaidAt && !["cancelled", "stopped"].includes(b.status) && <span className="text-warm">Due {formatINR(b.balanceDue)}</span>}
+              {b.balanceDue > 0 && !b.balancePaidAt && !["cancelled", "stopped"].includes(b.status) && <span className="text-accent">Due {formatINR(b.balanceDue)}</span>}
               <Status value={b.status} />
             </span>
           </Link>

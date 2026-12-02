@@ -21,7 +21,7 @@ export default async function PoliciesAdmin() {
               </li>
             ))}
           </ul>
-          {missing.length > 0 && <p className="mt-3 text-sm text-warm">Before go-live set: {missing.join(", ")}</p>}
+          {missing.length > 0 && <p className="mt-3 text-sm text-accent">Before go-live set: {missing.join(", ")}</p>}
         </Card>
         <Card title="Acceptances by version" testId="acceptance-counts">
           <ul className="text-sm">

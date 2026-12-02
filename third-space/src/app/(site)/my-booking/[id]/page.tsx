@@ -31,7 +31,7 @@ export default async function ManageBooking({ params, searchParams }: PageProps<
       <Section>
         <p className="ts-card p-6" data-testid="booking-not-found">
           {t.confirmation.notFound}{" "}
-          <Link href="/my-booking" className="text-warm underline">
+          <Link href="/my-booking" className="text-accent underline">
             {m.find}
           </Link>
         </p>

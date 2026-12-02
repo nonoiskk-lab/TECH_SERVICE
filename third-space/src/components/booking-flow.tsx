@@ -69,7 +69,7 @@ function StepTitle({ n, title, done }: { n: number; title: string; done?: boolea
   return (
     <h2 className="flex items-center gap-3 text-lg font-bold">
       <span
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm ${done ? "bg-warm text-warm-ink" : "border border-line text-muted"}`}
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm ${done ? "bg-accent text-accent-ink" : "border border-line text-muted"}`}
         aria-hidden="true"
       >
         {n}
@@ -418,7 +418,7 @@ export function BookingFlow(props: BookingFlowProps) {
                 {dateLabel(hold.start.slice(0, 10), locale)}, {timeLabel(hold.start)} – {timeLabel(hold.end)}
               </strong>
             </span>
-            <span className="font-heading text-xl font-extrabold tabular-nums text-warm" data-testid="hold-countdown" aria-label={`${mm}:${String(ss).padStart(2, "0")}`}>
+            <span className="font-heading text-xl font-extrabold tabular-nums text-accent" data-testid="hold-countdown" aria-label={`${mm}:${String(ss).padStart(2, "0")}`}>
               {mm}:{String(ss).padStart(2, "0")}
             </span>
           </div>
@@ -446,7 +446,7 @@ export function BookingFlow(props: BookingFlowProps) {
                     const first = props.packages.find((p) => categoryOf(p) === c);
                     if (first) pickPackage(first.id);
                   }}
-                  className={`min-h-14 rounded-2xl border px-3 text-sm font-semibold ${category === c ? "border-gold bg-raised" : "border-line"}`}
+                  className={`min-h-14 rounded-2xl border px-3 text-sm font-semibold ${category === c ? "border-brand bg-raised" : "border-line"}`}
                   data-testid={`experience-${c}`}
                 >
                   {t.book.experiences[c]}
@@ -465,14 +465,14 @@ export function BookingFlow(props: BookingFlowProps) {
               <label
                 key={p.id}
                 data-selected={p.id === packageId}
-                className={`ts-package-card flex min-h-11 cursor-pointer flex-col rounded-2xl border p-4 ${p.id === packageId ? "border-gold bg-raised" : "border-line"}`}
+                className={`ts-package-card flex min-h-11 cursor-pointer flex-col rounded-2xl border p-4 ${p.id === packageId ? "border-brand bg-raised" : "border-line"}`}
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 font-semibold">
-                    <input type="radio" name="package" value={p.id} checked={p.id === packageId} onChange={() => pickPackage(p.id)} className="h-5 w-5 accent-[var(--ts-warm)]" />
+                    <input type="radio" name="package" value={p.id} checked={p.id === packageId} onChange={() => pickPackage(p.id)} className="h-5 w-5 accent-[var(--ts-accent)]" />
                     {tl(p.name, locale)}
                   </span>
-                  <span className="font-bold text-warm">
+                  <span className="font-bold text-accent">
                     {priceLabel(p, formatINR, t.common.free)}
                   </span>
                 </span>
@@ -487,8 +487,8 @@ export function BookingFlow(props: BookingFlowProps) {
               <legend className="mb-2 text-sm font-semibold text-muted">{t.book.theme}</legend>
               <div className="flex flex-wrap gap-2">
                 {themes.map((th) => (
-                  <label key={th.id} className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 ${th.id === themeId ? "border-warm bg-raised" : "border-line"}`}>
-                    <input type="radio" name="theme" value={th.id} checked={th.id === themeId} onChange={() => setThemeId(th.id)} className="accent-[var(--ts-warm)]" />
+                  <label key={th.id} className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 ${th.id === themeId ? "border-accent bg-raised" : "border-line"}`}>
+                    <input type="radio" name="theme" value={th.id} checked={th.id === themeId} onChange={() => setThemeId(th.id)} className="accent-[var(--ts-accent)]" />
                     {tl(th.name, locale)}
                   </label>
                 ))}
@@ -600,7 +600,7 @@ export function BookingFlow(props: BookingFlowProps) {
                   </div>
                 </dl>
                 {session.minimumApplied && (
-                  <p className="mt-2 text-xs text-warm" data-testid="minimum-note">
+                  <p className="mt-2 text-xs text-accent" data-testid="minimum-note">
                     {t.book.minimumNote.replaceAll("{min}", formatINR(session.startingPrice))}
                   </p>
                 )}
@@ -630,12 +630,12 @@ export function BookingFlow(props: BookingFlowProps) {
                         type="checkbox"
                         checked={on}
                         onChange={() => setAddOnIds((xs) => (on ? xs.filter((x) => x !== a.id) : [...xs, a.id]))}
-                        className="h-5 w-5 accent-[var(--ts-warm)]"
+                        className="h-5 w-5 accent-[var(--ts-accent)]"
                         data-testid={`addon-${a.id}`}
                       />
                       {tl(a.name, locale)}
                     </span>
-                    <span className="text-sm font-semibold text-warm">+{formatINR(a.price)}</span>
+                    <span className="text-sm font-semibold text-accent">+{formatINR(a.price)}</span>
                   </label>
                 );
               })}
@@ -813,8 +813,8 @@ export function BookingFlow(props: BookingFlowProps) {
             <fieldset className="space-y-1" data-testid="pay-plan">
               <legend className="mb-1 text-sm font-semibold text-muted">{t.book.payPlanTitle}</legend>
               {(["advance", "full"] as const).map((plan) => (
-                <label key={plan} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-4 ${payPlan === plan ? "border-gold bg-raised" : "border-line"}`}>
-                  <input type="radio" name="payplan" checked={payPlan === plan} onChange={() => setPayPlan(plan)} className="h-5 w-5 accent-[var(--ts-warm)]" data-testid={`pay-${plan}`} />
+                <label key={plan} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-4 ${payPlan === plan ? "border-brand bg-raised" : "border-line"}`}>
+                  <input type="radio" name="payplan" checked={payPlan === plan} onChange={() => setPayPlan(plan)} className="h-5 w-5 accent-[var(--ts-accent)]" data-testid={`pay-${plan}`} />
                   <span className="text-sm">{plan === "advance" ? t.book.payAdvance.replace("{pct}", String(advancePercent)) : t.book.payFull}</span>
                 </label>
               ))}
@@ -862,13 +862,13 @@ export function BookingFlow(props: BookingFlowProps) {
             </ul>
             <p className="mt-2 text-sm">
               {t.book.readFull}{" "}
-              <a href={POLICY_DOCS.safety.path} target="_blank" rel="noopener" className="font-semibold text-warm underline underline-offset-4" data-testid="link-safety">
+              <a href={POLICY_DOCS.safety.path} target="_blank" rel="noopener" className="font-semibold text-accent underline underline-offset-4" data-testid="link-safety">
                 {POLICY_DOCS.safety.title}
               </a>
               {addendum && (
                 <>
                   {" · "}
-                  <a href={addendum.path} target="_blank" rel="noopener" className="font-semibold text-warm underline underline-offset-4" data-testid="link-addendum">
+                  <a href={addendum.path} target="_blank" rel="noopener" className="font-semibold text-accent underline underline-offset-4" data-testid="link-addendum">
                     {addendum.title}
                   </a>
                 </>
@@ -876,7 +876,7 @@ export function BookingFlow(props: BookingFlowProps) {
               <span className="text-faint">(v{POLICY_PACK_VERSION})</span>
             </p>
           </div>
-          <div className="rounded-xl border border-warm/50 bg-raised p-4" data-testid="declaration">
+          <div className="rounded-xl border border-accent/50 bg-raised p-4" data-testid="declaration">
             <h4 className="font-bold">{DECLARATION_TITLE}</h4>
             <p className="mt-2 text-sm">{DECLARATION_INTRO}</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
@@ -889,7 +889,7 @@ export function BookingFlow(props: BookingFlowProps) {
             <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
-                className="mt-1 h-5 w-5 accent-[var(--ts-warm)]"
+                className="mt-1 h-5 w-5 accent-[var(--ts-accent)]"
                 checked={agreeDeclaration}
                 onChange={(e) => setAgreeDeclaration(e.target.checked)}
                 data-testid="consent-declaration"
@@ -899,23 +899,23 @@ export function BookingFlow(props: BookingFlowProps) {
             </label>
           </div>
           <label className="flex min-h-11 cursor-pointer items-start gap-3">
-            <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-warm)]" checked={agreeVenue} onChange={(e) => setAgreeVenue(e.target.checked)} data-testid="consent-venue" />
+            <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-accent)]" checked={agreeVenue} onChange={(e) => setAgreeVenue(e.target.checked)} data-testid="consent-venue" />
             <span className="text-sm">{t.book.consentVenue}</span>
           </label>
           {needsRecordingConsent && (
             <label className="flex min-h-11 cursor-pointer items-start gap-3">
-              <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-warm)]" checked={agreeRecording} onChange={(e) => setAgreeRecording(e.target.checked)} data-testid="consent-recording" />
+              <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-accent)]" checked={agreeRecording} onChange={(e) => setAgreeRecording(e.target.checked)} data-testid="consent-recording" />
               <span className="text-sm">{t.book.consentRecording}</span>
             </label>
           )}
           <fieldset className="space-y-1 border-t border-line pt-3">
             <legend className="text-xs font-semibold uppercase tracking-widest text-faint">{t.book.optionalTitle}</legend>
             <label className="flex min-h-11 cursor-pointer items-start gap-3">
-              <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-warm)]" checked={agreePromo} onChange={(e) => setAgreePromo(e.target.checked)} data-testid="consent-promotional" />
+              <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-accent)]" checked={agreePromo} onChange={(e) => setAgreePromo(e.target.checked)} data-testid="consent-promotional" />
               <span className="text-sm text-muted">{t.book.consentPromotional}</span>
             </label>
             <label className="flex min-h-11 cursor-pointer items-start gap-3">
-              <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-warm)]" checked={agreeMarketing} onChange={(e) => setAgreeMarketing(e.target.checked)} data-testid="consent-marketing" />
+              <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-accent)]" checked={agreeMarketing} onChange={(e) => setAgreeMarketing(e.target.checked)} data-testid="consent-marketing" />
               <span className="text-sm text-muted">{t.book.consentMarketing}</span>
             </label>
           </fieldset>
@@ -979,14 +979,14 @@ export function BookingFlow(props: BookingFlowProps) {
                 <dd data-testid="quote-total">{formatINR(quote.total)}</dd>
               </div>
               {!isFree && quote.advance === 0 && (
-                <div className="flex justify-between gap-3 rounded-lg bg-raised px-3 py-2 font-semibold text-warm" data-testid="pay-at-venue">
+                <div className="flex justify-between gap-3 rounded-lg bg-raised px-3 py-2 font-semibold text-accent" data-testid="pay-at-venue">
                   <dt>{t.book.balanceVenue}</dt>
                   <dd>{formatINR(quote.total)}</dd>
                 </div>
               )}
               {!isFree && quote.advance > 0 && (
                 <>
-                  <div className="flex justify-between gap-3 rounded-lg bg-raised px-3 py-2 font-semibold text-warm">
+                  <div className="flex justify-between gap-3 rounded-lg bg-raised px-3 py-2 font-semibold text-accent">
                     <dt>
                       {t.book.advanceNow} · {advancePercent}%
                     </dt>

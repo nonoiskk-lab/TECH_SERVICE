@@ -57,7 +57,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       {upiToVerify > 0 && (
-        <p className="mb-4 rounded-xl border border-gold bg-raised p-3 text-sm font-semibold" role="status" data-testid="upi-queue-notice">
+        <p className="mb-4 rounded-xl border border-brand bg-raised p-3 text-sm font-semibold" role="status" data-testid="upi-queue-notice">
           {upiToVerify} UPI payment{upiToVerify === 1 ? "" : "s"} waiting to be checked.{" "}
           <Link href="/admin/payments#upi" className="underline">
             Open the list
@@ -117,15 +117,15 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         ))}
       </div>
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <Link href="/admin/incidents" className="ts-card p-4 hover:border-warm">
+        <Link href="/admin/incidents" className="ts-card p-4 hover:border-accent">
           <p className="text-sm text-muted">Open incidents</p>
           <p className="text-3xl font-extrabold" data-testid="open-incidents">{openIncidents}</p>
         </Link>
-        <Link href="/admin/notifications" className="ts-card p-4 hover:border-warm">
+        <Link href="/admin/notifications" className="ts-card p-4 hover:border-accent">
           <p className="text-sm text-muted">Messages to send</p>
           <p className="text-3xl font-extrabold">{queued}</p>
         </Link>
-        <Link href="/admin/audit?action=payment.captured_after_hold_expired" className="ts-card p-4 hover:border-warm">
+        <Link href="/admin/audit?action=payment.captured_after_hold_expired" className="ts-card p-4 hover:border-accent">
           <p className="text-sm text-muted">Paid after hold expired (refund/rebook)</p>
           <p className={`text-3xl font-extrabold ${paidAfterExpiry ? "text-danger" : ""}`}>{paidAfterExpiry}</p>
         </Link>
@@ -138,7 +138,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
           <ul className="space-y-2 text-sm">
             {checks.map((c) => (
               <li key={c.label} className="flex gap-2">
-                <span aria-hidden="true" className={c.ok ? "text-ok" : "text-warm"}>
+                <span aria-hidden="true" className={c.ok ? "text-ok" : "text-accent"}>
                   {c.ok ? "✓" : "!"}
                 </span>
                 <span>

@@ -136,3 +136,34 @@ By the owner's request the site now follows a reference hero (a deep indigo scre
 | Hero | headline up to 104 px, one sentence per line, room picture in a rounded card on the right |
 
 Known trade-offs: the room pictures are warm orange and red and sit on cool indigo (strong contrast, intended); the mode badges keep their own colours. Theme colour of the browser bar and the installed app is the indigo.
+
+## v7.1 (2026-12-03): design-system audit and rebuild
+
+Triggered by the owner: the v7 look did not fit, and the regrading of the room pictures to purple was rejected (originals restored; the recolour script is opt-in only, `RECOLOR=indigo`). This is what was measured, what was wrong, and what changed.
+
+### Audit: measured on 14 pages at 1440 px
+
+| Finding | Before | After |
+|---|---|---|
+| Colour: one hue only, and the room pictures (warm orange and red) clashed with the bright indigo bands | indigo on 55 surfaces, no neutral dark tier, no warm echo | new **night** tone (`#14123a`) as a stage for pictures, and a **spark** accent (`#ffb454`) that repeats the amber light in the rooms; indigo is now the brand colour, not the wallpaper |
+| Token names lied: `gold` and `warm` meant indigo | 49 uses | renamed to `brand` and `accent` everywhere (CSS, Tailwind, components) |
+| Type sprawl | 29 size/weight pairs; section titles 32, 40, 48, 52, 56 px; body 14 and 15 px; 11 px text | one fluid scale (display, title, heading, subheading, body 16, small 14, caption 12 minimum); every section title is one size (test) |
+| Shape | six radii (6, 8, 12, 16, 32, 72) | four: 12 fields, 20 cards, 28 pictures, pill |
+| Elevation | ad hoc glows and shadows | three levels; glow only for selected and focus |
+| Pictures | three different frames (white ring, indigo ring, none) | one frame `.ts-media` (radius 28, elevation 2, hairline) |
+| Rhythm | indigo, indigo, indigo, then lavender; titles centred in some sections and left in others | indigo hero, white, cool white, **night rows**, cool white, white, indigo statement, white, **night gallery**, indigo split, white, white, **night footer**; every section title left-aligned |
+| Visual languages mixed | flat birthday illustration beside 3D shapes and AI photos in the Visit section | photograph in the Visit section; flat illustrations only for empty and error states |
+| No living documentation, stale token file | tokens JSON 6.1.0 (orange) | `docs/v4/DESIGN-TOKENS.json` 7.1.0, and a live style guide at **Admin > Design system** |
+
+### Rules (enforced by `e2e/design-system.spec.ts`)
+
+1. One size for every section title; headings in Bricolage Grotesque; nothing under 12 px.
+2. Cards 20 px, pictures 28 px; the footer and the room rows and the gallery are on the night band; the hero and header are indigo.
+3. Warm room pictures stand on white, cool white or night, in the `.ts-media` frame. Never recolour a picture; light the real rooms in the brand instead.
+4. Spark is decoration or text on night. Never text on white.
+5. Never two sections with the same band side by side. Section titles are left-aligned; page titles are centred in the indigo banner.
+6. Photographs for rooms, glossy shapes for banners, flat illustrations only for empty and error states.
+
+### Known limits
+
+The pictures are still AI concept images; real photos will let the room lighting carry the brand. Only the home page was re-rhythmed band by band; inner pages inherit the tokens, the type scale, the frame and the night footer.

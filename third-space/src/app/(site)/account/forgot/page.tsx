@@ -14,7 +14,7 @@ export default function ForgotPage() {
         <div className="mx-auto max-w-md space-y-4">
           {accountsEnabled() ? <ForgotForm /> : <p className="ts-card p-5">Accounts are not enabled yet.</p>}
           <p className="text-center text-sm text-muted">
-            <Link href="/account/login" className="font-semibold text-warm">
+            <Link href="/account/login" className="font-semibold text-accent">
               Back to log in
             </Link>
           </p>

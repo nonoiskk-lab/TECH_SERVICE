@@ -18,8 +18,8 @@ export function GalleryShowcase({ t, compact = false }: { t: Dict; compact?: boo
       {GALLERY_SHOTS.map((g, i) => {
         const feature = i === 0;
         return (
-          <figure key={g.id} className={`ts-card group overflow-hidden ${feature ? "md:col-span-2" : ""}`} data-testid={`gallery-${g.id}`}>
-            <div className={`relative w-full overflow-hidden ${feature ? "aspect-video" : compact ? "aspect-[4/3]" : "aspect-square"}`}>
+          <figure key={g.id} className={`group ${feature ? "md:col-span-2" : ""}`} data-testid={`gallery-${g.id}`}>
+            <div className={`ts-media w-full ${feature ? "aspect-video" : compact ? "aspect-[4/3]" : "aspect-square"}`}>
               <Image
                 src={g.photo.src}
                 alt={g.photo.alt}
@@ -30,11 +30,11 @@ export function GalleryShowcase({ t, compact = false }: { t: Dict; compact?: boo
                 style={{ objectPosition: "50% 50%" }}
               />
             </div>
-            <figcaption className="flex items-start gap-3 p-4 sm:p-5">
+            <figcaption className="flex items-start gap-3 px-1 pb-1 pt-4">
               <ModeBadge mode={g.id} className="mt-0.5 h-8 w-8 shrink-0" />
               <span>
-                <span className="block font-semibold">{names[g.id]}</span>
-                <span className="mt-0.5 block text-sm text-muted">{caption[g.id]}</span>
+                <span className="block text-lg font-bold">{names[g.id]}</span>
+                <span className="mt-0.5 block text-muted">{caption[g.id]}</span>
               </span>
             </figcaption>
           </figure>
@@ -64,7 +64,7 @@ export function Testimonials({ items }: { items: TestimonialItem[] }) {
       {items.map((x) => (
         <figure key={x.id} className="ts-card ts-glow p-6">
           {x.rating ? (
-            <p className="text-warm" aria-label={`${x.rating}/5`}>
+            <p className="text-accent" aria-label={`${x.rating}/5`}>
               {"★".repeat(Math.max(0, Math.min(5, x.rating)))}
             </p>
           ) : null}

@@ -42,8 +42,7 @@ export function HeroMedia({ labels }: { labels: { theatre: string; podcast: stri
         data-photo="real"
       >
         <div
-          className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] bg-[var(--ts-bg-raised)] ring-2 ring-white/70 sm:aspect-video sm:rounded-[32px]"
-          style={{ boxShadow: "0 24px 60px rgba(28, 20, 120, 0.45)" }}
+          className="ts-media ts-media-hero aspect-[4/3] w-full sm:aspect-video"
         >
           <Image
             src={HERO_PHOTO.src}
@@ -61,7 +60,7 @@ export function HeroMedia({ labels }: { labels: { theatre: string; podcast: stri
     <div className="relative mx-auto w-full max-w-[440px] pb-8" data-testid="hero-media" data-photo="illustration">
       <div
         className="relative aspect-[4/5] w-full overflow-hidden border-4 border-white bg-[var(--ts-bg-raised)]"
-        style={{ borderRadius: "999px 999px 28px 28px", boxShadow: "0 0 0 2px var(--ts-gold), var(--ts-shadow-cover)" }}
+        style={{ borderRadius: "999px 999px 28px 28px", boxShadow: "0 0 0 2px var(--ts-brand), var(--ts-shadow-cover)" }}
       >
         <div aria-hidden="true" className="flex h-full w-full items-center">
           <div className="aspect-[5/4] w-full">

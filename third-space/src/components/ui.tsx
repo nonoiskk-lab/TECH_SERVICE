@@ -14,7 +14,7 @@ export function Container({ children, className = "" }: { children: React.ReactN
 export function TwoTone({ accent, rest }: { accent?: string; rest: string }) {
   return (
     <>
-      {accent && <span className="text-warm">{accent} </span>}
+      {accent && <span className="text-accent">{accent} </span>}
       {rest}
     </>
   );
@@ -67,7 +67,6 @@ export function Section({
   children,
   id,
   className = "",
-  center = false,
 }: {
   title?: string;
   accent?: string;
@@ -76,21 +75,21 @@ export function Section({
   children: React.ReactNode;
   id?: string;
   className?: string;
+  /** Ignored: every section title is left-aligned (kept so older callers compile). */
   center?: boolean;
 }) {
   return (
     <section id={id} className={`ts-section ${className}`} aria-labelledby={title && id ? `${id}-h` : undefined}>
       <Container>
         {(eyebrow || title) && (
-          <div className={`mb-10 sm:mb-14 ${center ? "mx-auto max-w-3xl text-center" : ""}`}>
+          <div className="mb-10 max-w-3xl sm:mb-14">
             {eyebrow && <p className="ts-eyebrow mb-3">{eyebrow}</p>}
             {title && (
-              <h2 id={id ? `${id}-h` : undefined} className="text-3xl leading-tight sm:text-[3.25rem]">
+              <h2 id={id ? `${id}-h` : undefined}>
                 <TwoTone accent={accent} rest={title} />
               </h2>
             )}
-            {center && <span className="ts-divider" aria-hidden="true" />}
-            {intro && <p className={`mt-4 text-lg text-muted ${center ? "mx-auto max-w-2xl" : "max-w-2xl"}`}>{intro}</p>}
+            {intro && <p className="mt-4 max-w-2xl text-lg text-muted">{intro}</p>}
           </div>
         )}
         {children}
@@ -121,7 +120,7 @@ export function PackageCard({
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-2xl">{tl(pkg.name, locale)}</h3>
         <p className="shrink-0 text-right">
-          <span className="block text-2xl font-extrabold text-warm" data-testid="package-price">
+          <span className="block text-2xl font-extrabold text-accent" data-testid="package-price">
             {priceLabel(pkg, formatINR, t.common.free)}
           </span>
           {hourlyRate(pkg) && pkg.pricing.kind !== "hourly" && (
@@ -139,7 +138,7 @@ export function PackageCard({
       <ul className="mt-2 space-y-1 text-sm">
         {pkg.includes.map((i) => (
           <li key={i.en} className="flex gap-2">
-            <span aria-hidden="true" className="text-warm">•</span>
+            <span aria-hidden="true" className="text-accent">•</span>
             {tl(i, locale)}
           </li>
         ))}
@@ -180,7 +179,7 @@ export function Faq({ items, title, open = false }: { items: { q: string; a: str
           <details key={f.q} className="ts-card group p-4">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold">
               {f.q}
-              <span aria-hidden="true" className="text-warm transition group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="text-accent transition group-open:rotate-45">+</span>
             </summary>
             <p className="mt-2 text-muted">{f.a}</p>
           </details>
@@ -195,7 +194,7 @@ export function HowItWorks({ t }: { t: Dict }) {
     <ol className="grid gap-4 sm:grid-cols-4">
       {t.home.steps.map((s, i) => (
         <li key={s.t} className="ts-card p-5">
-          <span className="font-heading text-3xl font-extrabold text-warm">{i + 1}</span>
+          <span className="font-heading text-3xl font-extrabold text-accent">{i + 1}</span>
           <h3 className="mt-2 font-bold">{s.t}</h3>
           <p className="mt-1 text-sm text-muted">{s.d}</p>
         </li>
@@ -209,7 +208,7 @@ export function BulletList({ items }: { items: string[] }) {
     <ul className="space-y-2">
       {items.map((i) => (
         <li key={i} className="flex gap-3">
-          <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-warm" />
+          <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
           <span className="text-muted">{i}</span>
         </li>
       ))}

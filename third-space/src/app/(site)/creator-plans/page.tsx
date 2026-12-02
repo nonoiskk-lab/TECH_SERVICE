@@ -24,7 +24,7 @@ export default async function CreatorPlansPage() {
           ))}
           <div className="ts-card p-6">
             <BulletList items={t.pages.creatorHow} />
-            <Link href="/policies/creator" className="mt-5 inline-block text-sm font-semibold text-warm">
+            <Link href="/policies/creator" className="mt-5 inline-block text-sm font-semibold text-accent">
               {t.nav.policies} →
             </Link>
           </div>
