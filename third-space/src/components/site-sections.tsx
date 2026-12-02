@@ -78,11 +78,11 @@ export function Testimonials({ items }: { items: TestimonialItem[] }) {
   );
 }
 
-export function MapEmbed({ address, title }: { address: string; title: string }) {
+export function MapEmbed({ src, title }: { src: string; title: string }) {
   return (
     <iframe
       title={title}
-      src={`https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`}
+      src={src}
       className="aspect-video w-full rounded-2xl border border-line"
       loading="lazy"
       referrerPolicy="no-referrer-when-downgrade"

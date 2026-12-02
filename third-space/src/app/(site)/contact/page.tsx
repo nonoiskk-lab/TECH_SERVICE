@@ -64,12 +64,15 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
                     {t.common.openMap}
                   </a>
                 )}
+                <a href={biz.directionsUrl} target="_blank" rel="noopener noreferrer" className="ts-btn ts-btn-ghost" data-testid="directions">
+                  {t.common.directions}
+                </a>
               </div>
             </div>
             {biz.mapUrl && (
               <iframe
                 title={t.contact.mapTitle}
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(biz.address)}&output=embed`}
+                src={biz.mapEmbed}
                 className="aspect-video w-full rounded-2xl border border-line"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"

@@ -97,6 +97,10 @@ const CONTACT_DEFAULTS = {
   whatsapp: "+91 90316 27292",
   email: "sandeep@mythirdspace.co.in",
   addressLine: "Ground Floor, Om Sai Plaza, Police Line Road, Near HDFC Bank, CMPF Colony, Hirapur",
+  // The venue's Google Maps listing (owner-supplied, tracking parameters removed) and its exact position.
+  lat: 23.8041376,
+  lng: 86.443391,
+  mapUrl: "https://www.google.com/maps/place/Third+Space/@23.8041376,86.443391,17z/data=!3m1!4b1!4m6!3m5!1s0x39f6bd79111e960f:0xb74520f998f4950!8m2!3d23.8041376!4d86.443391!16s%2Fg%2F11_0g78j5m",
 };
 
 export const contact = {
@@ -113,7 +117,21 @@ export const contact = {
     return env("THIRD_SPACE_ADDRESS_LINE") || CONTACT_DEFAULTS.addressLine;
   },
   get mapUrl() {
-    return env("THIRD_SPACE_MAP_URL") || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(this.fullAddress)}`;
+    return env("THIRD_SPACE_MAP_URL") || CONTACT_DEFAULTS.mapUrl;
+  },
+  get lat() {
+    return CONTACT_DEFAULTS.lat;
+  },
+  get lng() {
+    return CONTACT_DEFAULTS.lng;
+  },
+  /** Map shown on the page, pinned to the exact position (more exact than a search by address). */
+  get mapEmbed() {
+    return `https://maps.google.com/maps?q=${CONTACT_DEFAULTS.lat},${CONTACT_DEFAULTS.lng}&z=17&output=embed`;
+  },
+  /** Opens turn-by-turn directions to the venue in Google Maps. */
+  get directionsUrl() {
+    return `https://www.google.com/maps/dir/?api=1&destination=${CONTACT_DEFAULTS.lat},${CONTACT_DEFAULTS.lng}`;
   },
   /** Full address as shown everywhere (header, footer, contact, JSON-LD). */
   get fullAddress() {

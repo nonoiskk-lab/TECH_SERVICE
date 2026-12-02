@@ -187,6 +187,26 @@ test.describe("brand assets", () => {
     expect(body).not.toMatch(/WhatsApp confirmations|On WhatsApp and email, right away|Confirmation on WhatsApp and email/);
   });
 
+  test("location: map pinned to the venue's coordinates, Google listing and directions links, on home, contact and visit; geo in structured data", async ({ page }) => {
+    const LISTING = "0xb74520f998f4950"; // the venue's Google Maps place id
+    for (const path of ["/", "/contact", "/visit"]) {
+      await page.goto(path);
+      const frame = page.locator('iframe[src*="maps.google.com"]');
+      await expect(frame, path).toHaveCount(1);
+      expect(await frame.getAttribute("src"), path).toContain("q=23.8041376,86.443391");
+      await expect(page.locator(`a[href*="${LISTING}"]`).first(), path).toBeVisible();
+      await expect(page.getByTestId("directions").first(), path).toHaveAttribute("href", /destination=23\.8041376,86\.443391/);
+      expect(await frame.getAttribute("title"), path).toBeTruthy();
+    }
+    await page.goto("/visit");
+    await expect(page.getByTestId("visit-location")).toContainText("Om Sai Plaza");
+    await page.goto("/");
+    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(ld.join(" ")).toContain('"latitude":23.8041376');
+    expect(ld.join(" ")).toContain('"longitude":86.443391');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
   test("404 page shows the illustration and a way home", async ({ page }) => {
     const res = await page.goto("/no-such-page-xyz");
     expect(res?.status()).toBe(404);

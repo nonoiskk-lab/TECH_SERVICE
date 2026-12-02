@@ -48,6 +48,7 @@ export const en = {
     address: "Address",
     hours_label: "Hours",
     openMap: "Open in Maps",
+    directions: "Get directions",
     learnMore: "Learn more",
   },
   home: {

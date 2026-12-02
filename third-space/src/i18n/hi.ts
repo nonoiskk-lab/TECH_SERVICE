@@ -46,6 +46,7 @@ export const hi: Dict = {
     address: "Pata",
     hours_label: "Timing",
     openMap: "Maps me kholein",
+    directions: "Directions paaiye",
     learnMore: "Aur jaanein",
   },
   home: {

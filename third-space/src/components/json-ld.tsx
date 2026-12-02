@@ -19,6 +19,7 @@ export function localBusinessLd(biz: PublicBusiness) {
     url: biz.url,
     logo: `${biz.url}/brand/third-space-logo-512.png`,
     image: `${biz.url}/opengraph-image`,
+    geo: { "@type": "GeoCoordinates", latitude: biz.lat, longitude: biz.lng },
     address: {
       "@type": "PostalAddress",
       streetAddress: biz.address,

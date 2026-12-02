@@ -316,12 +316,15 @@ export default async function Home() {
               <a href={biz.mapUrl} target="_blank" rel="noopener noreferrer" className="ts-btn ts-btn-ghost">
                 {t.common.openMap}
               </a>
+              <a href={biz.directionsUrl} target="_blank" rel="noopener noreferrer" className="ts-btn ts-btn-ghost" data-testid="directions">
+                {t.common.directions}
+              </a>
               <Link href="/contact" className="ts-btn ts-btn-dark">
                 {t.nav.contact}
               </Link>
             </div>
           </div>
-          <MapEmbed address={biz.address} title={t.pages.locationTitle} />
+          <MapEmbed src={biz.mapEmbed} title={t.pages.locationTitle} />
         </div>
       </Section>
 
