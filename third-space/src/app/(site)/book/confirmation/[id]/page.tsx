@@ -10,7 +10,10 @@ import { PageHeader, Section } from "@/components/ui";
 import { TicketQr } from "@/components/ticket-qr";
 import { StatusBadge } from "@/components/status-badge";
 import { db } from "@/server/db";
-import { siteUrl } from "@/config/site";
+import { contact, siteUrl } from "@/config/site";
+import { UpiPay } from "@/components/upi-pay";
+import { paymentMode } from "@/server/payments";
+import { upiUri } from "@/lib/upi";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDict();
@@ -36,10 +39,17 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
   // Say only what is true: which confirmation messages were actually delivered.
   const delivered = new Set((await db.notification.findMany({ where: { bookingId: b.id, status: "sent", kind: { in: ["booking_confirmed", "payment_received"] } }, select: { channel: true } })).map((n) => n.channel));
   const showTicket = ["confirmed", "checked_in", "in_progress"].includes(b.status);
+  // UPI mode: a booking still waiting for payment shows the QR code, the UPI ID and the transaction-ID form.
+  const upiPayment =
+    b.status === "pending_payment" && paymentMode() === "upi"
+      ? await db.payment.findFirst({ where: { bookingId: b.id, provider: "upi", kind: { not: "refund" }, status: { in: ["created", "pending"] } } })
+      : null;
+  const upiHold = upiPayment && b.holdId ? await db.hold.findUnique({ where: { id: b.holdId } }) : null;
+  const upiHoldLabel = upiHold ? upiHold.expiresAt.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }) : "";
   const day = new Date(b.start).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
   return (
     <>
-      <PageHeader title={t.confirmation.title} />
+      <PageHeader title={upiPayment ? t.confirmation.upi.title : t.confirmation.title} />
       <Section>
         <div className="ts-card ts-glow max-w-xl p-6">
           <p className="text-sm text-muted">{t.confirmation.idLabel}</p>
@@ -49,9 +59,25 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
           <p className="mt-2">
             <StatusBadge status={b.status} label={t.myBooking.statusLabels[b.status as keyof typeof t.myBooking.statusLabels] ?? b.status} />
           </p>
-          <p className="mt-2 text-sm text-muted" data-testid="delivery-note">
-            {delivered.has("whatsapp") ? t.confirmation.sentWhatsApp : delivered.has("email") ? t.confirmation.sentEmail : t.confirmation.notSentYet}
-          </p>
+          {!upiPayment && (
+            <p className="mt-2 text-sm text-muted" data-testid="delivery-note">
+              {delivered.has("whatsapp") ? t.confirmation.sentWhatsApp : delivered.has("email") ? t.confirmation.sentEmail : t.confirmation.notSentYet}
+            </p>
+          )}
+          {upiPayment && upiHold && (
+            <UpiPay
+              bookingId={b.id}
+              token={token}
+              uri={upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id })}
+              vpa={contact.upiId}
+              amountLabel={formatINR(upiPayment.amount)}
+              amountPaise={upiPayment.amount}
+              note={b.id}
+              holdUntil={upiHoldLabel}
+              submittedUtr={upiPayment.status === "pending" ? (upiPayment.paymentId ?? "").replace(/^upi:/, "") : null}
+              labels={t.confirmation.upi}
+            />
+          )}
           {showTicket && (
             <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-line bg-raised p-5 text-center" data-testid="ticket">
               <h2 className="t-h3">{t.confirmation.ticketTitle}</h2>

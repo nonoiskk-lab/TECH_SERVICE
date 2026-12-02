@@ -21,7 +21,7 @@ export async function issueGatewayRefund(bookingId: string, actor: string): Prom
   if (!b) return { ok: false, error: "Booking not found." };
   if (b.status !== "refund_pending") return { ok: false, error: "Only bookings with a pending refund." };
 
-  const captured = b.payments.find((p) => p.kind !== "refund" && p.status === "captured" && p.paymentId && p.provider !== "venue" && p.provider !== "cash" && p.provider !== "manual");
+  const captured = b.payments.find((p) => p.kind !== "refund" && p.status === "captured" && p.paymentId && p.provider !== "venue" && p.provider !== "cash" && p.provider !== "manual" && p.provider !== "upi");
   if (!captured) return { ok: false, error: "No online payment to refund. Refund it by bank or UPI and use Mark refund paid." };
   if (captured.provider === "mock" && process.env.NODE_ENV === "production") return { ok: false, error: "Mock payments cannot be refunded." };
 

@@ -33,6 +33,8 @@ export type BookingFlowProps = {
   advancePercent: number;
   /** True only when real Razorpay keys are set: shows the secure-payment note. */
   gateway?: boolean;
+  /** UPI mode: the advance is paid to the venue's UPI ID and confirmed by staff. */
+  upi?: boolean;
   /** Add-ons, tax, hold time and refund tiers from the admin-edited catalogue. */
   catalog: ClientCatalog;
   /** Details of the signed-in customer, used to prefill the form. */
@@ -342,6 +344,12 @@ export function BookingFlow(props: BookingFlowProps) {
       }
       if (!r.ok) throw new Error();
       let j = (await r.json()) as { bookingId?: string; token?: string; orderId?: string; amount?: number; provider?: string; keyId?: string };
+      if (j.provider === "upi" && j.bookingId) {
+        // UPI mode: the confirmation page shows the QR code and UPI ID, and takes the transaction ID once the guest has paid.
+        setHold(null);
+        router.push(`/book/confirmation/${j.bookingId}?t=${j.token ?? ""}`);
+        return;
+      }
       if (j.orderId) {
         // Payment hand-off. The mock gateway confirms immediately; Razorpay
         // opens its checkout and we confirm with its signed response.
@@ -919,8 +927,15 @@ export function BookingFlow(props: BookingFlowProps) {
                 ? t.book.confirmFree
                 : (quote?.advance ?? 0) === 0
                   ? t.book.confirmVenue.replace("{amount}", formatINR(quote?.total ?? 0))
-                  : `${t.book.pay} ${formatINR(quote?.advance ?? 0)}`}
+                  : props.upi
+                    ? `${t.book.payUpiButton} ${formatINR(quote?.advance ?? 0)}`
+                    : `${t.book.pay} ${formatINR(quote?.advance ?? 0)}`}
           </button>
+          {props.upi && !isFree && advancePercent > 0 && (
+            <p className="text-center text-sm text-muted" data-testid="pay-upi-note">
+              {t.book.payUpiNote}
+            </p>
+          )}
           {props.gateway && !isFree && advancePercent > 0 && (
             <p className="text-center text-sm text-muted" data-testid="pay-trust">
               {t.book.payTrust}

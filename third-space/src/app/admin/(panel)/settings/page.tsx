@@ -65,6 +65,7 @@ export default async function SettingsPage() {
           <ul className="space-y-1 text-sm">
             <li>Film licence gate: {isLegalGateOpen() ? "open" : "closed"} (THIRD_SPACE_LEGAL_GATE)</li>
             <li>Razorpay: {process.env.RAZORPAY_KEY_ID ? "keys set" : "not set → pay at venue"}</li>
+            <li>UPI: {process.env.PAYMENTS_MODE === "upi" ? (process.env.THIRD_SPACE_UPI_ID ? "on (PAYMENTS_MODE=upi)" : "PAYMENTS_MODE=upi but THIRD_SPACE_UPI_ID is missing → pay at venue") : "off (PAYMENTS_MODE, THIRD_SPACE_UPI_ID)"}</li>
             <li>WhatsApp: {process.env.WHATSAPP_TOKEN ? "token set" : "not set"}</li>
             <li>Email: {process.env.RESEND_API_KEY ? "key set" : "not set"}</li>
             <li>Policy status: {process.env.POLICY_STATUS === "final" ? "final" : "draft"}</li>

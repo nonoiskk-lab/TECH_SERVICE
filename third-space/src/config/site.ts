@@ -100,6 +100,8 @@ const CONTACT_DEFAULTS = {
   // The venue's Google Maps listing (owner-supplied, tracking parameters removed) and its exact position.
   lat: 23.8041376,
   lng: 86.443391,
+  upiId: "", // the venue's UPI ID (owner to supply). Empty keeps UPI payments off.
+  upiName: "THIRD SPACE",
   mapUrl: "https://www.google.com/maps/place/Third+Space/@23.8041376,86.443391,17z/data=!3m1!4b1!4m6!3m5!1s0x39f6bd79111e960f:0xb74520f998f4950!8m2!3d23.8041376!4d86.443391!16s%2Fg%2F11_0g78j5m",
 };
 
@@ -118,6 +120,14 @@ export const contact = {
   },
   get mapUrl() {
     return env("THIRD_SPACE_MAP_URL") || CONTACT_DEFAULTS.mapUrl;
+  },
+  /** UPI ID that receives advance payments in UPI mode (PAYMENTS_MODE=upi). */
+  get upiId() {
+    return (env("THIRD_SPACE_UPI_ID") || CONTACT_DEFAULTS.upiId).trim();
+  },
+  /** Name shown in the guest's UPI app. */
+  get upiName() {
+    return env("THIRD_SPACE_UPI_NAME") || CONTACT_DEFAULTS.upiName;
   },
   get lat() {
     return CONTACT_DEFAULTS.lat;
@@ -176,6 +186,10 @@ export const booking = {
   advancePercent: 50,
   /** How long a selected slot is held for the guest during checkout. */
   holdMinutes: 15,
+  /** UPI mode: minutes the guest has to pay and enter the transaction ID. */
+  upiPayMinutes: 20,
+  /** UPI mode: hours the slot stays held after the guest says they paid, while staff check the money arrived. */
+  upiVerifyHours: 12,
   /** GST rate applied on base + add-ons. */
   taxPercent: 18,
   taxLabel: { en: "GST", hi: "GST" } as L,

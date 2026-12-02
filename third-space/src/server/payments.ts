@@ -1,6 +1,8 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { GatewayPayment, PaymentService } from "@/server/slots/types";
+import { contact } from "@/config/site";
+import { isValidVpa } from "@/lib/upi";
 
 /**
  * Payment adapters. With RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET set, real
@@ -22,6 +24,26 @@ const mock: PaymentService = {
   // Mock mode (development and tests only): no money moves, so a refund is "processed" immediately.
   async refund({ receipt }) {
     return { refundId: "rfnd_mock_" + receipt.replace(/[^a-z0-9]/gi, "").slice(0, 24), status: "processed" };
+  },
+  async listOrderPayments() {
+    return [];
+  },
+};
+
+/**
+ * UPI mode (no gateway): the guest pays the venue's UPI ID by QR or app and enters the transaction ID; staff confirm that the money
+ * arrived. Nothing here can confirm a payment by itself, so `verify` never says yes.
+ */
+const upi: PaymentService = {
+  provider: "upi",
+  async createOrder(amount, receipt) {
+    return { orderId: "upi_" + receipt.replace(/[^a-z0-9]/gi, "").slice(0, 30), amount, provider: "upi" };
+  },
+  async verify() {
+    return { ok: false };
+  },
+  async refund() {
+    throw new Error("UPI_REFUNDS_ARE_MANUAL");
   },
   async listOrderPayments() {
     return [];
@@ -108,11 +130,13 @@ function razorpay(keyId: string, secret: string): PaymentService {
  * whole amount is paid at the venue). Production defaults to "venue" so a live
  * site never pretends to take money.
  */
-export function paymentMode(): "razorpay" | "mock" | "venue" {
+export function paymentMode(): "razorpay" | "mock" | "venue" | "upi" {
   const id = (process.env.RAZORPAY_KEY_ID ?? "").trim();
   const secret = (process.env.RAZORPAY_KEY_SECRET ?? "").trim();
   if (id && secret) return "razorpay";
   const m = (process.env.PAYMENTS_MODE ?? "").trim();
+  // UPI mode needs a valid UPI ID; without one the site stays in pay-at-venue mode rather than show a payment that cannot work.
+  if (m === "upi") return isValidVpa(contact.upiId) ? "upi" : "venue";
   if (m === "mock" || m === "venue") return m;
   return process.env.NODE_ENV === "production" ? "venue" : "mock";
 }
@@ -124,5 +148,6 @@ export function onlinePaymentsEnabled() {
 export function paymentService(): PaymentService {
   const id = (process.env.RAZORPAY_KEY_ID ?? "").trim();
   const secret = (process.env.RAZORPAY_KEY_SECRET ?? "").trim();
-  return paymentMode() === "razorpay" ? razorpay(id, secret) : mock;
+  const mode = paymentMode();
+  return mode === "razorpay" ? razorpay(id, secret) : mode === "upi" ? upi : mock;
 }

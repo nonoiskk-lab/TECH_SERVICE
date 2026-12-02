@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { addOnsFor, type Mode } from "@/config/site";
 import { createBooking, holds, otp, paymentService } from "@/server/slots";
+import { db } from "@/server/db";
+import { booking as bookingCfg } from "@/config/site";
 import type { BookingDraft } from "@/server/slots/types";
 import { ensureCatalog } from "@/server/catalog";
 import { findCoupon } from "@/server/coupons";
@@ -134,6 +136,11 @@ export async function POST(req: Request) {
       couponCode: coupon?.code,
       payment: { provider: order.provider, kind: pct === 100 ? "full" : "advance", orderId: order.orderId, amount: order.amount, status: "created" },
     });
+    if (order.provider === "upi") {
+      // UPI mode: the guest pays the venue's UPI ID and enters the transaction ID on the confirmation page; staff confirm the money arrived.
+      await db.hold.update({ where: { id: hold.id }, data: { expiresAt: new Date(Date.now() + bookingCfg.upiPayMinutes * 60_000) } });
+      return json({ bookingId: booking.id, token: booking.accessToken, provider: "upi", amount: order.amount });
+    }
     return json({ bookingId: booking.id, orderId: order.orderId, amount: order.amount, provider: order.provider, keyId: order.keyId });
   } catch (e) {
     const msg = e instanceof Error ? e.message : "";

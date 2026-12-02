@@ -21,6 +21,7 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const date = typeof sp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : istToday();
   const from = istDateTime(date, "00:00");
   const to = istDateTime(addDays(date, 1), "00:00");
+  const upiToVerify = await db.payment.count({ where: { provider: "upi", status: "pending", booking: { status: "pending_payment" } } });
   const [bookings, openIncidents, queued, paidAfterExpiry, collectedToday] = await Promise.all([
     db.booking.findMany({ where: { start: { gte: from, lt: to } }, orderBy: { start: "asc" } }),
     db.incident.count({ where: { status: "open" } }),
@@ -39,8 +40,8 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
     { label: "Public phone / WhatsApp / address", ok: !!(contact.phone && contact.addressLine), note: contact.phone && contact.addressLine ? "Set" : "THIRD_SPACE_PHONE / THIRD_SPACE_ADDRESS_LINE missing" },
     {
       label: "Payments",
-      ok: paymentMode() === "razorpay",
-      note: { razorpay: "Razorpay keys set", mock: "Mock: no money is collected (test mode)", venue: "Pay at venue: no online advance until Razorpay keys are set" }[paymentMode()],
+      ok: paymentMode() === "razorpay" || paymentMode() === "upi",
+      note: { razorpay: "Razorpay keys set", mock: "Mock: no money is collected (test mode)", venue: "Pay at venue: no online advance until Razorpay keys are set", upi: "UPI and QR: guests pay the UPI ID and staff confirm each payment under Payments" }[paymentMode()],
     },
     { label: "WhatsApp Business API", ok: prov.whatsapp, note: prov.whatsapp ? "Connected" : "Not connected: messages wait in Messages" },
     { label: "Email provider", ok: prov.email, note: prov.email ? "Connected" : "Not connected: messages wait in Messages" },
@@ -55,6 +56,14 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
 
   return (
     <>
+      {upiToVerify > 0 && (
+        <p className="mb-4 rounded-xl border border-gold bg-raised p-3 text-sm font-semibold" role="status" data-testid="upi-queue-notice">
+          {upiToVerify} UPI payment{upiToVerify === 1 ? "" : "s"} waiting to be checked.{" "}
+          <Link href="/admin/payments#upi" className="underline">
+            Open the list
+          </Link>
+        </p>
+      )}
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <H1>Bookings on {date}</H1>
         <form className="flex gap-2">

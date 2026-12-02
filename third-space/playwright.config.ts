@@ -28,17 +28,25 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: { trace: "off" },
   projects: [
-    { name: "gate-closed", testIgnore: /live\.spec|razorpay\.spec/, use: { ...use, baseURL: "http://localhost:3100" } },
-    { name: "gate-open", testIgnore: /live\.spec|razorpay\.spec/, use: { ...use, baseURL: "http://localhost:3101" } },
+    { name: "gate-closed", testIgnore: /live\.spec|razorpay\.spec|upi\.spec/, use: { ...use, baseURL: "http://localhost:3100" } },
+    { name: "gate-open", testIgnore: /live\.spec|razorpay\.spec|upi\.spec/, use: { ...use, baseURL: "http://localhost:3101" } },
     // Settings of the live site without Razorpay keys or an SMS provider.
     { name: "live-mode", testMatch: /live\.spec/, use: { ...use, baseURL: "http://localhost:3102" } },
     // Razorpay mode against a local stand-in for the Razorpay API (tests/stubs/razorpay-stub.mjs): the real adapter code makes real HTTP calls.
     { name: "razorpay-stub", testMatch: /razorpay\.spec/, use: { ...use, baseURL: "http://localhost:3103" } },
+    // UPI and QR mode: guests pay the venue's UPI ID, staff confirm each payment.
+    { name: "upi-mode", testMatch: /upi\.spec/, use: { ...use, baseURL: "http://localhost:3104" } },
   ],
   webServer: [
     {
       command: "node tests/stubs/razorpay-stub.mjs 3199",
       url: "http://localhost:3199/__test/calls",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "npx next start -p 3104",
+      url: "http://localhost:3104/api/public-config",
+      env: { ...contactEnv, THIRD_SPACE_LEGAL_GATE: "closed", PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "thirdspace.test@okaxis", THIRD_SPACE_UPI_NAME: "THIRD SPACE" },
       reuseExistingServer: !process.env.CI,
     },
     {

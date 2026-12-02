@@ -36,7 +36,7 @@ async function run() {
     await db.$transaction([
       db.booking.update({ where: { id: b.id }, data: { status: "cancelled", cancelledAt: now, cancelReason: "Payment not completed before the hold expired", holdId: null } }),
       db.hold.deleteMany({ where: { id: b.holdId ?? "" } }),
-      db.payment.updateMany({ where: { bookingId: b.id, status: "created" }, data: { status: "failed", note: "expired" } }),
+      db.payment.updateMany({ where: { bookingId: b.id, status: { in: ["created", "pending"] } }, data: { status: "failed", note: "expired" } }),
     ]);
     await audit(null, "system", "booking.payment_expired", "Booking", b.id);
     report.expired = (report.expired ?? 0) + 1;
