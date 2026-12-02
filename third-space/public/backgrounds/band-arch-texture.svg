@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" width="1600" height="600" preserveAspectRatio="xMaxYMid slice" role="presentation" aria-hidden="true">
   <title>Band arch texture</title>
   <defs>
-    <!-- Transparent base: the band's own orange shows through, so one file works on both
-         the deep orange (#A63500) and the bright orange (#FF7A1A) bands. -->
+    <!-- Transparent base: the band's own colour shows through, so one file works on every indigo band. -->
     <linearGradient id="bandFade" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
       <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0" />

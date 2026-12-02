@@ -51,30 +51,30 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
     { href: "/policies", label: t.nav.policies },
   ];
   return (
-    <header className="ts-topbar ts-glass">
+    <header className="ts-topbar ts-band-dark">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:rounded focus:bg-warm focus:px-3 focus:py-2 focus:text-warm-ink">
         {t.nav.skip}
       </a>
       <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between gap-3 px-4 lg:px-6">
         <Link href="/" aria-label="THIRD SPACE home" className="flex min-h-11 items-center">
-          <Wordmark />
+          <Wordmark tone="white" />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-0.5 min-[1340px]:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="whitespace-nowrap px-2.5 py-5 text-[15px] tracking-[0.02em] text-text transition-colors hover:text-warm">
+            <Link key={l.href} href={l.href} className="whitespace-nowrap px-2.5 py-5 text-[13px] font-bold uppercase tracking-[0.09em] text-text underline-offset-[10px] transition-colors hover:underline">
               {l.label}
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-2">
           <LocaleToggle next={locale === "en" ? "hi" : "en"} label={locale === "en" ? "Hinglish" : "English"} />
-          <Link href="/account" className="hidden min-h-11 items-center whitespace-nowrap px-2.5 text-[15px] hover:text-warm min-[1340px]:inline-flex" data-testid="nav-account">
+          <Link href="/account" className="hidden min-h-11 items-center whitespace-nowrap px-2.5 text-[13px] font-bold uppercase tracking-[0.09em] underline-offset-[10px] hover:underline min-[1340px]:inline-flex" data-testid="nav-account">
             {t.nav.account}
           </Link>
-          <Link href="/visit" className="ts-btn ts-btn-ghost hidden whitespace-nowrap md:inline-flex">
+          <Link href="/visit" className="ts-btn ts-btn-ghost hidden whitespace-nowrap text-[13px] font-bold uppercase tracking-[0.08em] md:inline-flex">
             {t.nav.visit}
           </Link>
-          <Link href="/book" className="ts-btn ts-btn-primary hidden whitespace-nowrap sm:inline-flex">
+          <Link href="/book" className="ts-btn ts-btn-primary hidden whitespace-nowrap text-[13px] font-bold uppercase tracking-[0.08em] sm:inline-flex">
             {t.nav.book}
           </Link>
           <details className="relative min-[1340px]:hidden">

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Bricolage_Grotesque, Poppins } from "next/font/google";
 import "./globals.css";
 import { isLegalGateOpen, siteUrl } from "@/config/site";
 import { getDict } from "@/lib/locale";
@@ -13,6 +13,14 @@ const poppins = Poppins({
   display: "optional",
 });
 
+// Headings: Bricolage Grotesque (free, SIL OFL), a wide bold grotesque for the large display type. Body and Devanagari stay in Poppins.
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap", // the large headlines are the look of the site, so they must not be skipped on a first visit (next/font sizes the fallback to match, so little moves)
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDict();
   return {
@@ -23,12 +31,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#5B5CE2", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale } = await getDict();
   return (
-    <html lang={locale === "hi" ? "hi-Latn" : "en-IN"} className={poppins.variable}>
+    <html lang={locale === "hi" ? "hi-Latn" : "en-IN"} className={`${poppins.variable} ${bricolage.variable}`}>
       <body className="min-h-dvh font-sans" data-gate={isLegalGateOpen() ? "open" : "closed"}>
         {children}
       </body>

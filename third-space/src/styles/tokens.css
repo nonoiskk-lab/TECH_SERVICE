@@ -3,7 +3,7 @@
  *
  * Structure from the owner's "Third Space: Cinema Design System Audit & Build Plan" (2026-11-25): Poppins type scale, spacing,
  * radius and effect styles, mode colours (theatre ember, podcast amber, studio teal), component list. The colour theme is
- * ORANGE AND WHITE (owner's request, same day). Every text pair was checked with the WCAG 2.x formula (docs/DESIGN_SYSTEM.md).
+ * INDIGO AND WHITE since v7 (owner's request, 2026-12-03; the orange/white v6.1 is commit 8f69e04). Every text pair was checked with the WCAG 2.x formula (docs/DESIGN_SYSTEM.md).
  *
  * Layers: primitives (--p-*) -> semantic (--ts-*, and the shadcn-style aliases at the end) -> components (globals.css).
  * The older --ts-* names are kept on purpose so existing components keep working.
@@ -18,18 +18,19 @@
   color-scheme: light;
 
   /* ---- Primitives ------------------------------------------------------------------------------------------ */
-  --p-ink: #1c1410;            /* body text, and text on orange, amber, ember, teal fills */
+  --p-ink: #15132b;            /* body text, and text on mode-colour fills */
   --p-white: #ffffff;
-  --p-warm-50: #fff8f2;        /* warm white: surface step */
-  --p-warm-100: #ffeedd;       /* warm white deeper: raised rows, inputs, lanes */
-  --p-warm-300: #f1d9c6;       /* decorative border */
-  --p-taupe-500: #9c7e65;      /* UI border (inputs, chips): 3.3:1 or better on every surface */
-  --p-taupe-700: #6a5646;      /* muted text */
-  --p-orange-400: #ff9240;     /* orange hover */
-  --p-orange-500: #ff7a1a;     /* orange (primary fill) */
-  --p-orange-600: #e2620b;     /* orange pressed (ink on it 5.2:1) */
-  --p-orange-800: #a84300;     /* orange as TEXT on white and warm white (5.3:1 or better) */
-  --p-orange-900: #a63500;     /* deep orange band, white text 6.7:1 */
+  --p-lav-50: #f6f5ff;            /* cool white: surface step */
+  --p-lav-100: #ecebff;            /* cool white deeper: raised rows, inputs, lanes */
+  --p-lav-200: #d3d0ff;            /* lavender band */
+  --p-lav-300: #d9d6f5;            /* decorative border */
+  --p-slate-500: #7d79b0;            /* UI border (inputs, chips): 3:1 or better on every surface */
+  --p-slate-700: #54508a;            /* softer text: placeholders, booked slots */
+  --p-indigo-400: #7576ea;            /* indigo hover */
+  --p-indigo-500: #5b5ce2;            /* indigo (primary fill, hero and bands): white on it 5.1:1 */
+  --p-indigo-600: #4a4bd0;            /* indigo pressed */
+  --p-indigo-800: #3f3bbf;            /* indigo as TEXT on white and cool white (8:1) */
+  --p-indigo-900: #2f2b9a;            /* deepest indigo */
   --p-amber-500: #f2a33a;      /* podcast */
   --p-amber-800: #8a5300;
   --p-ember-500: #e4572e;      /* theatre */
@@ -42,27 +43,27 @@
   /* ---- Semantic ------------------------------------------------------------------------------------------- */
   --ts-bg: var(--p-white);
   --ts-bg-card: var(--p-white);
-  --ts-bg-raised: var(--p-warm-100);
-  --ts-line: var(--p-warm-300);
-  --ts-border-strong: var(--p-taupe-500);
+  --ts-bg-raised: var(--p-lav-100);
+  --ts-line: var(--p-lav-300);
+  --ts-border-strong: var(--p-slate-500);
   --ts-text: var(--p-ink);
   --ts-text-muted: var(--p-ink);   /* body copy under headings: black (owner request, 2026-12-01) */
   --ts-text-faint: var(--p-ink);
-  --ts-gold: var(--p-orange-500);            /* primary fill (name kept from v5) */
-  --ts-gold-strong: var(--p-orange-400);     /* hover */
-  --ts-gold-pressed: var(--p-orange-600);    /* pressed */
-  --ts-on-gold: var(--p-ink);
-  --ts-warm: var(--p-orange-800);            /* orange used as text */
-  --ts-warm-strong: var(--p-orange-800);
+  --ts-gold: var(--p-indigo-500);            /* primary fill (name kept from v5; it is indigo now) */
+  --ts-gold-strong: var(--p-indigo-600);     /* hover (darker, so white text keeps its contrast) */
+  --ts-gold-pressed: var(--p-indigo-800);    /* pressed */
+  --ts-on-gold: var(--p-white);
+  --ts-warm: var(--p-indigo-800);            /* accent colour used as text (indigo) */
+  --ts-warm-strong: var(--p-indigo-800);
   --ts-warm-ink: var(--p-ink);
-  --ts-espresso: var(--p-warm-100);
-  --ts-ivory: var(--p-warm-50);
+  --ts-espresso: var(--p-lav-100);
+  --ts-ivory: var(--p-lav-50);
   --ts-ok: var(--p-green-700);
   --ts-danger: var(--p-red-700);
   --ts-status-ok: var(--p-green-700);        /* Status Badge text: 4.5:1 or better on every surface, tinted or not */
-  --ts-status-warn: var(--p-orange-800);
+  --ts-status-warn: var(--p-amber-800);
   --ts-status-bad: var(--p-red-700);
-  --ts-ring: var(--p-orange-800);            /* focus ring: 5.2:1 on white */
+  --ts-ring: var(--p-indigo-800);            /* focus ring: 5.2:1 on white */
   --ts-mode-theatre: var(--p-ember-500);
   --ts-mode-podcast: var(--p-amber-500);
   --ts-mode-studio: var(--p-teal-500);
@@ -72,10 +73,10 @@
   --ts-on-mode: var(--p-ink);
 
   /* ---- Effects ---------------------------------------------------------------------------------------------- */
-  --ts-glow-primary: 0 0 24px rgba(255, 122, 26, 0.35);
-  --ts-shadow-cover: 0 16px 40px rgba(120, 60, 10, 0.2);
-  --ts-shadow-card: 0 2px 12px rgba(120, 60, 10, 0.1);
-  --ts-shadow-nav: 0 1px 0 var(--p-warm-300);
+  --ts-glow-primary: 0 0 24px rgba(91, 92, 226, 0.35);
+  --ts-shadow-cover: 0 16px 40px rgba(40, 30, 120, 0.22);
+  --ts-shadow-card: 0 2px 12px rgba(40, 30, 120, 0.12);
+  --ts-shadow-nav: 0 1px 0 var(--p-lav-300);
   --ts-glow: var(--ts-shadow-card);
   --ts-glass-bg: rgba(255, 255, 255, 0.86);
   --ts-glass-blur: blur(16px);
@@ -109,9 +110,9 @@
   --ts-btn-h-lg: 56px;
 
   /* ---- Type scale (Poppins): size / line-height, weight ---------------------------------------------------- */
-  --text-display: 32px;   --lh-display: 40px;   --fw-display: 700;
-  --text-h1: 24px;        --lh-h1: 32px;        --fw-h1: 600;
-  --text-h2: 20px;        --lh-h2: 28px;        --fw-h2: 600;
+  --text-display: 32px;   --lh-display: 40px;   --fw-display: 800;
+  --text-h1: 24px;        --lh-h1: 32px;        --fw-h1: 800;
+  --text-h2: 20px;        --lh-h2: 28px;        --fw-h2: 700;
   --text-h3: 16px;        --lh-h3: 24px;        --fw-h3: 600;
   --text-body-l: 16px;    --lh-body-l: 24px;
   --text-body-m: 14px;    --lh-body-m: 20px;
@@ -140,18 +141,18 @@
 /* ---- Bands: alternating sections ------------------------------------------------------------------------------ */
 /* Warm-white band: a step above the white page. */
 .ts-band-light {
-  --ts-bg: var(--p-warm-50);
+  --ts-bg: var(--p-lav-50);
   --ts-bg-card: var(--p-white);
-  --ts-bg-raised: var(--p-warm-100);
+  --ts-bg-raised: var(--p-lav-100);
   background: var(--ts-bg);
   color: var(--ts-text);
 }
-/* Deep-orange band (the old "dark" band): white text, white buttons, white cards keep the normal dark-on-white tokens. */
+/* Indigo band (hero, page headers, header bar): white text, white buttons, white cards keep the normal dark-on-white tokens. */
 .ts-band-dark, .ts-dark {
-  --ts-bg: var(--p-orange-900);
+  --ts-bg: var(--p-indigo-500);
   --ts-text: var(--p-white);
-  --ts-text-muted: #ffe0cc;
-  --ts-text-faint: #ffe0cc;
+  --ts-text-muted: #f3f2ff;
+  --ts-text-faint: #f3f2ff;
   --ts-warm: var(--p-white);
   --ts-warm-strong: var(--p-white);
   --ts-line: rgba(255, 255, 255, 0.35);
@@ -163,25 +164,25 @@
 }
 .ts-band-dark .ts-card, .ts-dark .ts-card {
   --ts-bg-card: var(--p-white);
-  --ts-bg-raised: var(--p-warm-100);
-  --ts-line: var(--p-warm-300);
-  --ts-border-strong: var(--p-taupe-500);
+  --ts-bg-raised: var(--p-lav-100);
+  --ts-line: var(--p-lav-300);
+  --ts-border-strong: var(--p-slate-500);
   --ts-text: var(--p-ink);
   --ts-text-muted: var(--p-ink);   /* body copy under headings: black (owner request, 2026-12-01) */
   --ts-text-faint: var(--p-ink);
-  --ts-warm: var(--p-orange-800);
-  --ts-warm-strong: var(--p-orange-800);
-  --ts-ring: var(--p-orange-800);
+  --ts-warm: var(--p-indigo-800);
+  --ts-warm-strong: var(--p-indigo-800);
+  --ts-ring: var(--p-indigo-800);
   color: var(--ts-text);
 }
-/* Orange statement band: ink text (7:1). */
+/* Lavender statement band: ink text. */
 .ts-band-gold {
-  --ts-bg: var(--p-orange-500);
+  --ts-bg: var(--p-lav-200);
   --ts-text: var(--p-ink);
   --ts-text-muted: var(--p-ink);
   --ts-text-faint: var(--p-ink);
   --ts-warm: var(--p-ink);
-  --ts-line: rgba(28, 20, 16, 0.3);
+  --ts-line: rgba(21, 19, 43, 0.3);
   background: var(--ts-bg);
   color: var(--ts-text);
 }

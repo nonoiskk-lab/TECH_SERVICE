@@ -1,3 +1,4 @@
+import { GlassShapes } from "./glass-shapes";
 import Link from "next/link";
 import type { Dict } from "@/i18n";
 import { tl } from "@/i18n";
@@ -29,8 +30,8 @@ export function Sparkle({ className = "" }: { className?: string }) {
 }
 
 /**
- * Inner-page title banner: a dark espresso band with a centred heavy serif title,
- * short intro and gold ornaments. `art` is accepted for older callers and ignored.
+ * Inner-page title banner: an indigo band with a huge bold centred title,
+ * short intro and floating glossy shapes. `art` is accepted for older callers and ignored.
  */
 export function PageHeader({
   title,
@@ -46,12 +47,10 @@ export function PageHeader({
 }) {
   return (
     <div className="ts-band-dark relative overflow-hidden">
-      <Sparkle className="absolute right-[8%] top-6 h-10 w-10 text-gold sm:h-14 sm:w-14" />
-      <Sparkle className="absolute bottom-6 left-[6%] h-6 w-6 text-gold/70" />
-      <span aria-hidden="true" className="absolute -right-16 -bottom-20 h-56 w-56 rounded-full bg-gold/15 blur-0" />
+      <GlassShapes variant="band" />
       <Container className="relative py-14 text-center sm:py-20">
         {eyebrow && <p className="ts-eyebrow mb-4 justify-center">{eyebrow}</p>}
-        <h1 className="mx-auto max-w-4xl text-4xl leading-[1.08] sm:text-6xl">
+        <h1 className="mx-auto max-w-5xl text-[clamp(2.5rem,7vw,5.5rem)] leading-[1] tracking-[-0.03em]">
           <TwoTone accent={accent} rest={title} />
         </h1>
         {intro && <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">{intro}</p>}

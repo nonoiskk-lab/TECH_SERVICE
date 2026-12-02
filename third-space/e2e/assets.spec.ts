@@ -13,7 +13,7 @@ test.describe("brand assets", () => {
     expect(apple.status()).toBe(200);
     const m = await (await request.get("/manifest.webmanifest")).json();
     expect(m.background_color).toBe("#FFFFFF");
-    expect(m.theme_color).toBe("#FF7A1A");
+    expect(m.theme_color).toBe("#5B5CE2");
     expect(m.icons.some((i: { purpose?: string }) => i.purpose === "maskable")).toBe(true);
   });
 

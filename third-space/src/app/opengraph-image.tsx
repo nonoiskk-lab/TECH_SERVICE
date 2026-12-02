@@ -15,14 +15,14 @@ export default async function OpengraphImage() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#FFFFFF", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flex: 1, padding: "0 72px" }}>
-          <div style={{ display: "flex", fontSize: 30, fontWeight: 700, letterSpacing: 6, color: "#A84300" }}>THIRD SPACE</div>
-          <div style={{ display: "flex", marginTop: 28, fontSize: 64, fontWeight: 700, lineHeight: 1.1, color: "#1C1410" }}>
+          <div style={{ display: "flex", fontSize: 30, fontWeight: 700, letterSpacing: 6, color: "#3F3BBF" }}>THIRD SPACE</div>
+          <div style={{ display: "flex", marginTop: 28, fontSize: 64, fontWeight: 700, lineHeight: 1.1, color: "#15132B" }}>
             Private Theatre &amp; Creator Studio
           </div>
-          <div style={{ display: "flex", marginTop: 24, fontSize: 32, color: "#1C1410" }}>Your Voice. Your Space. Your Story.</div>
-          <div style={{ display: "flex", marginTop: 40, fontSize: 28, fontWeight: 600, color: "#1C1410" }}>Dhanbad, Jharkhand</div>
+          <div style={{ display: "flex", marginTop: 24, fontSize: 32, color: "#15132B" }}>Your Voice. Your Space. Your Story.</div>
+          <div style={{ display: "flex", marginTop: 40, fontSize: 28, fontWeight: 600, color: "#15132B" }}>Dhanbad, Jharkhand</div>
         </div>
-        <div style={{ display: "flex", width: 330, background: "#A63500", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ display: "flex", width: 330, background: "#5B5CE2", alignItems: "center", justifyContent: "center" }}>
           <img src={logo} width={280} height={280} alt="" />
         </div>
       </div>

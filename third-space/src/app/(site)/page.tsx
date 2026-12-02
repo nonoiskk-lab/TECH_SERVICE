@@ -4,6 +4,7 @@ import { enquiryPurposes, isLegalGateOpen } from "@/config/site";
 import { bookablePackages, fromPrice, getPackage } from "@/config/packages";
 import Image from "next/image";
 import { SERVICE_PHOTOS } from "@/config/images";
+import { GlassShapes } from "@/components/glass-shapes";
 import { HeroMedia } from "@/components/hero-media";
 import { ModeServices, type ServiceItem } from "@/components/mode-services";
 import { durationText, priceLabel } from "@/lib/session";
@@ -73,20 +74,22 @@ export default async function Home() {
 
   return (
     <>
-      {/* 1. Hero: heavy serif headline, value line, filled + outlined CTA pair, helper facts; framed illustration right. */}
-      <section className="relative overflow-hidden bg-bg">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-right bg-no-repeat"
-          style={{ backgroundImage: "url('/backgrounds/hero-arch-texture.svg')" }}
-        />
-        <Container className="relative grid items-center gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-24 lg:pt-20">
+      {/* 1. Hero (v7, indigo): huge bold headline, floating glossy 3D shapes, white pill buttons, the room picture on the right. */}
+      <section className="ts-band-dark relative overflow-hidden" data-testid="hero">
+        <GlassShapes variant="hero" />
+        <Container className="relative grid items-center gap-10 pb-16 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-16">
           <div>
             {/* min-h reserves the two lines the display font needs on phones, so the headline does not push the page down when the font swaps in (CLS). */}
-            <h1 className="min-h-[5rem] sm:min-h-0 sm:text-[3.5rem] sm:leading-[1.1] lg:text-[4.25rem]">
-              {t.home.heroAccent} <span className="ts-mark">{t.home.heroRest}</span>
+            <h1 className="min-h-[8.5rem] text-[clamp(2.75rem,7.4vw,6.5rem)] leading-[1] tracking-[-0.035em] sm:min-h-0">
+              {`${t.home.heroAccent} ${t.home.heroRest}`
+                .split(/(?<=\.)\s+/)
+                .map((line, i, all) => (
+                  <span key={line} className="block">
+                    {i === all.length - 1 ? <span className="ts-mark">{line}</span> : `${line} `}
+                  </span>
+                ))}
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-[1.7] text-text sm:text-xl">{t.home.heroLine}</p>
+            <p className="mt-7 max-w-xl text-lg leading-[1.6] text-text sm:text-xl">{t.home.heroLine}</p>
             <p className="mt-3 text-xs uppercase tracking-[0.2em] text-faint" data-testid="endorsement">
               {t.pages.endorsement}
             </p>

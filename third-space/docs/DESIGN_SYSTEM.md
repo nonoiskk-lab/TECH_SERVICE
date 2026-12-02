@@ -117,3 +117,22 @@ Defects found and fixed while building: grid column widened by the date strip (p
 ## Update 2026-12-01: body copy under headings is black
 
 By the owner's request, `--ts-text-muted` and `--ts-text-faint` are now the ink colour (`#1c1410`) on white, warm-white, card and bright-orange surfaces (contrast about 17:1 or better). On the deep-orange band they stay light (`#ffe0cc`), because black on that orange would be unreadable. Placeholders in inputs and booked or held time slots keep the softer taupe (`--p-taupe-700`) so they still look different from typed text and available slots.
+
+## v7 (2026-12-03): indigo and white, bold display type, glossy 3D shapes
+
+By the owner's request the site now follows a reference hero (a deep indigo screen, huge bold white type, glossy 3D shapes, white pill buttons, uppercase navigation). Only the look was taken: the shapes are original CSS artwork and the logo is the owner's own. **Rollback:** the orange and white design (v6.1) is commit `8f69e04` on branch `claude/intelligent-ride-aojomq` (`git checkout 8f69e04 -- third-space/src third-space/public`).
+
+| Item | v7 |
+|---|---|
+| Brand fill | indigo `#5b5ce2` (white text 5.1:1); hover `#4a4bd0`; pressed `#3f3bbf` |
+| Text accent on white | `#3f3bbf` (8:1) |
+| Surfaces | white, cool white `#f6f5ff`, raised `#ecebff`, border `#d9d6f5`, UI border `#7d79b0` (3:1 or better) |
+| Ink (body text and text under headings) | `#15132b` |
+| Bands | `.ts-band-dark` = indigo with white text and white pill buttons (hero, page headers, header bar, features); `.ts-band-light` = cool white; `.ts-band-gold` = lavender `#d3d0ff` with ink text |
+| Mode colours | unchanged: theatre ember, podcast amber, studio teal |
+| Headings | Bricolage Grotesque 700 to 800 (free, SIL OFL), tight tracking; body and Devanagari stay Poppins |
+| Navigation | white, uppercase, bold, 13 px with wide tracking on the indigo header; white "Book now" pill, white outline "Visit the room" |
+| Shapes | `src/components/glass-shapes.tsx`: spheres, capsule, glass slab and a speckled ball in CSS gradients (no images); hero and smaller page-header arrangements |
+| Hero | headline up to 104 px, one sentence per line, room picture in a rounded card on the right |
+
+Known trade-offs: the room pictures are warm orange and red and sit on cool indigo (strong contrast, intended); the mode badges keep their own colours. Theme colour of the browser bar and the installed app is the indigo.

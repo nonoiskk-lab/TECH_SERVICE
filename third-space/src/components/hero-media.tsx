@@ -42,8 +42,8 @@ export function HeroMedia({ labels }: { labels: { theatre: string; podcast: stri
         data-photo="real"
       >
         <div
-          className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] bg-[var(--ts-bg-raised)] ring-1 ring-[#FF7A1A]/70 sm:aspect-video sm:rounded-[32px]"
-          style={{ boxShadow: "0 14px 34px rgba(120, 60, 10, 0.14)" }}
+          className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] bg-[var(--ts-bg-raised)] ring-2 ring-white/70 sm:aspect-video sm:rounded-[32px]"
+          style={{ boxShadow: "0 24px 60px rgba(28, 20, 120, 0.45)" }}
         >
           <Image
             src={HERO_PHOTO.src}

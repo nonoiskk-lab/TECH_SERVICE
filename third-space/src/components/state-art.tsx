@@ -2,7 +2,7 @@
  * Original empty-state and error illustrations (orange, ink and warm white). Decorative (aria-hidden):
  * the text next to each one carries the message.
  */
-const C = { ink: "#1C1410", orange: "#FF7A1A", orangeDeep: "#A84300", sand: "#FFE3CC", warm: "#FFF8F2", line: "#F1D9C6" };
+const C = { ink: "#15132B", orange: "#5B5CE2", orangeDeep: "#3F3BBF", sand: "#E3E0FF", warm: "#F6F5FF", line: "#D9D6F5" };
 
 type P = { className?: string };
 
