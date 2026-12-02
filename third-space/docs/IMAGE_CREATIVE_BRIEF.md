@@ -199,3 +199,11 @@ The private theatre picture on the home Service Card, the home "Private Theatre"
 ## 15. Home "INSIDE THIRD SPACE": the private theatre as the wide feature (2026-12-01)
 
 On the home page the "INSIDE THIRD SPACE" section now shows the private theatre at its natural 16:9 proportions across the full content width (1166 px wide on desktop, uncropped), with the podcast and creative studio side by side below (4:3). All three have a caption; the alt text of the theatre is "Inside THIRD SPACE private theatre featuring premium recliner seating, a large cinematic screen and immersive warm lighting." The gallery page keeps its own layout. The film title card on the screen stays replaced by a neutral sunset (see section 14).
+
+## 16. Colour grade for the indigo design (2026-12-03)
+
+Rule of thumb for every picture on the site: about 60% neutrals (charcoal, navy, warm white, wood), about 30% indigo or violet light (`#5b5ce2` to `#8b86f0`), about 10% warm amber or orange accent. Avoid red (it is not in the palette and fights the indigo), heavy green casts, and a blue so close to the page indigo that the picture blends into the background.
+
+Done for the current pictures: the **podcast** and **content-creation** pictures had a deep red wall, red cushions and a red light arc. `scripts/make-service-images.mjs` now turns saturated reds into indigo-violet (hue 0 +/- 7 degrees remapped, fading out by +/- 16, low-saturation pixels untouched), so wood, leather, skin, amber lamps and the logo stay as they were. The theatre, gallery and hero pictures are already neutral plus amber and were left alone. The untouched originals are in `design-assets/`.
+
+For the real venue: light the rooms in the brand (indigo or violet LED strips, one or two amber lamps), then no picture needs regrading.
