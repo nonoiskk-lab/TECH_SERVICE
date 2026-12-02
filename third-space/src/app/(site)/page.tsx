@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { enquiryPurposes, isLegalGateOpen } from "@/config/site";
 import { bookablePackages, fromPrice, getPackage } from "@/config/packages";
@@ -27,6 +28,8 @@ import { EnquiryForm } from "@/components/enquiry-form";
  * split hero → trust row → proof → dark/light split feature rows → dark feature-card band →
  * packages → steps → gold statement band → prices → gallery → "see it first" split form → location → open FAQ.
  */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default async function Home() {
   await ensureCatalog();
   const { t, locale } = await getDict();
@@ -38,10 +41,6 @@ export default async function Home() {
   const from = formatINR(fromPrice(gateOpen));
   const biz = publicBusiness(locale);
   const bookable = bookablePackages(gateOpen);
-  const popular = ["theatre-classic", "podcast", "creator-shoot", "celebration", "creator-plan"]
-    .map((id) => bookable.find((p) => p.id === id))
-    .filter((p): p is NonNullable<typeof p> => Boolean(p))
-    .slice(0, 3);
   const [photos, reviews] = await Promise.all([galleryImages(6), testimonials(6)]);
   // Mode Tabs and Service Cards: Theatre (ember), Podcast (amber), Studio (teal).
   const serviceItems: ServiceItem[] = (
@@ -62,6 +61,7 @@ export default async function Home() {
         price: priceLabel(p, formatINR, t.common.free),
         summary: tl(p.summary, locale),
         href: `/book?package=${id}`,
+        detailHref: mode === "theatre" ? "/private-theatre" : mode === "podcast" ? "/podcast-studio" : "/creative-studio",
         soon: !bookable.some((b) => b.id === id),
       };
     })
@@ -112,7 +112,7 @@ export default async function Home() {
           </h2>
           <ModeServices
             items={serviceItems}
-            labels={{ title: t.home.chooseSpace, all: t.home.modeAll, theatre: t.home.modeTheatre, podcast: t.home.modePodcast, studio: t.home.modeStudio, book: t.home.serviceBook, soon: t.home.serviceSoon }}
+            labels={{ title: t.home.chooseSpace, all: t.home.modeAll, theatre: t.home.modeTheatre, podcast: t.home.modePodcast, studio: t.home.modeStudio, book: t.home.serviceBook, learn: t.common.learnMore, soon: t.home.serviceSoon }}
           />
           {plan && bookable.some((b) => b.id === plan.id) && (
             <div className="ts-card ts-glow mt-6 flex flex-wrap items-center justify-between gap-4 border-gold p-6" data-testid="plan-banner" style={{ boxShadow: "var(--ts-glow-primary)" }}>
@@ -163,7 +163,7 @@ export default async function Home() {
           { id: "create", n: h.exp[1].n, title: h.exp[1].title, text: h.exp[1].text, href: "/podcast-studio", Art: PodcastScene, Icon: MicIcon, soon: false, photo: SERVICE_PHOTOS.podcast.photo ? SERVICE_PHOTOS.podcast : null },
           { id: "creative", n: h.exp[2].n, title: h.exp[2].title, text: h.exp[2].text, href: "/creative-studio", Art: CreatorScene, Icon: CameraIcon, soon: false, photo: SERVICE_PHOTOS.studio.photo ? SERVICE_PHOTOS.studio : null },
         ].map((x, i) => (
-          <section key={x.id} className="grid md:grid-cols-2" data-testid={`pick-${x.id}`}>
+          <section key={x.id} className="hidden md:grid md:grid-cols-2" data-testid={`pick-${x.id}`}>
             {x.photo ? (
               <div className={`relative min-h-[280px] overflow-hidden md:min-h-[460px] ${i % 2 === 1 ? "md:order-2" : ""}`} data-testid={`pick-${x.id}-photo`}>
                 <Image src={x.photo.photo!.src} alt={x.photo.photo!.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" style={{ objectPosition: x.photo.focus }} />
@@ -231,22 +231,6 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* 6. Popular packages on ivory. */}
-      {popular.length > 0 && (
-        <Section title={t.pages.popularTitle} id="popular" className="ts-band-light" center>
-          <div className="grid gap-6 md:grid-cols-3">
-            {popular.map((p) => (
-              <PackageCard key={p.id} pkg={p} t={t} locale={locale} bookable bookHref={`/book?package=${p.id}`} />
-            ))}
-          </div>
-          <div className="mt-10 text-center">
-            <Link href="/pricing" className="ts-btn ts-btn-dark ts-btn-lg">
-              {h.pricingCta}
-            </Link>
-          </div>
-        </Section>
-      )}
-
       {/* 7. How booking works: four centred step cards. */}
       <Section eyebrow={t.home.eyebrowProcess} title={`${t.home.stepsAccent} ${t.home.stepsRest}`} id="steps" center>
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -281,6 +265,11 @@ export default async function Home() {
       {/* 9. Full price list. */}
       <Section eyebrow={t.home.eyebrowPrices} title={`${t.home.pricesAccent} ${t.home.pricesRest}`} id="prices" center>
         <PriceList pkgs={bookable} t={t} locale={locale} />
+        <div className="mt-8 text-center">
+          <Link href="/pricing" className="ts-btn ts-btn-dark ts-btn-lg">
+            {h.pricingCta}
+          </Link>
+        </div>
       </Section>
 
       {/* 10. Gallery. */}

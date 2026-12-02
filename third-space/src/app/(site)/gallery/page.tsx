@@ -6,7 +6,7 @@ import { GalleryGrid, GalleryShowcase } from "@/components/site-sections";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDict();
-  return { title: `${t.pages.galleryTitle} | THIRD SPACE`, description: t.pages.galleryIntro, alternates: { canonical: "/gallery" } };
+  return { title: `${t.pages.galleryTitle} | THIRD SPACE`, description: t.pages.galleryMeta, alternates: { canonical: "/gallery" } };
 }
 
 export default async function GalleryPage() {

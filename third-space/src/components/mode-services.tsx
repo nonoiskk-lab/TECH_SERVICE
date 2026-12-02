@@ -15,10 +15,11 @@ export type ServiceItem = {
   price: string;
   summary: string;
   href: string;
+  detailHref: string;
   soon: boolean;
 };
 
-type Labels = { title: string; all: string; theatre: string; podcast: string; studio: string; book: string; soon: string };
+type Labels = { title: string; all: string; theatre: string; podcast: string; studio: string; book: string; learn: string; soon: string };
 
 /**
  * Mode Tabs (All, Theatre, Podcast, Studio) filtering the three Service Cards. Without JavaScript every card is
@@ -97,6 +98,9 @@ export function ModeServices({ items, labels }: { items: ServiceItem[]; labels: 
                   {labels.book}
                 </Link>
               )}
+              <Link href={s.detailHref} className="ts-btn ts-btn-ghost mt-3 w-full" data-testid="service-learn">
+                {labels.learn}
+              </Link>
             </div>
           </article>
         ))}

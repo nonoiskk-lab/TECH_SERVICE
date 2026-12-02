@@ -10,13 +10,14 @@ test("staff portal: assigned booking, room ready, check-in, notes, issue, comple
   const stamp = Date.now().toString(36);
   const email = `ops${stamp}@thirdspace.in`;
   const password = "ops-staff-pass-1";
+  const staffName = `Ops Staff ${stamp}`; // unique, so repeated runs on one database never pick another run's account
 
   // 1. A guest books and pays (test mode); admin creates a staff account and assigns the booking.
   const bookingId = await bookPodcast(page, 40);
   await adminLogin(page);
   await page.goto("/admin/staff");
   const f = page.locator("form").filter({ has: page.getByRole("button", { name: "Save account" }) });
-  await f.getByLabel("Name").fill("Ops Staff");
+  await f.getByLabel("Name").fill(staffName);
   await f.getByLabel("Email (login)").fill(email);
   await f.getByLabel("Role").selectOption("staff");
   await f.getByLabel(/Password/).fill(password);
@@ -24,7 +25,7 @@ test("staff portal: assigned booking, room ready, check-in, notes, issue, comple
   await expect(f.getByRole("status")).toContainText(`Saved ${email}`);
 
   await page.goto(`/admin/bookings/${bookingId}`);
-  await page.getByTestId("assign-form").getByLabel("Runs this booking").selectOption({ label: "Ops Staff" });
+  await page.getByTestId("assign-form").getByLabel("Runs this booking").selectOption({ label: staffName });
   await page.getByTestId("assign-form").getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("assign-form").getByRole("status")).toContainText("Assigned");
 
@@ -40,7 +41,7 @@ test("staff portal: assigned booking, room ready, check-in, notes, issue, comple
   const b = await db.booking.findUniqueOrThrow({ where: { id: bookingId } });
   const day = new Date(b.start.getTime() + 330 * 60_000).toISOString().slice(0, 10);
   await page.goto(`/staff?date=${day}&view=mine`);
-  const row = page.getByTestId("staff-row").filter({ hasText: "Assigned to Ops Staff" });
+  const row = page.getByTestId("staff-row").filter({ hasText: `Assigned to ${staffName}` });
   await expect(row).toHaveCount(1);
   await row.click();
   await expect(page.getByTestId("staff-booking")).toContainText("2"); // guest count from the booking
@@ -48,7 +49,7 @@ test("staff portal: assigned booking, room ready, check-in, notes, issue, comple
 
   // 4. Room ready, check-in needs the ID confirmation, start, note, issue, complete.
   await page.getByTestId("mark-room-ready").click();
-  await expect(page.getByTestId("room-ready")).toContainText("Ops Staff");
+  await expect(page.getByTestId("room-ready")).toContainText(staffName);
   const ci = page.getByTestId("staff-checkin");
   await ci.getByRole("button", { name: "Check in" }).click();
   await expect(ci.getByRole("alert")).toContainText(/photo ID/i);
@@ -63,7 +64,7 @@ test("staff portal: assigned booking, room ready, check-in, notes, issue, comple
   const notes = page.getByTestId("staff-notes");
   await notes.getByTestId("note-input").fill("Projector warmed up");
   await notes.getByRole("button", { name: "Add note" }).click();
-  await expect(page.getByTestId("notes-log")).toContainText("Ops Staff: Projector warmed up");
+  await expect(page.getByTestId("notes-log")).toContainText(`${staffName}: Projector warmed up`);
 
   const issue = page.getByTestId("staff-issue");
   await issue.getByRole("button", { name: "Report to manager" }).click();
@@ -71,7 +72,7 @@ test("staff portal: assigned booking, room ready, check-in, notes, issue, comple
   await issue.getByTestId("issue-description").fill("Microphone cable frayed at the stand.");
   await issue.getByRole("button", { name: "Report to manager" }).click();
   await expect(issue.getByRole("status")).toContainText("reported");
-  expect(await db.incident.count({ where: { bookingId, reportedBy: "Ops Staff", status: "open" } })).toBe(1);
+  expect(await db.incident.count({ where: { bookingId, reportedBy: staffName, status: "open" } })).toBe(1);
 
   await page.getByTestId("progress-completed").click();
   await expect(page.getByTestId("staff-booking")).toContainText("completed");

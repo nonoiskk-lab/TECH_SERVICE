@@ -172,7 +172,7 @@ export default async function SlotsPage({
                 </div>
                 <div
                   className="relative h-16 overflow-hidden rounded-xl border border-line bg-raised"
-                  role="img"
+                  role="group"
                   aria-label={`${r} schedule for ${date}`}
                 >
                   {hours.map((h) => (

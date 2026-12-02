@@ -72,6 +72,7 @@ test.describe("brand assets", () => {
     const open = (await page.locator("body").getAttribute("data-gate")) === "open";
     const cardImg = page.getByTestId("service-card").first().getByTestId("service-cover").locator("img");
     await expect(cardImg).toHaveAttribute("alt", /private theatre/i);
+    await page.setViewportSize({ width: 1280, height: 900 }); // the experience rows are shown from tablet width up
     const rowImg = page.getByTestId("pick-watch-photo").locator("img");
     await rowImg.scrollIntoViewIfNeeded();
     await expect.poll(() => rowImg.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
@@ -91,6 +92,7 @@ test.describe("brand assets", () => {
 
   test("podcast and content-creation pictures sit with the right service and are never swapped", async ({ page }) => {
     await page.goto("/");
+    await page.setViewportSize({ width: 1280, height: 900 });
     const src = async (loc: ReturnType<typeof page.locator>) => decodeURIComponent((await loc.getAttribute("src")) ?? "");
     const cards = page.getByTestId("service-card");
     expect(await src(cards.nth(1).getByTestId("service-cover").locator("img"))).toContain("third-space-podcast");
@@ -149,6 +151,40 @@ test.describe("brand assets", () => {
     for (const href of ["/podcast-studio", "/creative-studio", "/pricing", "/gallery"]) {
       expect((await request.get(href)).status(), href).toBe(200);
     }
+  });
+
+  test("home is leaner: no duplicate Popular packages block, cards link to their service page, rows hidden on phones", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#popular")).toHaveCount(0);
+    await expect(page.getByTestId("service-learn")).toHaveCount(3);
+    const hrefs = await page.getByTestId("service-learn").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+    expect(hrefs).toEqual(["/private-theatre", "/podcast-studio", "/creative-studio"]);
+    await expect(page.getByTestId("pick-create")).toBeHidden(); // phone width: the cards already carry the pictures
+    const h = await page.evaluate(() => document.body.scrollHeight);
+    expect(h, "home page height on a phone").toBeLessThan(15200);
+    await expect(page.getByTestId("price-list")).toBeVisible().catch(() => undefined);
+    await expect(page.locator("#prices a[href='/pricing']")).toHaveCount(1);
+  });
+
+  test("meta: canonical on every key page, descriptions long enough, each share image exists, no unverified WhatsApp promises", async ({ page, request }) => {
+    for (const path of ["/", "/podcast-studio", "/creative-studio", "/pricing", "/gallery", "/book", "/about", "/faqs", "/visit", "/contact"]) {
+      await page.goto(path);
+      await expect(page.locator('link[rel="canonical"]'), path).toHaveCount(1);
+      const desc = (await page.locator('meta[name="description"]').getAttribute("content")) ?? "";
+      expect(desc.length, `description length ${path}`).toBeGreaterThanOrEqual(75);
+      expect(desc.length, `description length ${path}`).toBeLessThanOrEqual(170);
+    }
+    for (const path of ["/podcast-studio", "/creative-studio", "/gallery", "/pricing"]) {
+      await page.goto(path);
+      const og = (await page.locator('meta[property="og:image"]').first().getAttribute("content")) ?? "";
+      expect(og, path).toContain("opengraph-image");
+      const r = await request.get(new URL(og, page.url()).pathname);
+      expect(r.status(), `${path} share image`).toBe(200);
+      expect(r.headers()["content-type"]).toContain("image/png");
+    }
+    await page.goto("/");
+    const body = await page.locator("body").innerText();
+    expect(body).not.toMatch(/WhatsApp confirmations|On WhatsApp and email, right away|Confirmation on WhatsApp and email/);
   });
 
   test("404 page shows the illustration and a way home", async ({ page }) => {

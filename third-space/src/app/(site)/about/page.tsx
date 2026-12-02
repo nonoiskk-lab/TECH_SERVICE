@@ -7,7 +7,7 @@ import { RoomScene } from "@/components/illustrations";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDict();
-  return { title: `${t.pages.aboutTitle} | THIRD SPACE`, description: t.pages.positioning, alternates: { canonical: "/about" } };
+  return { title: `${t.pages.aboutTitle} | THIRD SPACE`, description: t.pages.aboutMeta, alternates: { canonical: "/about" } };
 }
 
 export default async function AboutPage() {

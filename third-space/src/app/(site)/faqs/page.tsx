@@ -7,7 +7,7 @@ import { JsonLd, faqLd } from "@/components/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDict();
-  return { title: `${t.pages.faqsTitle} | THIRD SPACE`, description: t.pages.positioning, alternates: { canonical: "/faqs" } };
+  return { title: `${t.pages.faqsTitle} | THIRD SPACE`, description: t.pages.faqsMeta, alternates: { canonical: "/faqs" } };
 }
 
 export default async function FaqsPage() {

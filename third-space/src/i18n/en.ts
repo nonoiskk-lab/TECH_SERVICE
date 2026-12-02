@@ -98,7 +98,7 @@ export const en = {
       { t: "Pick a package", d: "See the full price before you start." },
       { t: "Choose a slot", d: "We hold it for you while you check out." },
       { t: "Pay the advance", d: "Pay a part online. The rest at the venue." },
-      { t: "Get your booking ID", d: "On WhatsApp and email, right away." },
+      { t: "Get your booking ID", d: "Shown right away, with a QR ticket for the door. It stays in My Booking." },
     ],
     storiesTitle: "Stories of Dhanbad",
     storiesText:
@@ -133,7 +133,7 @@ export const en = {
   },
   create: {
     metaTitle: "Podcast studio in Dhanbad | THIRD SPACE",
-    metaDescription: "Record a podcast in Dhanbad. Cameras, mics and lights ready. See the price and book a slot.",
+    metaDescription: "Record your podcast or video show in Dhanbad: studio mics, cameras and lights ready, 30-minute setup included. See the exact price and book a slot online.",
     title: "Podcast Studio",
     intro: "Walk in, sit down, press record. The studio is set up before you arrive.",
     estimatorTitle: "Estimate and book",
@@ -201,7 +201,7 @@ export const en = {
   },
   book: {
     metaTitle: "Book | THIRD SPACE",
-    metaDescription: "Pick a package, a date and a slot, and pay the advance.",
+    metaDescription: "Book THIRD SPACE in Dhanbad online: pick a package, see the exact price, choose a free slot and confirm in about a minute.",
     title: "Book",
     stepPackage: "Package",
     stepSlot: "Date and slot",
@@ -322,6 +322,9 @@ export const en = {
   pages: {
     endorsement: "By LovBites Hospitality Group",
     positioning: "Dhanbad's Private Experience & Creator Destination.",
+    aboutMeta: "THIRD SPACE is a private theatre and a podcast and creator studio in Dhanbad, by LovBites Hospitality Group. Read who we are, what you can book and how it works.",
+    faqsMeta: "Answers before you book THIRD SPACE in Dhanbad: age rule, what you pay and when, cancellation and refunds, recording and files, and how to reach us.",
+    galleryMeta: "See inside THIRD SPACE in Dhanbad: the private theatre, the podcast studio and the creative studio, with the equipment and set-up for each.",
     theatreTitle: "Private Theatre",
     studioTitle: "Podcast & Creator Studio",
     celebrationsTitle: "Birthday & Anniversary Experiences",
@@ -383,7 +386,7 @@ export const en = {
     eyebrow: "Dhanbad\u2019s Private Experience & Creator Destination",
     helper: "Free 10-minute visit · 30-minute setup included · 18+ venue",
     ctaVisit: "Visit the space free",
-    trust: ["Private: only your group in the room", "Live availability, no double booking", "Time and price worked out for you", "Confirmation on WhatsApp and email"],
+    trust: ["Private: only your group in the room", "Live availability, no double booking", "Time and price worked out for you", "Booking ID and QR ticket right away"],
     expTitle: "Three experiences. One booking system.",
     expIntro: "Each space is booked on its own, from one live calendar.",
     exp: [
@@ -392,7 +395,7 @@ export const en = {
       { n: "03", title: "Creative Studio", text: "Photo and video shoots, reels and creative space rental, by the hour or as a custom package." },
     ],
     featTitle: "Everything handled before you arrive",
-    featIntro: "The same booking engine runs the website, WhatsApp confirmations and our front desk.",
+    featIntro: "The same booking engine runs the website and our front desk.",
     feats: [
       { t: "One live calendar", d: "See free, full and closed days for each space before you choose." },
       { t: "No double booking", d: "Your slot is held for you during checkout and locked when you confirm." },

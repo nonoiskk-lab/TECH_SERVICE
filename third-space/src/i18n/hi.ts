@@ -96,7 +96,7 @@ export const hi: Dict = {
       { t: "Package chuniye", d: "Shuru karne se pehle poora price dekhiye." },
       { t: "Slot chuniye", d: "Checkout tak slot aapke liye hold rahega." },
       { t: "Advance dijiye", d: "Thoda online, baaki venue par." },
-      { t: "Booking ID paaiye", d: "Turant WhatsApp aur email par." },
+      { t: "Booking ID paaiye", d: "Turant dikhta hai, darwaze ke liye QR ticket ke saath. My Booking me bana rehta hai." },
     ],
     storiesTitle: "Stories of Dhanbad",
     storiesText:
@@ -130,7 +130,7 @@ export const hi: Dict = {
   },
   create: {
     metaTitle: "Dhanbad me podcast studio | THIRD SPACE",
-    metaDescription: "Dhanbad me podcast record karein. Camera, mic aur lights ready. Price dekhiye aur slot book karein.",
+    metaDescription: "Dhanbad me apna podcast ya video show record karein: studio mics, cameras aur lights ready, 30 minute setup shamil. Exact price dekhiye aur slot online book karein.",
     title: "Podcast Studio",
     intro: "Aaiye, baithiye, record dabaiye. Aapke aane se pehle studio set ho jata hai.",
     estimatorTitle: "Estimate aur booking",
@@ -197,7 +197,7 @@ export const hi: Dict = {
   },
   book: {
     metaTitle: "Book | THIRD SPACE",
-    metaDescription: "Package, date aur slot chuniye, aur advance dijiye.",
+    metaDescription: "THIRD SPACE Dhanbad online book kijiye: package chuniye, exact price dekhiye, free slot chuniye aur lagbhag ek minute me confirm kijiye.",
     title: "Book",
     stepPackage: "Package",
     stepSlot: "Date aur slot",
@@ -318,6 +318,9 @@ export const hi: Dict = {
   pages: {
     endorsement: "By LovBites Hospitality Group",
     positioning: "Dhanbad ka Private Experience & Creator Destination.",
+    aboutMeta: "THIRD SPACE Dhanbad me ek private theatre aur podcast aur creator studio hai, LovBites Hospitality Group ki taraf se. Jaaniye hum kaun hain, kya book kar sakte hain aur kaise.",
+    faqsMeta: "THIRD SPACE book karne se pehle ke jawab: age rule, kitna aur kab dena hai, cancellation aur refund, recording aur files, aur hum tak kaise pahunchein.",
+    galleryMeta: "THIRD SPACE Dhanbad ke andar dekhiye: private theatre, podcast studio aur creative studio, har ek ke equipment aur set-up ke saath.",
     theatreTitle: "Private Theatre",
     studioTitle: "Podcast & Creator Studio",
     celebrationsTitle: "Birthday & Anniversary Experiences",
@@ -379,7 +382,7 @@ export const hi: Dict = {
     eyebrow: "Dhanbad ka Private Experience & Creator Destination",
     helper: "Free 10 minute visit · 30 minute setup shaamil · 18+ venue",
     ctaVisit: "Space free me dekhiye",
-    trust: ["Private: room me sirf aapka group", "Live availability, double booking nahi", "Time aur price apne aap", "WhatsApp aur email par confirmation"],
+    trust: ["Private: room me sirf aapka group", "Live availability, double booking nahi", "Time aur price apne aap", "Booking ID aur QR ticket turant"],
     expTitle: "Teen experiences. Ek booking system.",
     expIntro: "Har space alag book hota hai, ek live calendar se.",
     exp: [
@@ -388,7 +391,7 @@ export const hi: Dict = {
       { n: "03", title: "Creative Studio", text: "Photo aur video shoots, reels aur creative space rental, ghante ke hisaab se ya custom package." },
     ],
     featTitle: "Aapke aane se pehle sab tay",
-    featIntro: "Website, WhatsApp confirmation aur front desk ek hi booking engine se chalte hain.",
+    featIntro: "Website aur front desk ek hi booking engine se chalte hain.",
     feats: [
       { t: "Ek live calendar", d: "Chunne se pehle har space ke free, full aur band din dekhiye." },
       { t: "Double booking nahi", d: "Checkout ke dauraan slot aapke liye hold hota hai, confirm par lock." },
