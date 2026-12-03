@@ -167,7 +167,7 @@
   --ts-line: rgba(255, 255, 255, 0.35);
   --ts-border-strong: rgba(255, 255, 255, 0.7);
   --ts-ring: var(--p-white);
-  --ts-bg-raised: rgba(255, 255, 255, 0.14);
+  --ts-bg-raised: rgba(21, 19, 43, 0.18); /* darker step, so white text on it keeps 4.5:1 */
   background: var(--ts-bg);
   color: var(--ts-text);
 }
@@ -222,6 +222,7 @@
   --ts-text-faint: var(--p-ink);
   --ts-accent: var(--p-ink);
   --ts-line: rgba(21, 19, 43, 0.3);
+  --ts-border-strong: var(--p-slate-700);
   background: var(--ts-bg);
   color: var(--ts-text);
 }
