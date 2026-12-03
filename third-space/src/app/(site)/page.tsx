@@ -101,7 +101,6 @@ export default async function Home() {
                 {h.ctaVisit}
               </Link>
             </div>
-            <p className="mt-4 text-[13px] text-faint">{h.helper}</p>
           </div>
           <HeroMedia labels={{ theatre: t.home.modeTheatre, podcast: t.home.modePodcast, studio: t.home.modeStudio }} />
         </Container>

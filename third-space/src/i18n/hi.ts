@@ -409,7 +409,6 @@ export const hi: Dict = {
   },
   home2: {
     eyebrow: "Dhanbad ka Private Experience & Creator Destination",
-    helper: "Free 10 minute visit · 30 minute setup shaamil · 18+ venue",
     ctaVisit: "Space free me dekhiye",
     trust: ["Private: room me sirf aapka group", "Live availability, double booking nahi", "Time aur price apne aap", "Booking ID aur QR ticket turant"],
     expTitle: "Teen experiences. Ek booking system.",

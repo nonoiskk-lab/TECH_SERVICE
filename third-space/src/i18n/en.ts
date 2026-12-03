@@ -413,7 +413,6 @@ export const en = {
   },
   home2: {
     eyebrow: "Dhanbad\u2019s Private Experience & Creator Destination",
-    helper: "Free 10-minute visit · 30-minute setup included · 18+ venue",
     ctaVisit: "Visit the space free",
     trust: ["Private: only your group in the room", "Live availability, no double booking", "Time and price worked out for you", "Booking ID and QR ticket right away"],
     expTitle: "Three experiences. One booking system.",
