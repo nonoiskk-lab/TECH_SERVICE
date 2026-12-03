@@ -292,6 +292,8 @@ export const hi: Dict = {
     consentPromotional: "THIRD SPACE apne promotion ke liye mere session ki photo, awaaz ya clip use kar sakta hai. (Terms se alag; mana kar sakte hain.)",
     consentMarketing: "Mujhe WhatsApp ya email par offers aur updates bhejiye.",
     paymentCancelled: "Payment poora nahi hua. Slot abhi bhi hold hai; dobara try kijiye.",
+    termsTitle: "Terms and Conditions",
+    termsHint: "Accept karne se pehle ye padhiye. Kholne ke liye dabaiye.",
     payUpiButton: "UPI payment ke liye aage badhein ·",
     payUpiNote: "Agli screen par QR code scan kijiye ya apna UPI app kholiye. Paisa hamare account me dikhte hi hum booking confirm karte hain.",
     payTrust: "Razorpay se surakshit online payment: UPI, cards ya netbanking. Aapke card ki details hum nahi dekhte.",

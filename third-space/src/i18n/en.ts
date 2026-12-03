@@ -296,6 +296,8 @@ export const en = {
     consentPromotional: "THIRD SPACE may use photos, voice or clips from my session for its own promotion. (Separate from the terms; you can say no.)",
     consentMarketing: "Send me offers and updates on WhatsApp or email.",
     paymentCancelled: "Payment was not completed. Your slot is still held; try again.",
+    termsTitle: "Terms and Conditions",
+    termsHint: "Read these before you accept. Tap to open.",
     payUpiButton: "Continue to UPI payment ·",
     payUpiNote: "Next screen: scan the QR code or open your UPI app. We confirm your booking when we see the money in our account.",
     payTrust: "Secure online payment by Razorpay: UPI, cards or netbanking. We never see your card details.",

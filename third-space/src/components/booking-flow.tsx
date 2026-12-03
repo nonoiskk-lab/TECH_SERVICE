@@ -838,6 +838,18 @@ export function BookingFlow(props: BookingFlowProps) {
               </ul>
             </div>
           )}
+          {/* Terms and Conditions: collapsed by default; the acceptance checkboxes below stay visible. */}
+          <details className="group rounded-xl border border-line bg-raised" data-testid="terms">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3" data-testid="terms-toggle">
+              <span>
+                <span className="block font-bold">{t.book.termsTitle}</span>
+                <span className="block text-sm text-muted">{t.book.termsHint}</span>
+              </span>
+              <span aria-hidden="true" className="text-xl leading-none transition-transform group-open:rotate-180">
+                ⌄
+              </span>
+            </summary>
+            <div className="space-y-4 border-t border-line p-4">
           <div>
             <h4 className="text-sm font-semibold text-muted">{t.book.rulesTitle}</h4>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm" data-testid="venue-rules">
@@ -886,18 +898,20 @@ export function BookingFlow(props: BookingFlowProps) {
             </ol>
             <p className="mt-2 text-sm font-semibold">{DECLARATION_CLOSING}</p>
             {locale === "hi" && <p className="mt-2 text-xs text-faint">{t.book.declarationHi}</p>}
-            <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-3">
-              <input
-                type="checkbox"
-                className="mt-1 h-5 w-5 accent-[var(--ts-accent)]"
-                checked={agreeDeclaration}
-                onChange={(e) => setAgreeDeclaration(e.target.checked)}
-                data-testid="consent-declaration"
-                required
-              />
-              <span className="text-sm font-semibold">{t.book.consentDeclaration}</span>
-            </label>
           </div>
+            </div>
+          </details>
+          <label className="flex min-h-11 cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              className="mt-1 h-5 w-5 accent-[var(--ts-accent)]"
+              checked={agreeDeclaration}
+              onChange={(e) => setAgreeDeclaration(e.target.checked)}
+              data-testid="consent-declaration"
+              required
+            />
+            <span className="text-sm font-semibold">{t.book.consentDeclaration}</span>
+          </label>
           <label className="flex min-h-11 cursor-pointer items-start gap-3">
             <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-accent)]" checked={agreeVenue} onChange={(e) => setAgreeVenue(e.target.checked)} data-testid="consent-venue" />
             <span className="text-sm">{t.book.consentVenue}</span>

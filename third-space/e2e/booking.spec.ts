@@ -16,6 +16,12 @@ test("booking happy path: podcast, advance paid, booking ID shown", async ({ pag
   await fillDetailsAndVerify(page);
   // Refund tiers and venue rules are visible before the pay button.
   await expect(page.getByTestId("refund-tiers")).toBeVisible();
+  // The rules, summary and declaration text sit under a collapsed "Terms and Conditions" title; the checkboxes stay visible.
+  await expect(page.getByTestId("terms-toggle")).toContainText("Terms and Conditions");
+  await expect(page.getByTestId("terms")).not.toHaveAttribute("open", "");
+  await expect(page.getByTestId("consent-declaration")).toBeVisible();
+  await expect(page.getByTestId("venue-rules")).toBeHidden();
+  await page.getByTestId("terms-toggle").click();
   await expect(page.getByTestId("venue-rules")).toBeVisible();
   // Plain-language summary, links to the full terms and the declaration are shown before paying.
   await expect(page.getByTestId("policy-summary")).toContainText("Strict 18+ venue");
