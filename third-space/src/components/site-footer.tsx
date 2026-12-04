@@ -14,6 +14,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
     ["/private-theatre", t.nav.watch],
     ["/podcast-studio", t.nav.create],
     ["/creative-studio", t.nav.creative],
+    ["/features", t.nav.features],
     ["/pricing", t.nav.pricing],
     ["/creator-plans", t.nav.plans],
     ["/gallery", t.nav.gallery],
@@ -31,7 +32,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
     : [
     ["/my-booking", t.nav.myBooking],
     ["/account", t.nav.account],
-    ["/about", t.nav.about],
+    ["/about", t.nav.aboutUs],
     ["/faqs", t.nav.faqs],
     ["/policies", t.nav.policies],
     ["/podcast-studio-in-dhanbad", t.seo.podcastTitle],

@@ -6,7 +6,7 @@ test.beforeEach(({}, info) => test.skip(isOpen(info), "runs once, on the gate-cl
 
 // Automated WCAG 2.1 A/AA checks. They find roughly a third of real accessibility problems:
 // they do not replace a manual keyboard and screen-reader review (see docs/TESTING_REPORT.md).
-const PAGES = ["/", "/pricing", "/podcast-studio", "/celebrations", "/book?package=podcast", "/faqs", "/contact", "/terms", "/account/login", "/account/forgot", "/my-booking"];
+const PAGES = ["/", "/features", "/pricing", "/podcast-studio", "/celebrations", "/book?package=podcast", "/faqs", "/contact", "/terms", "/account/login", "/account/forgot", "/my-booking"];
 
 for (const path of PAGES) {
   test(`no serious accessibility violations on ${path}`, async ({ page }) => {

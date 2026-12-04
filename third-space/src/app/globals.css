@@ -341,3 +341,21 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
   .ts-actionbar[data-static="true"] { position: static; }
   @media (min-width: 768px) { .ts-actionbar:not([data-static="true"]) { display: none; } }
 }
+
+/* ===== Header mega-menu (Solutions, Resources) ===== */
+.ts-megamenu {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 60;
+  background: var(--p-white); border: 1px solid var(--ts-line); border-top: 0;
+  border-radius: 0 0 var(--ts-radius-xl) var(--ts-radius-xl); box-shadow: var(--elev-2);
+}
+.ts-megamenu[hidden] { display: none; }
+.ts-menu-item {
+  display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 12px; border-radius: 14px;
+  transition: background-color 0.15s ease;
+}
+.ts-menu-item:hover, .ts-menu-item:focus-visible { background: var(--p-lav-50); }
+.ts-menu-icon {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: var(--ts-radius-pill); background: var(--p-lav-100); color: var(--ts-accent);
+}
+.ts-menu-feature { align-self: start; padding: 20px; border-radius: 16px; background: var(--p-lav-50); border: 1px solid var(--ts-line); }

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // SITE_MODE=booking: the public site is the booking flow. Marketing pages redirect (307) to /book; legal and guest pages stay.
 
 test("home and every marketing page redirect to the booking flow", async ({ request }) => {
-  for (const path of ["/", "/private-theatre", "/podcast-studio", "/creative-studio", "/pricing", "/gallery", "/celebrations", "/creator-plans", "/about", "/faqs", "/podcast-studio-in-dhanbad"]) {
+  for (const path of ["/", "/private-theatre", "/podcast-studio", "/creative-studio", "/pricing", "/gallery", "/celebrations", "/creator-plans", "/about", "/faqs", "/features", "/podcast-studio-in-dhanbad"]) {
     const r = await request.get(path, { maxRedirects: 0 });
     expect(r.status(), path).toBe(307);
     expect(r.headers()["location"], path).toMatch(/\/book$/);

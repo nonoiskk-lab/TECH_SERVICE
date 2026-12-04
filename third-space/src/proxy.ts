@@ -13,5 +13,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/visit", "/private-theatre/:path*", "/private-theatre-in-dhanbad", "/podcast-studio/:path*", "/podcast-studio-in-dhanbad", "/creative-studio/:path*", "/celebrations/:path*", "/celebrate", "/creator-plans/:path*", "/pricing/:path*", "/gallery/:path*", "/about/:path*", "/faqs/:path*", "/watch", "/create"],
+  matcher: ["/", "/visit", "/private-theatre/:path*", "/private-theatre-in-dhanbad", "/podcast-studio/:path*", "/podcast-studio-in-dhanbad", "/creative-studio/:path*", "/celebrations/:path*", "/celebrate", "/creator-plans/:path*", "/pricing/:path*", "/gallery/:path*", "/about/:path*", "/faqs/:path*", "/features/:path*", "/watch", "/create"],
 };

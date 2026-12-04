@@ -6,7 +6,7 @@ test.beforeEach(({}, info) => test.skip(isOpen(info), "runs once, on the gate-cl
 // The other specs run at 390 px. These check the five other widths named in the requirements
 // (360, 768, 1024, 1280, 1440): no sideways scrolling and no clipped primary actions.
 const WIDTHS = [360, 768, 1024, 1280, 1440];
-const PAGES = ["/", "/pricing", "/podcast-studio", "/celebrations", "/book?package=podcast", "/faqs", "/contact", "/account/login", "/my-booking"];
+const PAGES = ["/", "/features", "/pricing", "/podcast-studio", "/celebrations", "/book?package=podcast", "/faqs", "/contact", "/account/login", "/my-booking"];
 
 for (const width of WIDTHS) {
   test(`no horizontal scroll at ${width}px`, async ({ page }) => {

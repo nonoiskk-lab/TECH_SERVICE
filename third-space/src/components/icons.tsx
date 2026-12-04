@@ -91,3 +91,66 @@ export function HomeIcon({ className }: P) {
     </svg>
   );
 }
+
+export function HelpIcon({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...S}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2-2.5 3.6M12 17.2v.1" />
+    </svg>
+  );
+}
+export function ImageIcon({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...S}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 16l5-5 4 4 3-3 6 6M9 9.5h.01" />
+    </svg>
+  );
+}
+export function PinIcon({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...S}>
+      <path d="M12 21s7-6.2 7-11.2A7 7 0 0 0 5 9.8C5 14.8 12 21 12 21z" />
+      <circle cx="12" cy="9.8" r="2.4" />
+    </svg>
+  );
+}
+export function DocIcon({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...S}>
+      <path d="M6 3h8l4 4v14H6V3z" />
+      <path d="M14 3v4h4M9 12h6M9 16h6" />
+    </svg>
+  );
+}
+export function ChatIcon({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...S}>
+      <path d="M4 5h16v11H9l-5 4V5z" />
+    </svg>
+  );
+}
+export function TicketIcon({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...S}>
+      <path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 0 0 4v1h18v-1a2 2 0 0 1 0-4v0a2 2 0 0 1 0-4V7H3v1z" />
+      <path d="M14 7v10" />
+    </svg>
+  );
+}
+export function RefundIcon({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...S}>
+      <path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4" />
+      <path d="M12 8.5v7M10 10.5h3a1.3 1.3 0 0 1 0 2.6h-2a1.3 1.3 0 0 0 0 2.6h3" />
+    </svg>
+  );
+}
+export function ChevronIcon({ className }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...S}>
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
+}

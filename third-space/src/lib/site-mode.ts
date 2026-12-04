@@ -23,6 +23,7 @@ export const BOOKING_ONLY_BLOCKED_PREFIXES = [
   "/gallery",
   "/about",
   "/faqs",
+  "/features",
   "/watch",
   "/create",
 ];
