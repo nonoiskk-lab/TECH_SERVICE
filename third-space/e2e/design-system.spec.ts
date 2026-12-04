@@ -46,8 +46,8 @@ test("shape, elevation and bands: cards 20 px, pictures 28 px, the footer is the
   expect(px(r.card ?? "0")).toBe(20);
   expect(px(r.media ?? "0")).toBe(28);
   expect(r.footer).toBe("rgb(20, 18, 58)");
-  expect(r.hero).toBe("rgb(91, 92, 226)");
-  expect(r.header).toBe("rgb(91, 92, 226)");
+  expect(r.hero).toBe("rgb(246, 245, 255)"); // Phase 2: light canvas (cool white step)
+  expect(r.header).toBe("rgb(255, 255, 255)"); // Phase 2: white header bar with a hairline
 });
 
 test("rows and gallery sit on the night band so the warm room pictures stand on a neutral stage", async ({ page }) => {
@@ -60,9 +60,9 @@ test("rows and gallery sit on the night band so the warm room pictures stand on 
   });
   expect(bg.row).toBe("rgb(20, 18, 58)");
   expect(bg.gallery).toBe("rgb(20, 18, 58)");
-  // the spark accent: the hero underline uses the warm colour, not white
+  // the hero is light now, so its underline is the brand indigo (the spark amber stays on the night and indigo bands)
   const mark = await page.locator("[data-testid=hero] .ts-mark").evaluate((e) => getComputedStyle(e).backgroundImage);
-  expect(mark).toMatch(/srgb 1 0\.70|255, 180, 84/); // the spark amber (#ffb454)
+  expect(mark).not.toMatch(/srgb 1 0\.70|255, 180, 84/);
 });
 
 test("the style guide is for staff only and renders the real tokens", async ({ page }) => {

@@ -74,13 +74,12 @@ export default async function Home() {
 
   return (
     <>
-      {/* 1. Hero (v7, indigo): huge bold headline, floating glossy 3D shapes, white pill buttons, the room picture on the right. */}
-      <section className="ts-band-dark relative overflow-hidden" data-testid="hero">
-        <GlassShapes variant="hero" />
-        <Container className="relative grid items-center gap-10 pb-16 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:pb-24 lg:pt-16">
+      {/* 1. Hero (Phase 2, podyx family): light canvas, dark headline with tight tracking, one indigo CTA, the room picture in a rounded hairline frame. No floating shapes. */}
+      <section className="ts-band-soft relative overflow-hidden" data-testid="hero">
+        <Container className="relative grid items-center gap-10 pb-16 pt-10 sm:pt-14 lg:grid-cols-[1fr_1.05fr] lg:pb-24 lg:pt-16">
           <div>
-            {/* min-h reserves the two lines the display font needs on phones, so the headline does not push the page down when the font swaps in (CLS). */}
-            <h1 className="min-h-[8.5rem] text-[clamp(2.75rem,7.4vw,6.5rem)] leading-[1] tracking-[-0.035em] sm:min-h-0">
+            {/* min-h reserves the lines the display font needs on phones, so the headline does not push the page down when the font swaps in (CLS). */}
+            <h1 className="min-h-[7.5rem] text-[clamp(2.5rem,5.6vw,4.75rem)] leading-[1.04] tracking-[-0.035em] sm:min-h-0">
               {`${t.home.heroAccent} ${t.home.heroRest}`
                 .split(/(?<=\.)\s+/)
                 .map((line, i, all) => (
