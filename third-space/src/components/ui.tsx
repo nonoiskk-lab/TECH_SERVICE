@@ -67,6 +67,49 @@ export function StatBlock({ figure, label }: { figure: string; label: string }) 
   );
 }
 
+/** Skeleton loader block. Size it with a Tailwind height/width class; it only shimmers when motion is allowed. */
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <span className={`ts-skeleton ${className}`} aria-hidden="true" data-testid="skeleton" />;
+}
+
+/** Toast: the tone is carried by a text label as well as the stripe (never colour alone). Errors use role="alert", the rest role="status". */
+export function Toast({ tone = "info", label, children }: { tone?: "info" | "success" | "error"; label: string; children: React.ReactNode }) {
+  return (
+    <div className="ts-toast" role={tone === "error" ? "alert" : "status"} data-tone={tone} data-testid="toast">
+      <p>
+        <strong>{label}</strong> {children}
+      </p>
+    </div>
+  );
+}
+
+/** Phone-shaped frame around a screen (live preview or screenshot). */
+export function DeviceFrame({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="ts-device" role="img" aria-label={label} data-testid="device-frame">
+      <div>{children}</div>
+    </div>
+  );
+}
+
+/** Photo frame with a locked aspect ratio: the box is reserved before the picture loads, so the page does not shift. */
+export function PhotoFrame({ ratio = "16x9", children, className = "" }: { ratio?: "16x9" | "4x3" | "1x1" | "3x4"; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`ts-media ts-ratio-${ratio} ${className}`} data-testid="photo-frame" data-ratio={ratio}>
+      {children}
+    </div>
+  );
+}
+
+/** Sticky mobile action bar (phones only, above the safe area). Put the one primary action here. */
+export function StickyActionBar({ children, isStatic = false }: { children: React.ReactNode; isStatic?: boolean }) {
+  return (
+    <div className="ts-actionbar" data-static={isStatic ? "true" : undefined} data-testid="action-bar">
+      {children}
+    </div>
+  );
+}
+
 export function Section({
   title,
   accent,

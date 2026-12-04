@@ -260,3 +260,84 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* =====================================================================================================================
+ * Phase 2 component layer. States are real (hover, focus-visible, active, disabled) and can also be SHOWN on purpose with
+ * data-state="hover|focus|active", so /admin/design documents every state without anyone holding a mouse down.
+ * Colour, space, radius, shadow and motion come from tokens; no hex in this block. Only 1 to 3 px strokes and 2 to 3 px rings stay literal.
+ * ===================================================================================================================== */
+@layer components {
+  /* Buttons: forced states, disabled, loading */
+  .ts-btn-primary[data-state="hover"] { background: var(--ts-brand-hover); box-shadow: var(--ts-glow-primary); }
+  .ts-btn-primary[data-state="active"] { background: var(--ts-brand-pressed); box-shadow: none; transform: translateY(1px); }
+  .ts-btn-ghost[data-state="hover"], .ts-btn-dark[data-state="hover"] { background: color-mix(in srgb, var(--ts-brand) 14%, transparent); }
+  .ts-btn-ghost[data-state="active"], .ts-btn-dark[data-state="active"] { background: color-mix(in srgb, var(--ts-brand) 24%, transparent); transform: translateY(1px); }
+  .ts-btn[data-state="focus"] { outline: var(--ts-focus-ring); outline-offset: 3px; }
+  .ts-btn[disabled], .ts-btn[aria-disabled="true"] { background: var(--p-lav-100); border-color: var(--ts-line); color: var(--p-slate-700); box-shadow: none; cursor: not-allowed; }
+  .ts-btn[data-loading="true"] { position: relative; color: transparent; pointer-events: none; }
+  .ts-btn[data-loading="true"]::after {
+    content: ""; position: absolute; width: var(--space-lg); height: var(--space-lg); border-radius: 50%;
+    border: 2px solid var(--ts-on-brand); border-right-color: transparent;
+  }
+  .ts-btn-ghost[data-loading="true"]::after, .ts-btn-dark[data-loading="true"]::after { border-color: var(--ts-accent); border-right-color: transparent; }
+  @media (prefers-reduced-motion: no-preference) { .ts-btn[data-loading="true"]::after { animation: ts-spin 0.8s linear infinite; } }
+  @keyframes ts-spin { to { transform: rotate(360deg); } }
+
+  /* On indigo and night the primary button is white with indigo text, so its hover and pressed fills are light steps (the pressed fill used to be indigo, which hid the text). */
+  .ts-band-dark .ts-btn-primary:active:not([disabled]), .ts-dark .ts-btn-primary:active:not([disabled]), .ts-band-night .ts-btn-primary:active:not([disabled]),
+  .ts-band-dark .ts-btn-primary[data-state="active"], .ts-dark .ts-btn-primary[data-state="active"], .ts-band-night .ts-btn-primary[data-state="active"] { background: var(--p-lav-200); box-shadow: none; }
+  .ts-band-dark .ts-btn-primary[data-state="hover"], .ts-dark .ts-btn-primary[data-state="hover"], .ts-band-night .ts-btn-primary[data-state="hover"] { background: var(--p-lav-100); box-shadow: none; }
+  .ts-band-dark .ts-btn-primary[data-loading="true"]::after, .ts-dark .ts-btn-primary[data-loading="true"]::after, .ts-band-night .ts-btn-primary[data-loading="true"]::after { border-color: var(--p-indigo-800); border-right-color: transparent; }
+
+  /* Inputs and selects: forced focus, disabled, error (the error also carries text, never colour alone) */
+  .ts-input[data-state="focus"] { border-color: var(--ts-ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ts-ring) 35%, transparent); }
+  .ts-input:disabled { background: var(--p-lav-100); border-color: var(--ts-line); color: var(--p-slate-700); cursor: not-allowed; }
+
+  /* Errors on the dark surfaces: red 700 is for white and cool-white; on night the light red, on indigo plain white (the message text always says what is wrong) */
+  .ts-band-night .ts-field-error { color: var(--p-red-200); }
+  .ts-band-night .ts-input[aria-invalid="true"], .ts-band-night .ts-check[data-error="true"] input { border-color: var(--p-red-200); outline-color: var(--p-red-200); }
+  .ts-band-dark .ts-field-error, .ts-dark .ts-field-error { color: var(--p-white); }
+  .ts-band-dark .ts-input[aria-invalid="true"], .ts-dark .ts-input[aria-invalid="true"], .ts-band-dark .ts-check[data-error="true"] input, .ts-dark .ts-check[data-error="true"] input { border-color: var(--p-white); outline-color: var(--p-white); }
+
+  /* Status badge on the dark surfaces: it keeps its own light chip, so its text colours (measured on white) hold on any theme */
+  .ts-band-night .ts-status, .ts-band-dark .ts-status, .ts-dark .ts-status { background: var(--p-white); }
+  .ts-band-night .ts-status[data-tone="muted"], .ts-band-dark .ts-status[data-tone="muted"], .ts-dark .ts-status[data-tone="muted"] { color: var(--p-slate-700); }
+
+  /* Checkbox and radio: a 44 px row, the native control sized by token, brand-coloured */
+  .ts-check { display: inline-flex; align-items: center; gap: var(--space-sm); min-height: var(--ts-tap); cursor: pointer; font-size: var(--text-body-m); line-height: var(--lh-body-m); }
+  .ts-check input { width: var(--space-xl); height: var(--space-xl); flex-shrink: 0; accent-color: var(--ts-brand); cursor: inherit; }
+  .ts-check input:focus-visible, .ts-check input[data-state="focus"] { outline: var(--ts-focus-ring); outline-offset: 3px; }
+  .ts-check input:disabled { cursor: not-allowed; }
+  .ts-check:has(input:disabled) { color: var(--p-slate-700); cursor: not-allowed; }
+  .ts-check[data-error="true"] input { outline: 2px solid var(--p-red-700); outline-offset: 2px; }
+
+  /* Skeleton loader: a quiet block; the shimmer only runs when motion is allowed */
+  .ts-skeleton { display: block; min-height: var(--space-lg); border-radius: var(--ts-radius-md); background: linear-gradient(90deg, var(--p-lav-100), var(--p-lav-50), var(--p-lav-100)); background-size: 200% 100%; }
+  @media (prefers-reduced-motion: no-preference) { .ts-skeleton { animation: ts-shimmer 1.6s ease-in-out infinite; } }
+  @keyframes ts-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  /* Toast: night card, a tone stripe AND a text label (never colour only) */
+  .ts-toast { display: flex; align-items: flex-start; gap: var(--space-sm); max-width: 28rem; padding: var(--space-md) var(--space-lg); border-radius: var(--ts-radius-md); background: var(--p-night-900); color: var(--p-white); box-shadow: var(--elev-2); border-left: var(--space-xs) solid var(--p-spark-400); }
+  .ts-toast strong { font-weight: 700; }
+  .ts-toast[data-tone="error"] { border-left-color: var(--p-white); }
+
+  /* Modal: native <dialog>, card radius, elevation 3, dimmed night backdrop */
+  .ts-modal { width: min(32rem, calc(100vw - var(--space-2xl))); padding: var(--space-2xl); border: 1px solid var(--ts-line); border-radius: var(--ts-radius-card); background: var(--p-white); color: var(--p-ink); box-shadow: var(--elev-3); }
+  .ts-modal::backdrop { background: color-mix(in srgb, var(--p-night-900) 60%, transparent); }
+  .ts-modal[data-static="true"] { position: static; margin: 0; }
+
+  /* Device frame: a phone body around a screenshot or live preview */
+  .ts-device { width: min(100%, 18rem); border: var(--space-sm) solid var(--p-night-900); border-radius: var(--ts-radius-media); background: var(--p-night-900); box-shadow: var(--elev-2); overflow: hidden; }
+  .ts-device > div { aspect-ratio: 9 / 19; overflow: hidden; border-radius: var(--ts-radius-card); background: var(--p-white); }
+
+  /* Photo frame: .ts-media plus a locked aspect ratio, so nothing shifts when the picture loads */
+  .ts-ratio-16x9 { aspect-ratio: 16 / 9; }
+  .ts-ratio-4x3 { aspect-ratio: 4 / 3; }
+  .ts-ratio-1x1 { aspect-ratio: 1 / 1; }
+  .ts-ratio-3x4 { aspect-ratio: 3 / 4; }
+
+  /* Sticky mobile action bar: bottom of the screen on phones, above the safe area */
+  .ts-actionbar { position: fixed; inset: auto 0 0 0; z-index: 36; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-md); padding-bottom: calc(var(--space-md) + env(safe-area-inset-bottom)); background: var(--p-white); border-top: 1px solid var(--ts-line); box-shadow: var(--elev-2); }
+  .ts-actionbar[data-static="true"] { position: static; }
+  @media (min-width: 768px) { .ts-actionbar:not([data-static="true"]) { display: none; } }
+}

@@ -19,6 +19,7 @@ Updated: 4 Dec 2026. Branch `claude/intelligent-ride-aojomq` (PR #11). Productio
 | Cron release after `upiVerifyHours` + staff alert at half | `src/app/api/cron/run/route.ts` | unit + e2e 8 |
 | Manual refunds (`manual_pending`) and "Refunds to pay out" | `src/server/manual-refund.ts` | unit + e2e 9 |
 | Daily UPI report | /admin/reports | e2e 10 |
+| Phase 2 (podyx family): light header, hero, page banners, bands, stat blocks, accordion FAQ, component library in light and dark, indigo ramp, contrast and typography tests | `docs/DESIGN_MIGRATION_AUDIT.md`, `/admin/design` | `tests/design-ramp.test.ts`, e2e design-system and a11y |
 
 ## Not working yet, and why (honest list)
 
@@ -69,3 +70,7 @@ Updated: 4 Dec 2026. Branch `claude/intelligent-ride-aojomq` (PR #11). Productio
 **Not needed now:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (Razorpay KYC is in progress; when the live keys arrive, setting the two keys switches payments over without new code, and the webhook secret is then required). `ENV_CHECK_ENFORCE` stays unset.
 
 Order that avoids a bad boot: set `THIRD_SPACE_UPI_ID` first, then `PAYMENTS_MODE=upi`. Environment variables are bound when a deployment is created, so redeploy after changing them. If you set `PAYMENTS_MODE=upi` with a wrong ID, the deployment still builds, but the server refuses to start and every page fails with an error that names `THIRD_SPACE_UPI_ID` (visible in the Vercel runtime logs). That is deliberate: a broken payment setup is loud instead of silent. Always try it on Preview first, and check /admin before the "haan" for production.
+
+
+## Note on running the e2e suite more than once (4 Dec 2026)
+`npm run test:e2e` never resets the test database. Run it again and again on the same DB and it fails for reasons that are not code: bookings and holds fill the next days (so "available slot" lookups come back empty), repeated "Test G." testimonials make the phone home page taller than the 15,200 px guard, and a hold from the run before still sits on the day the admin block-time test uses. On a clean test DB the whole suite passes (155 passed, 52 skipped by design). Clear the local test DB (`TRUNCATE "Booking","Hold","SlotBlock" CASCADE` and delete the "Test G." testimonials) before a fresh full run. TODO: make the suite clean up after itself.

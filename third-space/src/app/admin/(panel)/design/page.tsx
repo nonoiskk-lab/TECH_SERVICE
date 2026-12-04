@@ -2,6 +2,9 @@ import { requireRole } from "@/server/admin/auth";
 import { Card, H1 } from "@/components/admin/ui";
 import { ModeBadge } from "@/components/mode-badge";
 import { GlassShapes } from "@/components/glass-shapes";
+import { ensureCatalog } from "@/server/catalog";
+import { AA, contrastRatio } from "@/lib/contrast";
+import { Library } from "./library";
 
 /**
  * Living style guide (staff only): the tokens, type scale, shapes, elevation, bands, buttons and picture frame as rendered by the
@@ -24,6 +27,13 @@ const swatches: { name: string; token: string; hex: string; use: string }[] = [
   { name: "Podcast", token: "--p-amber-500", hex: "#f2a33a", use: "Mode colour" },
   { name: "Studio", token: "--p-teal-500", hex: "#3fb3a3", use: "Mode colour" },
 ];
+/** Indigo ramp 50 to 900. The hex values must equal tokens.css (tests/design-ramp.test.ts checks it). */
+export const indigoRamp: [string, string][] = [
+  ["50", "#f6f5ff"], ["100", "#ecebff"], ["200", "#d3d0ff"], ["300", "#a8a8f5"], ["400", "#7576ea"],
+  ["500", "#5b5ce2"], ["600", "#4a4bd0"], ["700", "#4543c7"], ["800", "#3f3bbf"], ["900", "#2f2b9a"],
+];
+const WHITE = "#ffffff";
+const INK = "#15132b";
 const scale: [string, string, string][] = [
   ["Display XL", "--fs-display-xl (clamp 44 to 104)", "text-[length:var(--fs-display-xl)] font-extrabold leading-none tracking-[-0.035em]"],
   ["h1 Display", "--fs-display (clamp 40 to 80)", "text-[length:var(--fs-display)] font-extrabold leading-[1.02] tracking-[-0.03em]"],
@@ -38,11 +48,12 @@ const scale: [string, string, string][] = [
 
 export default async function DesignPage() {
   await requireRole("dashboard");
+  await ensureCatalog();
   return (
     <>
       <H1>Design system</H1>
       <p className="mb-6 max-w-3xl text-muted">
-        THIRD SPACE v7.1: indigo and white, with a night tone for pictures and one warm spark accent. This page renders the real tokens; the rules are in
+        THIRD SPACE Phase 2 (podyx family): a light, white-dominant canvas, one indigo accent used sparingly, night only in the footer and as the dark theme, one warm spark accent on dark. This page renders the real tokens; the rules are in
         <code className="mx-1">docs/DESIGN_SYSTEM.md</code>.
       </p>
       <div className="grid gap-4">
@@ -62,12 +73,42 @@ export default async function DesignPage() {
           </ul>
         </Card>
 
+        <Card title="Indigo ramp 50 to 900, with measured contrast">
+          <p className="mb-3 text-sm text-muted">Ratios are WCAG 2.x, computed here from the hex values. AA needs 4.5:1 for body text, 3:1 for large text and UI boundaries. Pairs that fail are marked and not used for that purpose.</p>
+          <div className="overflow-x-auto">
+            <table className="ts-table" data-testid="indigo-ramp">
+              <thead>
+                <tr><th>Step</th><th>Hex</th><th>On white</th><th>Ink on it</th><th>White on it</th></tr>
+              </thead>
+              <tbody>
+                {indigoRamp.map(([step, hex]) => {
+                  const onWhite = contrastRatio(hex, WHITE);
+                  const ink = contrastRatio(INK, hex);
+                  const white = contrastRatio(WHITE, hex);
+                  const mark = (r: number) => (r >= AA.text ? "AA" : r >= AA.large ? "large only" : "fails");
+                  return (
+                    <tr key={step}>
+                      <td><span className="mr-2 inline-block h-4 w-4 rounded border border-line align-middle" style={{ background: hex }} />{step}</td>
+                      <td>{hex}</td>
+                      <td>{onWhite.toFixed(2)} ({mark(onWhite)})</td>
+                      <td>{ink.toFixed(2)} ({mark(ink)})</td>
+                      <td>{white.toFixed(2)} ({mark(white)})</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-sm text-muted">Rule of use: 700 to 900 are the text and link steps on white; 500 is the button fill with white text; 50 to 200 are surfaces with ink text. Fix a failing pair by moving the ramp step, never by weakening the brand. Distance from podyx blue (#2449ef), measured in HSL: hue 239° against 229°, saturation 70% against 86%, lightness 62% against 54%. Ours is more violet, softer and lighter.</p>
+        </Card>
+
         <Card title="Bands (section rhythm)">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              ["ts-band-dark", "Indigo: hero, page headers, header bar, statement"],
-              ["ts-band-night", "Night: room pictures, gallery, footer"],
-              ["ts-band-light", "Cool white: alternating sections"],
+              ["ts-band-dark", "Indigo: kept as an option (no page uses it as the hero any more)"],
+              ["ts-band-night", "Night: footer and the dark theme"],
+              ["ts-band-light", "Cool white: alternating sections, experience rows, gallery"],
+              ["ts-band-soft", "Soft canvas: home hero and page headers (same colour as cool white)"],
               ["ts-band-lavender", "Lavender: soft statements"],
               ["", "White: default page"],
             ].map(([cls, label]) => (
@@ -81,7 +122,7 @@ export default async function DesignPage() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-sm text-muted">Home order: indigo hero, white, cool white, night rows, cool white, white, indigo, white, night gallery, indigo split, white, white, night footer. Never two of the same band side by side.</p>
+          <p className="mt-3 text-sm text-muted">Home order (Phase 2): soft hero, white services, stats, cool-white rows, cool-white features, white steps, lavender statement, white prices, cool-white gallery, cool-white visit panel, white location, white FAQ, night footer.</p>
         </Card>
 
         <Card title="Type scale (one fluid scale)">
@@ -99,7 +140,7 @@ export default async function DesignPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm text-muted">Headings: Bricolage Grotesque 700 to 800. Text and Devanagari: Poppins. Section titles are always left-aligned; page titles are centred in the indigo banner.</p>
+          <p className="mt-2 text-sm text-muted">Headings: Bricolage Grotesque 700 to 800. Text and Devanagari: Poppins. Section titles and page titles are left-aligned. Devanagari (if a string ever uses it) falls back to Poppins, which is loaded with its Devanagari subset: the heading stack is Bricolage Grotesque, then Poppins. All current Hindi copy is Hinglish (Latin script).</p>
         </Card>
 
         <div className="grid gap-4 lg:grid-cols-2">
@@ -174,6 +215,13 @@ export default async function DesignPage() {
           </div>
           <p className="mt-3 text-sm text-muted">Visual languages: photographs for rooms, glossy 3D shapes for banners, flat line illustrations only for empty and error states. Never mixed in one block.</p>
         </Card>
+      </div>
+
+      <h2 className="mb-3 mt-8 text-2xl font-bold">Component library</h2>
+      <p className="mb-4 max-w-3xl text-sm text-muted">Every component in every state, in the light theme and the dark theme, with English and Hinglish labels. 44 px minimum touch targets; focus uses one ring token; state is never colour alone.</p>
+      <div className="grid gap-6" data-testid="component-library">
+        <Library theme="light" />
+        <Library theme="dark" />
       </div>
     </>
   );

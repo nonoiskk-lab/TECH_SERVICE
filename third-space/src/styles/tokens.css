@@ -26,7 +26,13 @@
   --p-lav-300: #d9d6f5;            /* decorative border */
   --p-slate-500: #7d79b0;            /* UI border (inputs, chips): 3:1 or better on every surface */
   --p-slate-700: #54508a;            /* softer text: placeholders, booked slots */
+  /* Indigo ramp 50 to 900 (Phase 2). 50 to 200 are the same values as lav-50/100/200. Measured pairs are in docs/DESIGN_SYSTEM.md and tests/design-ramp.test.ts. */
+  --p-indigo-50: #f6f5ff;
+  --p-indigo-100: #ecebff;
+  --p-indigo-200: #d3d0ff;
+  --p-indigo-300: #a8a8f5;
   --p-indigo-400: #7576ea;            /* indigo hover */
+  --p-indigo-700: #4543c7;            /* between 600 and 800: text on white 7:1 or better */
   --p-indigo-500: #5b5ce2;            /* indigo (primary fill, hero and bands): white on it 5.1:1 */
   --p-indigo-600: #4a4bd0;            /* indigo pressed */
   --p-indigo-800: #3f3bbf;            /* indigo as TEXT on white and cool white (8:1) */
@@ -43,6 +49,7 @@
   --p-teal-700: #0b6e63;
   --p-green-700: #1a6340;
   --p-red-700: #932a24;
+  --p-red-200: #ffb4ae;       /* error text and borders ON night: 10:1 on night 900 */
 
   /* ---- Semantic ------------------------------------------------------------------------------------------- */
   --ts-bg: var(--p-white);
@@ -68,6 +75,7 @@
   --ts-status-warn: var(--p-amber-800);
   --ts-status-bad: var(--p-red-700);
   --ts-ring: var(--p-indigo-800);            /* focus ring: 5.2:1 on white */
+  --ts-focus-ring: 2px solid var(--ts-ring); /* the one focus-ring token: outline shorthand, always with outline-offset 3px */
   --ts-mode-theatre: var(--p-ember-500);
   --ts-mode-podcast: var(--p-amber-500);
   --ts-mode-studio: var(--p-teal-500);

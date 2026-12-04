@@ -73,3 +73,37 @@ test("the style guide is for staff only and renders the real tokens", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Design system");
   expect(await page.getByTestId("swatches").locator("li").count()).toBeGreaterThanOrEqual(15);
 });
+
+test("component library: every component in the light and the dark theme, modal works, touch targets are 44 px", async ({ page }) => {
+  await adminLogin(page);
+  await page.goto("/admin/design");
+  await expect(page.getByTestId("indigo-ramp").locator("tbody tr")).toHaveCount(10);
+  for (const theme of ["light", "dark"]) {
+    const lib = page.getByTestId(`library-${theme}`);
+    await expect(lib).toBeVisible();
+    for (const block of ["button", "input-and-select", "checkbox-and-radio", "slot-chip-and-calendar-day-cell", "hold-countdown-banner", "badge-status-and-tabs", "package-card", "accordion", "section-header-and-stat-block", "testimonial-block", "photo-frame-and-device-frame", "toast-modal-action-bar-skeleton"]) {
+      await expect(lib.getByTestId(`lib-${block}`), `${theme}: ${block}`).toHaveCount(1);
+    }
+    // the dark theme really is the night surface
+    if (theme === "dark") expect(await lib.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgb(20, 18, 58)");
+  }
+  // buttons and form rows are at least 44 px tall
+  const small = await page.getByTestId("component-library").evaluate((root) =>
+    [...root.querySelectorAll<HTMLElement>(".ts-btn, .ts-input, .ts-chip, .ts-check, .ts-tab")]
+      .filter((e) => e.offsetParent)
+      .map((e) => ({ cls: e.className, h: e.getBoundingClientRect().height }))
+      .filter((x) => x.h < 43.5)
+      .map((x) => `${x.cls}: ${x.h}`),
+  );
+  expect(small, "elements under 44 px").toEqual([]);
+  // modal: opens, Escape closes, the opener keeps focus
+  const open = page.getByTestId("modal-open").first();
+  await open.click();
+  await expect(page.getByTestId("modal").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("modal").first()).toBeHidden();
+  await expect(open).toBeFocused();
+  // disabled and loading buttons are real states: disabled cannot be activated, loading announces busy
+  await expect(page.getByTestId("lib-button").first().locator("button[disabled]").first()).toBeDisabled();
+  await expect(page.getByTestId("lib-button").first().locator('button[aria-busy="true"]').first()).toBeVisible();
+});

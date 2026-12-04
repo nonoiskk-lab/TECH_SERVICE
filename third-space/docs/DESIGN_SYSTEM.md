@@ -167,3 +167,8 @@ Triggered by the owner: the v7 look did not fit, and the regrading of the room p
 ### Known limits
 
 The pictures are still AI concept images; real photos will let the room lighting carry the brand. Only the home page was re-rhythmed band by band; inner pages inherit the tokens, the type scale, the frame and the night footer.
+
+
+## Phase 2 (4 Dec 2026): podyx family
+
+Light, white-dominant canvas; one indigo accent used sparingly; night only in the footer and as the dark theme. New: indigo ramp 50 to 900, `--ts-focus-ring`, `--p-red-200` (errors on dark), `.ts-band-soft`, stat block, skeleton, toast, modal (`<dialog>`), device frame, photo frame (locked ratios), sticky mobile action bar, loading and disabled buttons, checkbox and radio rows. Every component and state is rendered at `/admin/design` in both themes. Before and after, with what broke: `docs/DESIGN_MIGRATION_AUDIT.md`.
