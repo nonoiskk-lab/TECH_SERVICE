@@ -4,7 +4,7 @@ import { getDict } from "@/lib/locale";
 import { bookingDates } from "@/lib/booking-dates";
 import { flowEnv } from "@/lib/flow-env";
 import { activeTitles } from "@/server/titles";
-import { PageHeader, Section } from "@/components/ui";
+import { Section } from "@/components/ui";
 import { BookingFlow } from "@/components/booking-flow";
 import { currentCustomer } from "@/server/customer-auth";
 
@@ -22,8 +22,9 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
   const initial = requested && pkgs.some((p) => p.id === requested) ? requested : undefined;
   return (
     <>
-      <PageHeader title={t.book.title} />
-      <Section>
+      {/* No visible "Book" banner (owner, 4 Dec 2026). The h1 stays for screen readers and search engines. */}
+      <h1 className="sr-only">{t.book.title}</h1>
+      <Section className="pt-8 sm:pt-12">
         <BookingFlow
           key={initial ?? "all"}
           t={t}
