@@ -150,15 +150,15 @@ export function BookingCalendar({
       </div>
       <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border border-line bg-card" />
+          <span className="h-3 w-3 rounded-lg border border-line bg-card" />
           {t.book.calendarLegend.available}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded bg-raised" />
+          <span className="h-3 w-3 rounded-lg bg-raised" />
           {t.book.calendarLegend.full}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded border border-dashed border-line" />
+          <span className="h-3 w-3 rounded-lg border border-dashed border-line" />
           {t.book.calendarLegend.unavailable}
         </span>
       </div>

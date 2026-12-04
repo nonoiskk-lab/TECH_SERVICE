@@ -26,7 +26,7 @@ export function GalleryShowcase({ t, compact = false }: { t: Dict; compact?: boo
                 fill
                 priority={feature && !compact}
                 sizes={feature ? "(min-width: 1280px) 1168px, 100vw" : "(min-width: 1280px) 576px, (min-width: 768px) 50vw, 100vw"}
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                className="object-cover transition-transform duration-[var(--ts-dur-slow)] group-hover:scale-[1.02]"
                 style={{ objectPosition: "50% 50%" }}
               />
             </div>
@@ -96,7 +96,7 @@ export function EquipmentList({ items, title }: { items: { name: string; detail:
   return (
     <section className="ts-section" id="equipment" aria-labelledby="equipment-h">
       <div className="mx-auto max-w-[var(--ts-maxw)] px-4">
-        <h2 id="equipment-h" className="mb-8 text-3xl leading-tight sm:text-5xl">
+        <h2 id="equipment-h" className="mb-8">
           {title}
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="equipment">

@@ -95,7 +95,7 @@ export default async function FeaturesPage() {
         );
       })}
 
-      <Section eyebrow={t.home.eyebrowProcess} title={F.stepsTitle} id="steps" className="ts-band-light">
+      <Section eyebrow={t.home.eyebrowProcess} title={F.stepsTitle} id="steps">
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.t} className="ts-card p-7">
@@ -107,7 +107,7 @@ export default async function FeaturesPage() {
         </ol>
       </Section>
 
-      <Section title={F.faqTitle} id="faq">
+      <Section title={F.faqTitle} id="faq" className="ts-band-light">
         <Faq items={faqs} />
       </Section>
 

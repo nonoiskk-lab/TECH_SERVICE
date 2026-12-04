@@ -66,7 +66,7 @@ export default async function AccountPage() {
           <div className="space-y-8">
             <div>
               <div className="mb-3 flex items-center justify-between gap-3">
-                <h2 className="text-2xl">{a.upcoming}</h2>
+                <h3 className="t-h2">{a.upcoming}</h3>
                 <Link href="/book" className="ts-btn ts-btn-primary text-sm">
                   {a.bookNow}
                 </Link>
@@ -80,7 +80,7 @@ export default async function AccountPage() {
             </div>
             {past.length > 0 && (
               <div>
-                <h2 className="mb-3 text-2xl">{a.past}</h2>
+                <h3 className="t-h2 mb-3">{a.past}</h3>
                 <ul className="space-y-3">
                   {past.map((b) => (
                     <Row key={b.id} b={b} />
@@ -89,7 +89,7 @@ export default async function AccountPage() {
               </div>
             )}
             <div data-testid="account-payments">
-              <h2 className="mb-3 text-2xl">{a.payments}</h2>
+              <h3 className="t-h2 mb-3">{a.payments}</h3>
               <ul className="space-y-2 text-sm">
                 {payments.map((p) => (
                   <li key={p.id} className="ts-card flex flex-wrap items-center justify-between gap-2 p-3" data-testid="account-payment">
@@ -107,7 +107,7 @@ export default async function AccountPage() {
               </ul>
             </div>
             <div data-testid="account-messages">
-              <h2 className="mb-3 text-2xl">{a.messages}</h2>
+              <h3 className="t-h2 mb-3">{a.messages}</h3>
               <ul className="space-y-2 text-sm">
                 {messages.map((m) => (
                   <li key={m.id} className="ts-card flex flex-wrap items-center justify-between gap-2 p-3" data-testid="account-message">
@@ -124,7 +124,7 @@ export default async function AccountPage() {
           <aside className="space-y-4">
             {plans.map((p) => (
               <div key={p.id} className="ts-card p-5" data-testid="account-plan">
-                <h2 className="t-h3">{a.plan}</h2>
+                <h3 className="t-h3">{a.plan}</h3>
                 {(() => {
                   const left = Math.max(0, (planBalance.get(p.id) ?? 0) / 60);
                   const used = Math.max(0, p.hoursTotal - left);
@@ -149,7 +149,7 @@ export default async function AccountPage() {
               </div>
             ))}
             <div className="ts-card p-5" id="profile">
-              <h2 className="mb-3 text-lg">{a.profile}</h2>
+              <h3 className="t-h3 mb-3">{a.profile}</h3>
               <p className="mb-3 text-sm text-muted">
                 {a.phone}: {c.phone}
               </p>

@@ -28,7 +28,7 @@ test("type scale: every section title is the same size, headings use the display
   expect(r.min, `smallest text: ${r.who}`).toBeGreaterThanOrEqual(12);
 });
 
-test("shape, elevation and bands: cards 20 px, pictures 28 px, the footer is the night band, the hero is indigo", async ({ page }) => {
+test("shape, elevation and bands: cards 20 px, pictures 20 px, the footer is the night band, the hero is indigo", async ({ page }) => {
   await page.goto("/");
   const r = await page.evaluate(() => {
     const g = (sel: string) => {
@@ -44,7 +44,7 @@ test("shape, elevation and bands: cards 20 px, pictures 28 px, the footer is the
     };
   });
   expect(px(r.card ?? "0")).toBe(20);
-  expect(px(r.media ?? "0")).toBe(28);
+  expect(px(r.media ?? "0")).toBe(20); // D-08: pictures share the card radius
   expect(r.footer).toBe("rgb(20, 18, 58)");
   expect(r.hero).toBe("rgb(246, 245, 255)"); // Phase 2: light canvas (cool white step)
   expect(r.header).toBe("rgb(255, 255, 255)"); // Phase 2: white header bar with a hairline

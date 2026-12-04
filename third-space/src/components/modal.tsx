@@ -14,9 +14,9 @@ export function ModalDialog({ trigger, title, closeLabel, children }: { trigger:
         {trigger}
       </button>
       <dialog ref={ref} className="ts-modal" aria-labelledby="ts-modal-title" data-testid="modal">
-        <h2 id="ts-modal-title" className="text-[length:var(--fs-heading)]">
+        <h3 id="ts-modal-title" className="t-h2">
           {title}
-        </h2>
+        </h3>
         <div className="mt-3 text-muted">{children}</div>
         <form method="dialog" className="mt-6 flex justify-end">
           <button className="ts-btn ts-btn-primary" data-testid="modal-close">

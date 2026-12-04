@@ -28,7 +28,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
           <EnquiryForm t={t} purposes={purposes} initialPurpose={typeof sp.purpose === "string" ? sp.purpose : undefined} />
           <div className="space-y-4">
             <div className="ts-card space-y-3 p-5">
-              <h2 className="text-xl font-bold">{t.contact.mapTitle}</h2>
+              <h3 className="t-h2">{t.contact.mapTitle}</h3>
               <p>
                 <span className="text-faint">{t.common.address}: </span>
                 <span data-consistency="address">{biz.address}</span>

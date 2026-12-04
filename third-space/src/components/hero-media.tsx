@@ -60,7 +60,7 @@ export function HeroMedia({ labels }: { labels: { theatre: string; podcast: stri
     <div className="relative mx-auto w-full max-w-[440px] pb-8" data-testid="hero-media" data-photo="illustration">
       <div
         className="relative aspect-[4/5] w-full overflow-hidden border-4 border-white bg-[var(--ts-bg-raised)]"
-        style={{ borderRadius: "999px 999px 28px 28px", boxShadow: "0 0 0 2px var(--ts-brand), var(--ts-shadow-cover)" }}
+        style={{ borderRadius: "999px 999px 20px 20px", boxShadow: "0 0 0 2px var(--ts-brand), var(--ts-shadow-cover)" }}
       >
         <div aria-hidden="true" className="flex h-full w-full items-center">
           <div className="aspect-[5/4] w-full">

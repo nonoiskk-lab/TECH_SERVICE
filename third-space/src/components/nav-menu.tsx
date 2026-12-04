@@ -79,13 +79,13 @@ export function DesktopNav({ entries, ariaLabel }: { entries: NavEntry[]; ariaLa
 
   const order = entries.map((e) => (e.kind === "group" ? { kind: "group" as const, g: e } : { kind: "link" as const, p: e }));
   const linkCls =
-    "inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-[15px] font-medium text-text transition-colors hover:text-accent focus-visible:outline-offset-2";
+    "inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3 text-[15px] font-medium text-text transition-colors hover:text-accent focus-visible:outline-offset-2";
 
   return (
     <nav
       ref={root}
       aria-label={ariaLabel}
-      className="hidden items-stretch gap-0.5 min-[1180px]:flex"
+      className="hidden items-stretch gap-0.5 lg:flex"
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
           const btn = root.current?.querySelector<HTMLButtonElement>(`[data-nav-trigger="${open}"]`);

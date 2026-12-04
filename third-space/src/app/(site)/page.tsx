@@ -147,7 +147,7 @@ export default async function Home() {
       </div>
 
       {/* 2b. Stat blocks: oversized figures read from the catalogue and settings (never typed in); the advance one only shows when an advance is taken online. */}
-      <section className="py-6 sm:py-12" data-testid="stats" aria-label={h.stats[0]}>
+      <section className="ts-band-light ts-section-tight" data-testid="stats" aria-label={h.stats[0]}>
         <Container>
           <div className="grid grid-cols-3 gap-4 sm:gap-8">
             <StatBlock figure={from} label={h.stats[0]} />
@@ -159,7 +159,7 @@ export default async function Home() {
 
       {/* 3. Social proof right after the hero, only when real reviews exist. */}
       {reviews.length > 0 && (
-        <section className="ts-band-light ts-section" id="testimonials">
+        <section className="ts-section" id="testimonials">
           <Container>
             <h2 className="mb-10">{t.pages.testimonialsTitle}</h2>
             <Testimonials items={reviews} />
@@ -190,7 +190,7 @@ export default async function Home() {
               </span>
               <p className="ts-eyebrow">
                 Experience {x.n}
-                {x.soon && <span className="ml-2 rounded-md border border-line px-2 py-0.5 normal-case tracking-normal">{t.common.comingSoon}</span>}
+                {x.soon && <span className="ml-2 rounded-lg border border-line px-2 py-0.5 normal-case tracking-normal">{t.common.comingSoon}</span>}
               </p>
               <h2>{x.title}</h2>
               <p className="max-w-md text-lg text-muted">{x.text}</p>
@@ -321,7 +321,7 @@ export default async function Home() {
       </Section>
 
       {/* 13. FAQ as an open question list, plus a price card. */}
-      <section className="ts-section border-t border-line" id="faq">
+      <section className="ts-band-light ts-section" id="faq">
         <Container>
           <h2 className="mb-10">
             {t.home.faqAccent} {t.home.faqRest}

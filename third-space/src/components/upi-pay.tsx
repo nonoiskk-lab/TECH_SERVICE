@@ -201,7 +201,7 @@ export function UpiPay(props: {
   if (props.submittedUtr && !editing) {
     return (
       <div className="mt-6 rounded-2xl border border-line bg-raised p-5" data-testid="upi-pending">
-        <h2 className="t-h3">{l.pendingTitle}</h2>
+        <h3 className="t-h3">{l.pendingTitle}</h3>
         <p className="mt-2 text-sm font-semibold">{l.pendingNot}</p>
         <p className="mt-2 text-sm" data-testid="upi-pending-text">
           {l.pendingText.replace("{amount}", props.amountLabel).replace("{hours}", String(props.verifyHours)).replace("{delivery}", props.delivery)}
@@ -224,7 +224,7 @@ export function UpiPay(props: {
         {l.onlyUpi}
       </p>
       <div className="rounded-2xl border border-line bg-raised p-5">
-        <h2 className="t-h3">{l.step1.replace("{amount}", props.amountLabel)}</h2>
+        <h3 className="t-h3">{l.step1.replace("{amount}", props.amountLabel)}</h3>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-3">
           <div>
             <p className="text-sm text-muted">{l.amountTitle}</p>
@@ -287,7 +287,7 @@ export function UpiPay(props: {
         </div>
       </div>
       <div className="rounded-2xl border border-line p-5">
-        <h2 className="t-h3">{l.step2}</h2>
+        <h3 className="t-h3">{l.step2}</h3>
         <p className="mt-1 text-sm text-muted">{l.help}</p>
         {form}
       </div>

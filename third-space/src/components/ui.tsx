@@ -213,10 +213,10 @@ export function Faq({ items, title, open = false }: { items: { q: string; a: str
   if (open)
     return (
       <div className="space-y-7" data-testid="faq-list">
-        {title && <h2 className="mb-2 text-3xl">{title}</h2>}
+        {title && <h2 className="mb-2">{title}</h2>}
         {items.map((f) => (
           <div key={f.q}>
-            <h3 className="text-2xl">{f.q}</h3>
+            <h3 className="t-h2">{f.q}</h3>
             <p className="mt-2 max-w-3xl text-muted">{f.a}</p>
           </div>
         ))}
@@ -224,7 +224,7 @@ export function Faq({ items, title, open = false }: { items: { q: string; a: str
     );
   return (
     <div>
-      {title && <h2 className="mb-4 text-3xl">{title}</h2>}
+      {title && <h2 className="mb-4">{title}</h2>}
       <div className="space-y-2">
         {items.map((f) => (
           <details key={f.q} className="ts-card group p-4">

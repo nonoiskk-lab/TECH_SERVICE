@@ -21,7 +21,7 @@ export function BookingReceipt({ b, t, locale, token }: { b: Booking & { payment
     <div className="space-y-4" data-testid="receipt">
       {["confirmed", "checked_in", "in_progress"].includes(b.status) && (
         <div className="ts-card flex flex-col items-center gap-3 p-6 text-center" data-testid="ticket">
-          <h2 className="t-h3">{t.confirmation.ticketTitle}</h2>
+          <h3 className="t-h3">{t.confirmation.ticketTitle}</h3>
           <TicketQr value={`${siteUrl()}/staff/${b.id}`} label={t.confirmation.ticketAlt.replace("{id}", b.id)} />
           <p className="text-sm text-muted">{t.confirmation.ticketHelp}</p>
         </div>
@@ -58,7 +58,7 @@ export function BookingReceipt({ b, t, locale, token }: { b: Booking & { payment
         </dl>
       </div>
       <div className="ts-card p-6">
-        <h2 className="text-xl">{m.receipt}</h2>
+        <h3 className="t-h2">{m.receipt}</h3>
         <dl className="mt-3 space-y-1 text-sm">
           {b.discount > 0 && (
             <div className="flex justify-between">
@@ -107,7 +107,7 @@ export function BookingReceipt({ b, t, locale, token }: { b: Booking & { payment
       </div>
       {files.length > 0 && (
         <div className="ts-card p-6" data-testid="guest-files">
-          <h2 className="text-xl">{m.files}</h2>
+          <h3 className="t-h2">{m.files}</h3>
           <ul className="mt-2 space-y-2 text-sm">
             {files.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center justify-between gap-2">

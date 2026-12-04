@@ -1,10 +1,9 @@
-import Link from "next/link";
 import type { Dict } from "@/i18n";
 import { tl } from "@/i18n";
 import type { Locale, Package } from "@/config/site";
 import { formatINR } from "@/lib/pricing";
 import { priceLabel } from "@/lib/session";
-import { Container, Faq, HowItWorks, PageHeader, Section, durationLabel } from "./ui";
+import { CtaBand, Faq, HowItWorks, PageHeader, Section, durationLabel } from "./ui";
 import type { Photo } from "@/config/images";
 import { PhotoBand } from "./photo-band";
 import { JsonLd, faqLd } from "./json-ld";
@@ -68,8 +67,8 @@ export function SeoPage({
           </p>
         </div>
       </Section>
-      {copy.sections.map((s) => (
-        <Section key={s.h} title={s.h}>
+      {copy.sections.map((s, i) => (
+        <Section key={s.h} title={s.h} className={i % 2 === 0 ? "ts-band-light" : ""}>
           <div className="ts-prose max-w-3xl text-muted">
             {s.p.map((p) => (
               <p key={p}>{p}</p>
@@ -77,18 +76,14 @@ export function SeoPage({
           </div>
         </Section>
       ))}
-      <Section title={t.home.stepsTitle}>
+      <Section title={t.home.stepsTitle} className={copy.sections.length % 2 === 0 ? "ts-band-light" : ""}>
         <HowItWorks t={t} />
       </Section>
-      <Section>
+      <Section className={copy.sections.length % 2 === 0 ? "" : "ts-band-light"}>
         <Faq items={copy.faq} title={t.home.faqTitle} />
         <JsonLd data={faqLd(copy.faq)} />
       </Section>
-      <Container>
-        <Link href={ctaHref} className="ts-btn ts-btn-primary">
-          {t.nav.book}
-        </Link>
-      </Container>
+      <CtaBand title={t.pricing.ctaTitle} text={t.pricing.ctaText} primary={{ href: ctaHref, label: t.nav.book }} secondary={{ href: "/pricing", label: t.home2.pricingCta }} />
     </>
   );
 }

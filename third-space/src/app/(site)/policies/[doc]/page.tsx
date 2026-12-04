@@ -31,7 +31,7 @@ function ContactSection({ heading }: { heading: string }) {
   const entity = [c.entityName, c.entityAddress].filter(Boolean).join(", ");
   return (
     <section className="mt-8">
-      <h2 className="text-xl font-bold">{heading}</h2>
+      <h3 className="t-h2">{heading}</h3>
       <div className="ts-prose mt-3 text-muted">
         <p>
           THIRD SPACE may update these Terms prospectively. The version accepted at booking is preserved for that booking; material changes affecting an
@@ -59,7 +59,7 @@ export default async function PolicyDocPage({ params }: PageProps<"/policies/[do
         <article className="max-w-3xl" lang="en" data-testid={`policy-${id}`}>
           {add && (
             <section className="mb-8">
-              <h2 className="text-xl font-bold">Service-specific rules</h2>
+              <h3 className="t-h2">Service-specific rules</h3>
               <ul className="mt-3 list-disc space-y-2 pl-5 text-muted">
                 {add.rules.map((r) => (
                   <li key={r}>{r}</li>
@@ -70,7 +70,7 @@ export default async function PolicyDocPage({ params }: PageProps<"/policies/[do
           )}
           {MASTER_SECTIONS.map((s) => (
             <section key={s.heading} className="mt-8">
-              <h2 className="text-xl font-bold">{s.heading}</h2>
+              <h3 className="t-h2">{s.heading}</h3>
               <div className="ts-prose mt-3 text-muted">
                 {s.paragraphs.map((p) => (
                   <p key={p.slice(0, 40)}>{p}</p>

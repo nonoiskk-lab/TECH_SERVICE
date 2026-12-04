@@ -85,7 +85,9 @@
   --ts-on-mode: var(--p-ink);
 
   /* ---- Effects ---------------------------------------------------------------------------------------------- */
-  --ts-glow-primary: 0 0 24px color-mix(in srgb, var(--p-indigo-500) 35%, transparent);
+  /* The one ring: focus, hover on the primary button and "selected" all use it (a 3 px ring, not a blurred glow). Elevation below stays at three levels. */
+  --ts-ring-glow: 0 0 0 3px color-mix(in srgb, var(--p-indigo-500) 35%, transparent);
+  --ts-glow-primary: var(--ts-ring-glow);
   /* Elevation: three levels only. 1 = cards, 2 = raised cards and pictures, 3 = the hero picture. Glow is for selected and focus, never for resting cards. */
   --shadow-rgb: 20 18 58; /* night-900: the one shadow colour; only the alpha changes */
   --elev-1: 0 1px 2px rgb(var(--shadow-rgb) / 0.06), 0 4px 14px rgb(var(--shadow-rgb) / 0.08);
@@ -110,18 +112,20 @@
   --space-3xl: 48px;
   --ts-section-y: 64px;
   --ts-section-y-lg: 96px;
+  --ts-section-y-tight: 48px;     /* stat strips and other short bands: 48 below 1024, 64 from 1024 */
+  --ts-section-y-tight-lg: 64px;
   --ts-maxw: 1200px;
 
   /* ---- Radius ---------------------------------------------------------------------------------------------- */
-  --ts-radius-xs: 6px;
+  --ts-radius-xs: 8px;       /* deprecated name, now 8: use --ts-radius-sm */
   --ts-radius-sm: 8px;
   --ts-radius-md: 12px;
-  --ts-radius-lg: 16px;
-  --ts-radius-xl: 24px;
+  --ts-radius-lg: 12px;       /* deprecated name, now 12: use --ts-radius-md */
+  --ts-radius-xl: 20px;       /* deprecated name, now 20: use --ts-radius-card */
   --ts-radius-pill: 999px;
-  /* Shape: four values. 12 = fields and small chips, 20 = cards, 28 = pictures and large media, pill = buttons, tabs and chips. */
+  /* Shape: four values (Podyx audit D-08). 8 = badges and small tiles, 12 = fields and menu items, 20 = cards, pictures and large media, pill = buttons, tabs and chips. */
   --ts-radius-card: 20px;
-  --ts-radius-media: 28px;
+  --ts-radius-media: 20px;
   --ts-radius: var(--ts-radius-card);        /* cards */
   --ts-btn-radius: var(--ts-radius-pill);    /* set to var(--ts-radius-md) for rounded-square buttons */
 
@@ -152,6 +156,8 @@
 
   --ts-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ts-dur: 250ms;
+  --ts-dur-fast: 150ms;   /* hover colour changes */
+  --ts-dur-slow: 400ms;   /* picture zoom and large movements */
   background: var(--ts-bg);
   color: var(--ts-text);
 }

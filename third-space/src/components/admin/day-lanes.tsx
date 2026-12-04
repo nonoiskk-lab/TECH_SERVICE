@@ -48,7 +48,7 @@ export function DayLanes({ rows, openMin = 600, closeMin = 1320 }: { rows: Booki
                 <Link
                   key={b.id}
                   href={`/admin/bookings/${b.id}`}
-                  className="absolute inset-x-1 overflow-hidden rounded-md border-l-4 bg-card px-2 py-1 text-left shadow-sm hover:shadow-md"
+                  className="absolute inset-x-1 overflow-hidden rounded-lg border-l-4 bg-card px-2 py-1 text-left shadow-sm hover:shadow-md"
                   style={{ top: g.top * SCALE, height: g.height * SCALE, borderLeftColor: `var(--ts-mode-${l})` }}
                   data-testid="booking-block"
                   data-lane={l}

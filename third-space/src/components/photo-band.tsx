@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { Photo } from "@/config/images";
 
-/** A wide, rounded 16:9 picture for content pages. Space is reserved by the aspect box (no layout shift); loads lazily below the fold. */
+/** A wide, rounded-lg 16:9 picture for content pages. Space is reserved by the aspect box (no layout shift); loads lazily below the fold. */
 export function PhotoBand({ photo, className = "", testId = "photo-band" }: { photo: Photo; className?: string; testId?: string }) {
   return (
     <div

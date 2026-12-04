@@ -52,7 +52,7 @@ test.describe("brand assets", () => {
     await expect(img).toHaveAttribute("alt", /private theatre, podcast recording studio and creative content/i);
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
     const frame = media.locator("> div").first();
-    expect(await frame.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(24);
+    expect(await frame.evaluate((e) => parseFloat(getComputedStyle(e).borderTopLeftRadius))).toBeGreaterThanOrEqual(20); // D-08: pictures share the card radius
     for (const width of [360, 390, 430, 768, 1024, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `no overflow at ${width}`).toBe(true);

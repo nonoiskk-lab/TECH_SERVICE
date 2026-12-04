@@ -36,7 +36,7 @@ export default async function CelebratePage() {
       </Section>
       <Section id="quote">
         <div className="ts-card ts-glow p-6">
-          <h2 className="text-2xl font-bold">{t.celebrate.quoteTitle}</h2>
+          <h3 className="t-h2">{t.celebrate.quoteTitle}</h3>
           <p className="mt-2 text-muted">{t.celebrate.quoteText}</p>
           <Link href="/contact?purpose=custom-decor" className="ts-btn ts-btn-primary mt-4">
             {t.celebrate.quoteCta}

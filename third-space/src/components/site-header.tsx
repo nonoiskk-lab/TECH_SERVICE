@@ -97,7 +97,7 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
   const rowCls = "flex min-h-11 items-center rounded-lg px-3 hover:bg-raised";
   return (
     <header className="ts-topbar ts-topbar-light">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink">
         {t.nav.skip}
       </a>
       <div className="relative mx-auto flex h-20 max-w-[1320px] items-center justify-between gap-3 px-4 lg:px-6">
@@ -107,14 +107,14 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
         {entries.length > 0 && <DesktopNav entries={entries} ariaLabel="Main" />}
         <div className="flex items-center gap-2">
           <LocaleToggle next={locale === "en" ? "hi" : "en"} label={locale === "en" ? "Hinglish" : "English"} />
-          <Link href="/account" className="hidden min-h-11 items-center whitespace-nowrap px-3 text-[15px] font-medium underline-offset-[10px] hover:text-accent hover:underline min-[1180px]:inline-flex" data-testid="nav-account">
+          <Link href="/account" className="hidden min-h-11 items-center whitespace-nowrap px-3 text-[15px] font-medium underline-offset-[10px] hover:text-accent hover:underline lg:inline-flex" data-testid="nav-account">
             {t.nav.account}
           </Link>
-          <details className="relative min-[1180px]:hidden">
-            <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-md border border-line px-3 text-sm">
+          <details className="relative lg:hidden">
+            <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-lg border border-line px-3 text-sm">
               {t.nav.menu}
             </summary>
-            <nav aria-label="Mobile" className="ts-card absolute right-0 mt-2 flex max-h-[75vh] w-72 flex-col overflow-y-auto p-2 shadow-2xl">
+            <nav aria-label="Mobile" className="ts-card absolute right-0 mt-2 flex max-h-[75vh] w-72 flex-col overflow-y-auto p-2 shadow-[var(--elev-2)]">
               {!only && (
                 <Link href="/" className={rowCls}>
                   {t.nav.home}

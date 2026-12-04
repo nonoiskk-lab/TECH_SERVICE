@@ -4,7 +4,7 @@ import { telHref, type PublicBusiness } from "@/lib/business";
 import { Wordmark } from "./site-header";
 import { isBookingOnly } from "@/lib/site-mode";
 
-const linkCls = "inline-flex min-h-9 items-center text-base text-muted transition-colors hover:text-accent";
+const linkCls = "inline-flex min-h-11 min-w-11 items-center text-base text-muted transition-colors hover:text-accent";
 
 /** White four-column footer: brand, explore, policies & guides, contact; legal row below. */
 export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness; gateOpen: boolean }) {
@@ -47,7 +47,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
           <p className="text-xs uppercase tracking-[0.18em] text-faint">{t.pages.endorsement}</p>
         </div>
         <nav aria-label={t.footer.explore}>
-          <h2 className="mb-3 font-sans text-base font-bold">{t.footer.explore}</h2>
+          <h3 className="ts-footer-title">{t.footer.explore}</h3>
           <ul>
             {explore.map(([href, label]) => (
               <li key={href}>
@@ -59,7 +59,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
           </ul>
         </nav>
         <nav aria-label={t.footer.local}>
-          <h2 className="mb-3 font-sans text-base font-bold">{t.footer.local}</h2>
+          <h3 className="ts-footer-title">{t.footer.local}</h3>
           <ul>
             {guides.map(([href, label]) => (
               <li key={href}>
@@ -71,7 +71,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
           </ul>
         </nav>
         <div>
-          <h2 className="mb-3 font-sans text-base font-bold">{t.nav.contact}</h2>
+          <h3 className="ts-footer-title">{t.nav.contact}</h3>
           <address className="space-y-2 text-base not-italic text-muted">
             <p>
               <span className="sr-only">{t.common.address}: </span>
@@ -84,7 +84,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
             {tel && (
               <p>
                 <span className="text-faint">{t.common.call}: </span>
-                <a href={tel} className="text-accent hover:underline" data-consistency="phone">
+                <a href={tel} className="inline-flex min-h-11 items-center text-accent hover:underline" data-consistency="phone">
                   {biz.phone}
                 </a>
               </p>
@@ -92,7 +92,7 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
             {biz.email && (
               <p>
                 <span className="text-faint">{t.common.email}: </span>
-                <a href={`mailto:${biz.email}`} className="break-all text-accent hover:underline" data-consistency="email">
+                <a href={`mailto:${biz.email}`} className="inline-flex min-h-11 items-center break-all text-accent hover:underline" data-consistency="email">
                   {biz.email}
                 </a>
               </p>
@@ -110,13 +110,13 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
           © 2026 {t.footer.rights} · {t.pages.endorsement}
         </span>
         <span className="flex flex-wrap gap-4">
-          <Link href="/terms" className="hover:text-accent">
+          <Link href="/terms" className="inline-flex min-h-11 min-w-11 items-center hover:text-accent">
             {t.nav.terms}
           </Link>
-          <Link href="/privacy" className="hover:text-accent">
+          <Link href="/privacy" className="inline-flex min-h-11 min-w-11 items-center hover:text-accent">
             {t.nav.privacy}
           </Link>
-          <Link href="/cancellation-refund" className="hover:text-accent">
+          <Link href="/cancellation-refund" className="inline-flex min-h-11 min-w-11 items-center hover:text-accent">
             {t.nav.refunds}
           </Link>
         </span>

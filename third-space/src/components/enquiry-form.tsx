@@ -53,7 +53,7 @@ export function EnquiryForm({ t, purposes, initialPurpose }: { t: Dict; purposes
 
   return (
     <form onSubmit={onSubmit} noValidate className="ts-card space-y-4 p-5" data-testid="enquiry-form">
-      <h2 className="text-xl font-bold">{t.contact.formTitle}</h2>
+      <h3 className="t-h2">{t.contact.formTitle}</h3>
       <label className="block">
         <span className="mb-1 block text-sm text-muted">{t.contact.purpose}</span>
         <select className="ts-input" value={purpose} onChange={(e) => setPurpose(e.target.value)} name="purpose" data-testid="enquiry-purpose">

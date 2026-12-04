@@ -88,7 +88,7 @@ export default async function DesignPage() {
                   const mark = (r: number) => (r >= AA.text ? "AA" : r >= AA.large ? "large only" : "fails");
                   return (
                     <tr key={step}>
-                      <td><span className="mr-2 inline-block h-4 w-4 rounded border border-line align-middle" style={{ background: hex }} />{step}</td>
+                      <td><span className="mr-2 inline-block h-4 w-4 rounded-lg border border-line align-middle" style={{ background: hex }} />{step}</td>
                       <td>{hex}</td>
                       <td>{onWhite.toFixed(2)} ({mark(onWhite)})</td>
                       <td>{ink.toFixed(2)} ({mark(ink)})</td>
@@ -147,9 +147,9 @@ export default async function DesignPage() {
           <Card title="Shape and elevation">
             <div className="flex flex-wrap items-end gap-4">
               {[
+                ["8", "Badges", "8px"],
                 ["12", "Fields", "12px"],
-                ["20", "Cards", "20px"],
-                ["28", "Pictures", "28px"],
+                ["20", "Cards, pictures", "20px"],
                 ["pill", "Buttons, chips, tabs", "999px"],
               ].map(([n, l, r]) => (
                 <div key={n} className="text-center text-xs">
@@ -166,7 +166,7 @@ export default async function DesignPage() {
                 ["Elevation 2", "var(--elev-2)", "Pictures, hover"],
                 ["Elevation 3", "var(--elev-3)", "Hero picture"],
               ].map(([n, sh, l]) => (
-                <div key={n} className="h-20 w-36 rounded-[20px] bg-card p-3 text-xs" style={{ boxShadow: sh }}>
+                <div key={n} className="h-20 w-36 rounded-2xl bg-card p-3 text-xs" style={{ boxShadow: sh }}>
                   <strong>{n}</strong>
                   <br />
                   {l}
@@ -206,7 +206,7 @@ export default async function DesignPage() {
                 One frame for every photo: <code>.ts-media</code>: radius 28, elevation 2, a 1px hairline (white on indigo and night). Room pictures are warm: put them on white, cool white or night, never directly on indigo without the frame.
               </p>
             </div>
-            <div className="ts-band-dark relative h-48 overflow-hidden rounded-[20px]">
+            <div className="ts-band-dark relative h-48 overflow-hidden rounded-2xl">
               <GlassShapes variant="band" />
               <p className="relative p-5 text-2xl font-extrabold" style={{ fontFamily: "var(--font-heading)" }}>
                 Glossy shapes: CSS only

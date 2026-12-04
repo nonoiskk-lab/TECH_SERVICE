@@ -47,5 +47,6 @@ test("no serious accessibility violations on the signed-in account page (tab bar
   await f.getByRole("button").click();
   await expect(page).toHaveURL(/\/account$/);
   await expect(page.getByTestId("tab-bar")).toBeVisible();
+  await expect(page).toHaveTitle(/My account/); // the title streams in after the redirect; axe must not run before it lands
   expect(await axeSerious(page), "/account").toEqual([]);
 });

@@ -94,7 +94,7 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
           )}
           {showTicket && (
             <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-line bg-raised p-5 text-center" data-testid="ticket">
-              <h2 className="t-h3">{t.confirmation.ticketTitle}</h2>
+              <h3 className="t-h3">{t.confirmation.ticketTitle}</h3>
               <TicketQr value={`${siteUrl()}/staff/${b.id}`} label={t.confirmation.ticketAlt.replace("{id}", b.id)} />
               <p className="text-sm text-muted">{t.confirmation.ticketHelp}</p>
             </div>

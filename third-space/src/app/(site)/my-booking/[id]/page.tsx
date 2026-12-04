@@ -69,7 +69,7 @@ export default async function ManageBooking({ params, searchParams }: PageProps<
             </div>
             {canMove && (
               <div className="ts-card p-5" data-testid="reschedule-card">
-                <h2 className="text-lg">{m.rescheduleTitle}</h2>
+                <h3 className="t-h3">{m.rescheduleTitle}</h3>
                 <p className="mt-1 text-sm text-muted">
                   {m.rescheduleInfo.replace("{hours}", String(rules.rescheduleMinHours)).replace("{times}", String(rules.rescheduleMaxTimes))}
                 </p>
@@ -88,7 +88,7 @@ export default async function ManageBooking({ params, searchParams }: PageProps<
             )}
             {canCancel && (
               <div className="ts-card p-5">
-                <h2 className="text-lg">{m.cancelTitle}</h2>
+                <h3 className="t-h3">{m.cancelTitle}</h3>
                 <p className="mt-1 text-sm text-muted">{m.cancelInfo}</p>
                 <div className="mt-3">
                   <CancelBookingForm bookingId={b.id} token={token} labels={{ confirm: m.cancelConfirm, submit: m.cancelSubmit }} />

@@ -89,8 +89,8 @@ export default async function ReportsPage() {
                   <span>{name}</span>
                   <span>{formatINR(v)}</span>
                 </div>
-                <div className="mt-1 h-2 rounded bg-raised">
-                  <div className="h-2 rounded bg-brand" style={{ width: `${Math.round((v / maxPkg) * 100)}%` }} />
+                <div className="mt-1 h-2 rounded-lg bg-raised">
+                  <div className="h-2 rounded-lg bg-brand" style={{ width: `${Math.round((v / maxPkg) * 100)}%` }} />
                 </div>
               </li>
             ))}

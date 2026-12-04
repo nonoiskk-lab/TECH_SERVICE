@@ -222,7 +222,7 @@ export default async function SlotsPage({
                         {x.href ? (
                           <a
                             href={x.href}
-                            className={`absolute inset-y-1 rounded-md ${cls}`}
+                            className={`absolute inset-y-1 rounded-lg ${cls}`}
                             style={style}
                             title={`${x.time} ${x.label} · ${x.st}`}
                             data-testid="schedule-booking"
@@ -231,7 +231,7 @@ export default async function SlotsPage({
                           </a>
                         ) : (
                           <span
-                            className={`absolute inset-y-1 rounded-md ${cls}`}
+                            className={`absolute inset-y-1 rounded-lg ${cls}`}
                             style={style}
                             title={`${x.time} ${x.label} · ${x.st}`}
                           >
@@ -263,15 +263,15 @@ export default async function SlotsPage({
           })}
           <p className="flex flex-wrap gap-4 text-xs text-muted">
             <span>
-              <span className="mr-1 inline-block h-3 w-3 rounded bg-brand align-middle" />
+              <span className="mr-1 inline-block h-3 w-3 rounded-lg bg-brand align-middle" />
               Booked
             </span>
             <span>
-              <span className="mr-1 inline-block h-3 w-3 rounded border border-dashed border-brand bg-brand/10 align-middle" />
+              <span className="mr-1 inline-block h-3 w-3 rounded-lg border border-dashed border-brand bg-brand/10 align-middle" />
               Held in checkout / awaiting payment
             </span>
             <span>
-              <span className="mr-1 inline-block h-3 w-3 rounded bg-[var(--ts-line)] align-middle" />
+              <span className="mr-1 inline-block h-3 w-3 rounded-lg bg-[var(--ts-line)] align-middle" />
               Blocked / cleaning gap
             </span>
           </p>

@@ -67,7 +67,7 @@ function dateLabel(date: string, locale: Locale) {
 
 function StepTitle({ n, title, done }: { n: number; title: string; done?: boolean }) {
   return (
-    <h2 className="flex items-center gap-3 text-lg font-bold">
+    <h3 className="t-h3 flex items-center gap-3">
       <span
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm ${done ? "bg-accent text-accent-ink" : "border border-line text-muted"}`}
         aria-hidden="true"
@@ -75,7 +75,7 @@ function StepTitle({ n, title, done }: { n: number; title: string; done?: boolea
         {n}
       </span>
       {title}
-    </h2>
+    </h3>
   );
 }
 
@@ -439,7 +439,7 @@ export function BookingFlow(props: BookingFlowProps) {
         {/* 1. Experience (on the general booking page) */}
         {props.mode === "any" && categories.length > 1 && (
           <section className="ts-card space-y-4 p-5" data-testid="experience-step">
-            <h2 className="text-lg font-bold">{t.book.stepExperience}</h2>
+            <h3 className="t-h3">{t.book.stepExperience}</h3>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={t.book.stepExperience}>
               {categories.map((c) => (
                 <button
@@ -506,7 +506,7 @@ export function BookingFlow(props: BookingFlowProps) {
         {/* Session: time and price decided from what the guest wants to do */}
         {pkg && pkg.pricing.kind !== "fixed" && (
           <section className="ts-card space-y-4 p-5" data-testid="session-step">
-            <h2 className="text-lg font-bold">{t.book.sessionTitle}</h2>
+            <h3 className="t-h3">{t.book.sessionTitle}</h3>
             {pkg.pricing.kind === "title" &&
               (titles.length === 0 ? (
                 <p className="text-sm text-muted" data-testid="no-titles">
@@ -967,7 +967,7 @@ export function BookingFlow(props: BookingFlowProps) {
       {/* Itemised summary, the same numbers the server charges. */}
       <aside className="lg:sticky lg:top-24 lg:h-fit">
         <div className="ts-card p-5" data-testid="quote">
-          <h2 className="text-lg font-bold">{t.book.summary}</h2>
+          <h3 className="t-h3">{t.book.summary}</h3>
           {quote && (
             <dl className="mt-4 space-y-2 text-sm">
               {quote.lines.map((l, i) => (
@@ -1025,7 +1025,7 @@ export function BookingFlow(props: BookingFlowProps) {
       </aside>
 
       {hold && !checkoutVisible && quote && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line ts-glass px-4 py-3 shadow-[var(--ts-shadow-cover)] lg:hidden" data-testid="sticky-cta">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line ts-glass px-4 py-3 shadow-[var(--ts-shadow-cover)] lg:hidden" data-testid="sticky-cta">
           <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
             <span className="text-sm">
               <span className="block text-muted">{t.book.stickyTotal}</span>

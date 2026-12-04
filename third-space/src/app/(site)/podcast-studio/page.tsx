@@ -35,7 +35,7 @@ export default async function CreatePage() {
           ))}
         </div>
       </Section>
-      <Section title={t.create.consentTitle} id="consent">
+      <Section title={t.create.consentTitle} id="consent" className="ts-band-light">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="ts-card p-5">
             <BulletList items={recordingConsent.points.map((p) => tl(p, locale))} />
@@ -48,11 +48,11 @@ export default async function CreatePage() {
       </Section>
       <Section id="stories">
         <div className="ts-card p-6">
-          <h2 className="text-2xl font-bold">{t.home.storiesTitle}</h2>
+          <h3 className="t-h2">{t.home.storiesTitle}</h3>
           <p className="mt-2 text-muted">{t.home.storiesText}</p>
         </div>
       </Section>
-      <Section title={t.create.estimatorTitle} id="estimator">
+      <Section title={t.create.estimatorTitle} id="estimator" className="ts-band-light">
         <p className="mb-6 max-w-2xl text-muted">{t.create.estimatorText}</p>
         <BookingFlow t={t} locale={locale} mode="create" packages={createPkgs} {...bookingDates()} {...flowEnv()} />
       </Section>
