@@ -99,14 +99,76 @@ test.describe("desktop header", () => {
 });
 
 test.describe("features page", () => {
-  test("lists the six features, the steps and the trust lines, with no sideways scroll", async ({ page }) => {
+  test("six numbered chips jump to six sections of three cards each, then steps, FAQ and a call to action", async ({ page }) => {
     await page.goto("/features");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByTestId("features-grid").locator("h2")).toHaveCount(6);
+    const chips = page.getByTestId("feature-jump").locator("a");
+    await expect(chips).toHaveCount(6);
+    await expect(page.getByTestId("feature-section")).toHaveCount(6);
+    await expect(page.getByTestId("feature-card")).toHaveCount(18);
     await expect(page.locator("#steps li")).toHaveCount(4);
-    await expect(page.getByTestId("features-trust").locator("li")).toHaveCount(4);
+    expect(await page.locator("#faq h3").count()).toBeGreaterThanOrEqual(6);
+    await expect(page.getByTestId("cta-band")).toBeVisible();
+    // every chip points at a real section
+    for (const href of await chips.evaluateAll((a) => a.map((x) => x.getAttribute("href")!))) await expect(page.locator(href)).toHaveCount(1);
+    // numbers come from the settings: no unfilled {token} is ever shown
+    expect(await page.locator("main").innerText()).not.toMatch(/\{\w+\}/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(page).toHaveTitle(/Features/);
+  });
+
+  test("the hold, setup, gap and GST figures on the page match the settings", async ({ page }) => {
+    await page.goto("/features");
+    const text = await page.getByTestId("feature-section").nth(1).innerText();
+    expect(text).toMatch(/held for 15 minutes/);
+    expect(text).toMatch(/30 minutes are kept free/);
+    expect(await page.getByTestId("feature-section").nth(2).innerText()).toMatch(/30 minutes of setup/);
+    expect(await page.getByTestId("feature-section").nth(2).innerText()).toMatch(/18% GST/);
+  });
+
+  test("Hinglish shows the same six sections", async ({ page, context }) => {
+    await context.addCookies([{ name: "ts_lang", value: "hi", url: "http://localhost:3100" }]);
+    await page.goto("/features");
+    await expect(page.getByTestId("feature-section")).toHaveCount(6);
+    await expect(page.getByTestId("feature-section").first()).toContainText("Har space ka live calendar");
+  });
+});
+
+test.describe("top strip, About and Pricing", () => {
+  test("every public page carries the brand line and a link to the free visit", async ({ page }) => {
+    for (const path of ["/", "/features", "/pricing", "/about"]) {
+      await page.goto(path);
+      const strip = page.getByTestId("top-strip");
+      await expect(strip, path).toContainText("Your Voice. Your Space. Your Story.");
+      await expect(strip.locator('a[href="/visit"]'), path).toHaveCount(1);
+    }
+  });
+
+  test("About has the story, the three spaces, the figures and what to expect, with no invented team or timeline", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("About THIRD SPACE");
+    await expect(page.getByTestId("about-spaces").locator("li")).toHaveCount(3);
+    await expect(page.getByTestId("about-expect").locator("li")).toHaveCount(4);
+    await expect(page.getByTestId("stat-block").first()).toBeVisible();
+    await expect(page.getByTestId("cta-band")).toBeVisible();
+    await expect(page.getByTestId("site-footer")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
+  test("Pricing ends with the FAQ and a call to action", async ({ page }) => {
+    await page.goto("/pricing");
+    expect(await page.locator("#faq h3").count()).toBeGreaterThanOrEqual(6);
+    await expect(page.getByTestId("cta-band")).toBeVisible();
+    await expect(page.getByTestId("compare-table")).toBeVisible();
+  });
+
+  test("the new pages have no serious accessibility violations", async ({ page }) => {
+    for (const path of ["/features", "/about", "/pricing"]) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+      const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+      expect(bad.map((v) => `${v.id}: ${v.nodes[0]?.target?.join(" ")}`), path).toEqual([]);
+    }
   });
 });
 

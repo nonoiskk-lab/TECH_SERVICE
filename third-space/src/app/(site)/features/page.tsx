@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { booking, hours, sessionRules } from "@/config/site";
+import { ensureCatalog } from "@/server/catalog";
 import { getDict } from "@/lib/locale";
+import { faqItems } from "@/lib/faq";
 import { flowEnv } from "@/lib/flow-env";
-import { PageHeader, Section } from "@/components/ui";
+import { formatINR } from "@/lib/pricing";
+import { CtaBand, Faq, PageHeader, Section } from "@/components/ui";
 import { CalendarIcon, ClockIcon, LockIcon, ShieldIcon, UserIcon, WalletIcon } from "@/components/icons";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,40 +15,87 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Features: what you get when you book. Every line is the same copy the home page uses (home2.feats, the booking steps and the trust list),
- * so nothing is claimed here that the booking system does not do. Layout follows the section grammar: header, feature cards, steps, trust, call to action.
+ * Features (podyx-family page grammar): header, six numbered jump chips, one section per feature with three detail cards,
+ * how a booking works, FAQ, closing call to action. Every sentence comes from `featuresPage` in the i18n files, and every number in it
+ * (hold minutes, setup, gap, GST, minimum charge, advance) is read from the real settings here, so the page cannot drift from the booking system.
  */
 export default async function FeaturesPage() {
-  const { t } = await getDict();
+  await ensureCatalog();
+  const { t, locale } = await getDict();
   const h = t.home2;
-  const { advancePercent } = flowEnv();
+  const F = t.featuresPage;
+  const P = t.pricing;
+  const { advancePercent, catalog } = flowEnv();
+  const tokens: Record<string, string> = {
+    hold: String(catalog.holdMinutes),
+    setup: String(sessionRules.setupMinutes),
+    gap: String(hours.bufferMinutes),
+    payLine: advancePercent > 0 ? h.payOnline : h.payVenue,
+    advanceNote: advancePercent > 0 ? P.noteAdvance.replace("{pct}", String(advancePercent)) : P.noteVenue,
+    minNote: P.noteMin.replace("{min}", formatINR(sessionRules.minimumCharge)),
+    taxNote: P.noteTax.replace("{pct}", String(booking.taxPercent)),
+  };
+  const fill = (s: string) => s.replace(/\{(\w+)\}/g, (m, k: string) => tokens[k] ?? m);
+  const ctas: Record<string, { href: string; label: string }> = {
+    prices: { href: "/pricing", label: h.pricingCta },
+    myBooking: { href: "/my-booking", label: t.nav.myBooking },
+    refunds: { href: "/cancellation-refund", label: t.nav.refunds },
+    policies: { href: "/policies", label: t.nav.policies },
+  };
   const icons = [CalendarIcon, LockIcon, ClockIcon, UserIcon, WalletIcon, ShieldIcon];
-  const feats = h.feats.map((f) => ({ ...f, d: f.d.replace("{payments}", advancePercent > 0 ? h.payOnline : h.payVenue) }));
   const steps = advancePercent > 0 ? t.home.steps : t.home.steps.map((s, i) => (i === 2 ? t.home.stepVenue : s));
+  const faqs = faqItems(t, locale, advancePercent);
+
   return (
     <>
       <PageHeader eyebrow={h.eyebrow} title={h.featTitle} intro={h.featIntro} />
 
-      <Section>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-testid="features-grid">
-          {feats.map((f, i) => {
-            const Icon = icons[i];
-            return (
-              <div key={f.t} className="ts-card flex flex-col gap-4 p-6">
-                <span className="ts-icon">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <span>
-                  <h2 className="font-sans text-xl font-bold tracking-tight">{f.t}</h2>
-                  <p className="mt-2 text-muted">{f.d}</p>
-                </span>
-              </div>
-            );
-          })}
+      <nav aria-label={F.jumpLabel} className="border-b border-line bg-card" data-testid="feature-jump">
+        <div className="mx-auto flex max-w-[var(--ts-maxw)] gap-3 overflow-x-auto px-4 py-5 sm:flex-wrap sm:overflow-visible">
+          {F.sections.map((s, i) => (
+            <a key={s.chip} href={`#feature-${i + 1}`} className="ts-chip-link">
+              <span className="ts-chip-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              {s.chip}
+            </a>
+          ))}
         </div>
-      </Section>
+      </nav>
 
-      <Section eyebrow={t.home.eyebrowProcess} title={`${t.home.stepsAccent} ${t.home.stepsRest}`} id="steps" className="ts-band-light">
+      {F.sections.map((s, i) => {
+        const Icon = icons[i];
+        const cta = "cta" in s && s.cta ? ctas[s.cta] : undefined;
+        return (
+          <section key={s.title} id={`feature-${i + 1}`} aria-labelledby={`feature-${i + 1}-h`} className={`ts-feature ts-section ${i % 2 === 1 ? "ts-band-light" : ""}`} data-testid="feature-section">
+            <div className="mx-auto grid max-w-[var(--ts-maxw)] gap-10 px-4 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
+              <div>
+                <div>
+                  <span className="ts-icon">
+                    <Icon className="h-6 w-6" />
+                  </span>
+                </div>
+                <p className="ts-eyebrow mb-3 mt-5">{String(i + 1).padStart(2, "0")} · {s.chip}</p>
+                <h2 id={`feature-${i + 1}-h`}>{s.title}</h2>
+                <p className="mt-4 text-lg text-muted">{fill(s.lead)}</p>
+                {cta && (
+                  <Link href={cta.href} className="ts-btn ts-btn-ghost mt-6">
+                    {cta.label}
+                  </Link>
+                )}
+              </div>
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-1">
+                {s.items.map((it) => (
+                  <li key={it.t} className="ts-card p-6" data-testid="feature-card">
+                    <h3 className="font-sans text-lg font-bold tracking-tight">{it.t}</h3>
+                    <p className="mt-2 text-muted">{fill(it.d)}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        );
+      })}
+
+      <Section eyebrow={t.home.eyebrowProcess} title={F.stepsTitle} id="steps" className="ts-band-light">
         <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
             <li key={s.t} className="ts-card p-7">
@@ -56,33 +107,11 @@ export default async function FeaturesPage() {
         </ol>
       </Section>
 
-      <Section title={t.featuresPage.trustTitle} id="trust">
-        <ul className="grid gap-3 sm:grid-cols-2" data-testid="features-trust">
-          {h.trust.map((line) => (
-            <li key={line} className="ts-card flex items-center gap-3 p-5">
-              <span className="ts-menu-icon" aria-hidden="true">
-                <ShieldIcon className="h-5 w-5" />
-              </span>
-              <span className="text-base font-medium">{line}</span>
-            </li>
-          ))}
-        </ul>
+      <Section title={F.faqTitle} id="faq">
+        <Faq items={faqs} />
       </Section>
 
-      <section className="ts-band-lavender ts-section">
-        <div className="mx-auto max-w-[var(--ts-maxw)] px-4">
-          <h2 className="max-w-3xl">{t.featuresPage.ctaTitle}</h2>
-          <p className="mt-3 max-w-2xl text-lg text-muted">{t.featuresPage.ctaText}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/pricing" className="ts-btn ts-btn-primary ts-btn-lg">
-              {h.pricingCta}
-            </Link>
-            <Link href="/visit" className="ts-btn ts-btn-ghost ts-btn-lg">
-              {h.ctaVisit}
-            </Link>
-          </div>
-        </div>
-      </section>
+      <CtaBand title={F.ctaTitle} text={F.ctaText} primary={{ href: "/pricing", label: h.pricingCta }} secondary={{ href: "/visit", label: h.ctaVisit }} />
     </>
   );
 }

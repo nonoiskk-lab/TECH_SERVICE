@@ -266,3 +266,35 @@ export function BulletList({ items }: { items: string[] }) {
     </ul>
   );
 }
+
+/** Closing call-to-action band on the lavender canvas: a title, one line and up to two buttons. */
+export function CtaBand({
+  title,
+  text,
+  primary,
+  secondary,
+}: {
+  title: string;
+  text: string;
+  primary: { href: string; label: string };
+  secondary?: { href: string; label: string };
+}) {
+  return (
+    <section className="ts-band-lavender ts-section" data-testid="cta-band">
+      <Container>
+        <h2 className="max-w-3xl">{title}</h2>
+        <p className="mt-3 max-w-2xl text-lg text-muted">{text}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href={primary.href} className="ts-btn ts-btn-primary ts-btn-lg">
+            {primary.label}
+          </Link>
+          {secondary && (
+            <Link href={secondary.href} className="ts-btn ts-btn-ghost ts-btn-lg">
+              {secondary.label}
+            </Link>
+          )}
+        </div>
+      </Container>
+    </section>
+  );
+}

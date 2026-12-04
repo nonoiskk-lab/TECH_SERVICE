@@ -481,14 +481,96 @@ export const en = {
   featuresPage: {
     metaTitle: "Features | THIRD SPACE, Dhanbad",
     metaDescription: "What you get when you book THIRD SPACE in Dhanbad: a live calendar, no double booking, automatic time and price, self-service changes, clear payments and a safe 18+ venue.",
-    trustTitle: "What you can count on",
+    jumpLabel: "Jump to a feature",
+    // Tokens filled in by the page from the real settings: {hold} {setup} {gap} {advanceNote} {minNote} {taxNote}.
+    sections: [
+      {
+        chip: "See before you choose",
+        title: "A live calendar for every space",
+        lead: "Free, full and closed days are shown before you pick, so you never plan around a slot that is gone.",
+        items: [
+          { t: "One calendar, three spaces", d: "The private theatre, the podcast studio and the creative studio are each booked on their own, from the same live calendar." },
+          { t: "Free, full and closed", d: "Every day shows its state for the space you choose, so you can see what is open at a glance." },
+          { t: "English and Hinglish", d: "Switch the whole site between English and Hinglish from the top bar." },
+        ],
+      },
+      {
+        chip: "Your slot stays yours",
+        title: "No double booking",
+        lead: "Pick a slot and it is held for you while you check out. It is locked the moment you confirm.",
+        items: [
+          { t: "Held while you pay", d: "Your slot is held for {hold} minutes during checkout. If you do not finish, it opens up for other guests." },
+          { t: "Locked when you confirm", d: "Once your booking is confirmed, nobody else can take that time." },
+          { t: "A gap after every session", d: "{gap} minutes are kept free after every booking." },
+        ],
+      },
+      {
+        chip: "Time and price, worked out",
+        title: "The exact price, before you pay",
+        lead: "Tell us what you will record or shoot. We add the setup time and show the total.",
+        items: [
+          { t: "Setup time included", d: "{setup} minutes of setup are added to time-based sessions and shown in your total." },
+          { t: "Prices from one catalogue", d: "Every price on the website comes from our live catalogue. Time-based sessions show a starting price; the exact amount is worked out before you pay." },
+          { t: "GST in plain sight", d: "{taxNote}" },
+        ],
+        cta: "prices",
+      },
+      {
+        chip: "Manage it yourself",
+        title: "Your booking, in your hands",
+        lead: "Open My Booking or your account to see the receipt, move your slot or cancel.",
+        items: [
+          { t: "Booking ID and QR ticket", d: "Shown right away, with a QR ticket for the door. It stays in My Booking." },
+          { t: "Move or cancel online", d: "Move your slot from My Booking or your account. Cancelling follows the published tiers." },
+          { t: "Creator Plans, tracked for you", d: "On a plan, every session you record is deducted from your hours, and what is left shows under My Booking." },
+        ],
+        cta: "myBooking",
+      },
+      {
+        chip: "Clear payments",
+        title: "Know what you pay, and when",
+        lead: "{payLine}",
+        items: [
+          { t: "What you pay now", d: "{advanceNote}" },
+          { t: "Minimum charge", d: "{minNote}" },
+          { t: "Cancellation and refunds", d: "The cancellation tiers are published before you book." },
+        ],
+        cta: "refunds",
+      },
+      {
+        chip: "A safe venue",
+        title: "An 18+ venue with clear rules",
+        lead: "One clear declaration, published rules and staff on site for every session.",
+        items: [
+          { t: "18+ only", d: "Every guest and participant must be 18 or older, even with a parent." },
+          { t: "ID at entry", d: "Every guest shows a government photo ID at entry. We note only \"18+ verified\", not your ID number." },
+          { t: "Your recording is yours", d: "You own your podcast recording. We never publish it without your written consent." },
+        ],
+        cta: "policies",
+      },
+    ],
+    stepsTitle: "How a booking works",
+    faqTitle: "Questions before you book",
     ctaTitle: "Ready when you are",
     ctaText: "See the prices, or come and look at the room first. The 10-minute visit is free.",
+  },
+  aboutPage: {
+    storyTitle: "Who we are",
+    whatTitle: "Three spaces, one booking system",
+    expectTitle: "What you can expect from us",
+    expect: [
+      { t: "Private", d: "Only your group is in the room." },
+      { t: "Clear rules", d: "It is an 18+ venue with published rules and staff on site for every session." },
+      { t: "See it before you book", d: "The 10-minute visit is free." },
+      { t: "Reach us", d: "Address, opening hours and how to reach us are on the Contact page." },
+    ],
   },
   pricing: {
     metaTitle: "Prices and packages | THIRD SPACE, Dhanbad",
     metaDescription: "Every THIRD SPACE package with its price, time, group size and inclusions, plus add-ons, GST and the cancellation tiers.",
     title: "Prices and packages",
+    ctaTitle: "Ready to book?",
+    ctaText: "Pick a package, see the exact price and choose a free slot.",
     intro: "Every price comes from our live catalogue. Time-based sessions show the starting price; the exact amount is worked out before you pay.",
     groups: { theatre: "Private Theatre", podcast: "Podcast & Creative Studio", celebration: "Celebrations", creator: "Creative Studio" },
     compareTitle: "Compare packages",

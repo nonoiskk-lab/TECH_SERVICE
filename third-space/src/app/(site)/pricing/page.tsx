@@ -8,7 +8,8 @@ import { flowEnv } from "@/lib/flow-env";
 import { formatINR } from "@/lib/pricing";
 import { durationText, hourlyRate, priceLabel } from "@/lib/session";
 import { ensureCatalog } from "@/server/catalog";
-import { PackageCard, PageHeader, Section } from "@/components/ui";
+import { faqItems } from "@/lib/faq";
+import { CtaBand, Faq, PackageCard, PageHeader, Section } from "@/components/ui";
 import { PriceList } from "@/components/price-list";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -118,6 +119,12 @@ export default async function PricingPage() {
           <PriceList pkgs={pkgs} t={t} locale={locale} />
         </div>
       </Section>
+
+      <Section title={t.pages.faqsTitle} id="faq" className="ts-band-light">
+        <Faq items={faqItems(t, locale, advancePercent)} />
+      </Section>
+
+      <CtaBand title={P.ctaTitle} text={P.ctaText} primary={{ href: "/book", label: t.nav.book }} secondary={{ href: "/visit", label: t.home2.ctaVisit }} />
     </>
   );
 }
