@@ -49,10 +49,10 @@ Updated: 4 Dec 2026. Branch `claude/intelligent-ride-aojomq` (PR #11). Productio
 
 1. **Staging database:** previews write to the production database. Yes or no to a separate staging project?
 2. **Domain:** which domain for `SITE_URL`?
-3. **Accent colour:** indigo (current) or amber, before Phase 2.
+3. ~~Accent colour~~ **Decided 4 Dec 2026: indigo** (the current colour stays; amber is dropped). Phase 2 itself has not started and waits for "haan".
 4. **One branch/PR per phase** instead of everything on `claude/intelligent-ride-aojomq`?
 5. ~~IP cap~~ **Decided 4 Dec 2026:** per-IP cap raised from 1 to 3 (code default in `src/config/site.ts`, no env needed; per-phone stays 1). It reaches Production only with the next production deploy ("haan"). Watch `payment.upi_hold_refused` in the audit log in the first week and adjust with `THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP`.
-6. **Accent colour reference:** the owner asked about podyx.com's palette (reference only, Phase 2 not started): primary blue `#2449ef` (hover `#1738d0`), navy `#000047`, ink `#16172c`, muted `#474b5e`, soft blue `#6b80fd`, pale `#eff2ff`, page `#ffffff` / `#f6f7fb`, line `#e5e7ee`, font Satoshi. Read from that site's published CSS. Indigo vs amber still to be decided.
+6. **Accent colour reference:** the owner asked about podyx.com's palette (reference only, Phase 2 not started): primary blue `#2449ef` (hover `#1738d0`), navy `#000047`, ink `#16172c`, muted `#474b5e`, soft blue `#6b80fd`, pale `#eff2ff`, page `#ffffff` / `#f6f7fb`, line `#e5e7ee`, font Satoshi. Read from that site's published CSS. Reference only; the owner chose indigo (decision 3).
 
 ## Environment variables the owner sets (nothing here has been set by me)
 
