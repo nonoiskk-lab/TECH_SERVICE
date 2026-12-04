@@ -88,3 +88,6 @@ TODO(owner): podyx's About page also has a founders and team section, a timeline
 
 ## Podyx design-system audit applied (4 Dec 2026, owner: "is pdf ka use kro or site ko update kr do")
 The PDF's method was run on our own build (`npm run design-audit`) and its top fixes were applied in its order: one price, governed CTA labels, one H2 size, background alternation, tap targets, radius / shadow / z-index / motion / breakpoint sets. New: `docs/DESIGN_GOVERNANCE.md` (naming, adding and deprecating tokens, 10-item checklist, "done means"), `e2e/design-governance.spec.ts`, `npm run design-audit`. Every visible change and its reason is in `docs/DESIGN_MIGRATION_AUDIT.md`. Honest gaps (calendar cells 38 px wide on a 390 px phone, 20 / 40 px spacing, colour counts) are in section 9 of the governance doc.
+
+## Preview shows the full site again (4 Dec 2026)
+The dev-branch preview had `SITE_MODE=booking` (Vercel, Preview, branch `claude/intelligent-ride-aojomq` only), so `/` redirected to `/book` and the header navigation (Solutions, Features, Resources, Pricing, About us, FAQs) was hidden. The owner could not see it. Value changed to `full` for that branch's preview; production was not touched. Set it back to `booking` to preview booking-only mode.
