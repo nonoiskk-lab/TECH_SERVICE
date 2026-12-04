@@ -41,12 +41,12 @@ for (const file of walk(imgDir)) {
   const rel = relative(imgDir, file).replaceAll("\\", "/");
   const img = sharp(file);
   const meta = await img.metadata();
-  const { data, info } = await img.clone().resize(160, 160, { fit: "inside" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  let n = 0, red = 0, orange = 0, cool = 0, dark = 0;
+  const data = await img.clone().resize(160, 160, { fit: "inside" }).removeAlpha().raw().toBuffer();
+  let n = 0, red = 0, orange = 0, cool = 0;
   for (let i = 0; i < data.length; i += 3) {
     const [h, s, v] = hsv(data[i], data[i + 1], data[i + 2]);
     n++;
-    if (v < 0.22) { dark++; continue; }
+    if (v < 0.22) continue; // near-black pixels carry no colour
     if (s < 0.35) continue; // greys and beiges are neutral
     if (h >= 345 || h < 14) red++;
     else if (h < 45) orange++;
