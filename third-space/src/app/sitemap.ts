@@ -1,10 +1,14 @@
 import type { MetadataRoute } from "next";
 import { isLegalGateOpen, siteUrl } from "@/config/site";
+import { isBookingOnly } from "@/lib/site-mode";
 
 export const dynamic = "force-dynamic";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
+  if (isBookingOnly()) {
+    return ["/book", "/policies", "/cancellation-refund", "/privacy", "/terms", "/contact"].map((p) => ({ url: `${base}${p}`, changeFrequency: "weekly", priority: p === "/book" ? 1 : 0.5 }));
+  }
   const open = isLegalGateOpen();
   const paths = ["/", "/podcast-studio", "/visit", "/book", "/policies", "/policies/safety", "/policies/podcast", "/policies/creator", "/contact", "/podcast-studio-in-dhanbad", "/creator-plans", "/gallery", "/about", "/faqs", "/privacy", "/terms", "/cancellation-refund", "/my-booking", "/pricing", "/creative-studio"];
   // Theatre pages enter the sitemap only once the Legal Gate is open.

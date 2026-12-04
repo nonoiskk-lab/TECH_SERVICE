@@ -2,13 +2,15 @@ import Link from "next/link";
 import type { Dict } from "@/i18n";
 import { telHref, type PublicBusiness } from "@/lib/business";
 import { Wordmark } from "./site-header";
+import { isBookingOnly } from "@/lib/site-mode";
 
 const linkCls = "inline-flex min-h-9 items-center text-base text-muted transition-colors hover:text-accent";
 
 /** White four-column footer: brand, explore, policies & guides, contact; legal row below. */
 export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness; gateOpen: boolean }) {
   const tel = telHref(biz.phone);
-  const explore: [string, string][] = [
+  const only = isBookingOnly();
+  const explore: [string, string][] = only ? [["/book", t.nav.book]] : [
     ["/private-theatre", t.nav.watch],
     ["/podcast-studio", t.nav.create],
     ["/creative-studio", t.nav.creative],
@@ -18,7 +20,15 @@ export function SiteFooter({ t, biz, gateOpen }: { t: Dict; biz: PublicBusiness;
     ["/visit", t.nav.visit],
     ["/book", t.nav.book],
   ];
-  const guides: [string, string][] = [
+  const guides: [string, string][] = only
+    ? [
+        ["/my-booking", t.nav.myBooking],
+        ["/account", t.nav.account],
+        ["/policies", t.nav.policies],
+        ["/privacy", "Privacy"],
+        ["/terms", "Terms"],
+      ]
+    : [
     ["/my-booking", t.nav.myBooking],
     ["/account", t.nav.account],
     ["/about", t.nav.about],

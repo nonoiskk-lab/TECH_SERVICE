@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Dict } from "@/i18n";
 import type { Locale } from "@/config/site";
 import { LocaleToggle } from "./client-bits";
+import { isBookingOnly } from "@/lib/site-mode";
 
 /**
  * The official THIRD SPACE logo (owner-supplied, traced to vector: public/brand/third-space-logo*.svg).
@@ -33,13 +34,21 @@ export function Wordmark({ className = "", tone = "ink", size = "h-14 w-14 sm:h-
 }
 
 export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
-  const links = [
+  const only = isBookingOnly();
+  const links = only ? [] : [
     { href: "/private-theatre", label: t.nav.watch },
     { href: "/podcast-studio", label: t.nav.create },
     { href: "/creative-studio", label: t.nav.creative },
     { href: "/pricing", label: t.nav.pricing },
   ];
-  const more = [
+  const more = only
+    ? [
+        { href: "/my-booking", label: t.nav.myBooking },
+        { href: "/account", label: t.nav.account },
+        { href: "/contact", label: t.nav.contact },
+        { href: "/policies", label: t.nav.policies },
+      ]
+    : [
     { href: "/creator-plans", label: t.nav.plans },
     { href: "/gallery", label: t.nav.gallery },
     { href: "/contact", label: t.nav.contact },
@@ -56,7 +65,7 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
         {t.nav.skip}
       </a>
       <div className="mx-auto flex h-20 max-w-[1320px] items-center justify-between gap-3 px-4 lg:px-6">
-        <Link href="/" aria-label="THIRD SPACE home" className="flex min-h-11 items-center">
+        <Link href={only ? "/book" : "/"} aria-label="THIRD SPACE home" className="flex min-h-11 items-center">
           <Wordmark tone="white" />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-0.5 min-[1340px]:flex">
@@ -71,9 +80,11 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
           <Link href="/account" className="hidden min-h-11 items-center whitespace-nowrap px-2.5 text-[13px] font-bold uppercase tracking-[0.09em] underline-offset-[10px] hover:underline min-[1340px]:inline-flex" data-testid="nav-account">
             {t.nav.account}
           </Link>
-          <Link href="/visit" className="ts-btn ts-btn-ghost hidden whitespace-nowrap text-[13px] font-bold uppercase tracking-[0.08em] md:inline-flex">
-            {t.nav.visit}
-          </Link>
+          {!only && (
+            <Link href="/visit" className="ts-btn ts-btn-ghost hidden whitespace-nowrap text-[13px] font-bold uppercase tracking-[0.08em] md:inline-flex">
+              {t.nav.visit}
+            </Link>
+          )}
           <Link href="/book" className="ts-btn ts-btn-primary hidden whitespace-nowrap text-[13px] font-bold uppercase tracking-[0.08em] sm:inline-flex">
             {t.nav.book}
           </Link>
@@ -82,7 +93,7 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
               {t.nav.menu}
             </summary>
             <nav aria-label="Mobile" className="ts-card absolute right-0 mt-2 flex max-h-[75vh] w-64 flex-col overflow-y-auto p-2 shadow-2xl">
-              {[{ href: "/", label: t.nav.home }, ...links, ...more].map((l) => (
+              {[...(only ? [{ href: "/book", label: t.nav.book }] : [{ href: "/", label: t.nav.home }]), ...links, ...more].map((l) => (
                 <Link key={l.href} href={l.href} className="flex min-h-11 items-center rounded-lg px-3 hover:bg-raised">
                   {l.label}
                 </Link>
