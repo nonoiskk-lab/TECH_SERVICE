@@ -37,10 +37,10 @@ export async function setGuests(page: Page, n: number) {
   await expect(out).toHaveText(String(n));
 }
 
-export async function fillDetailsAndVerify(page: Page) {
+export async function fillDetailsAndVerify(page: Page, phone = "9876543210") {
   await page.getByTestId("guest-name").fill("Test Guest");
   await page.getByTestId("guest-email").fill("guest@thirdspace.in");
-  await page.getByTestId("guest-phone").fill("9876543210");
+  await page.getByTestId("guest-phone").fill(phone);
   await page.getByTestId("send-otp").click();
   await page.getByTestId("otp-input").fill("123456");
   await page.getByTestId("verify-otp").click();

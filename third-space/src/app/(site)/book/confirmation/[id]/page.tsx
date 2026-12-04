@@ -17,9 +17,12 @@ import { upiAppLinks, upiUri } from "@/lib/upi";
 import { providerStatus } from "@/server/notify";
 import { booking as bookingCfg } from "@/config/site";
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/book/confirmation/[id]">): Promise<Metadata> {
   const { t } = await getDict();
-  return { title: t.confirmation.metaTitle, robots: { index: false, follow: false } };
+  // The tab title must not say "confirmed" while a payment is still waiting for staff.
+  const b = await getBookingForGuest((await params).id, String((await searchParams).t ?? ""));
+  const confirmed = !!b && ["confirmed", "checked_in", "in_progress", "completed"].includes(b.status);
+  return { title: confirmed ? t.confirmation.metaTitle : t.confirmation.metaTitlePending, robots: { index: false, follow: false } };
 }
 
 export default async function ConfirmationPage({ params, searchParams }: PageProps<"/book/confirmation/[id]">) {

@@ -23,10 +23,11 @@ export async function unverifiedUpi(opts: { phone: string; ipHash?: string; excl
 /** Returns which limit was hit ("phone" or "ip"), or null if the guest may go on. Every refusal is written to the audit log. */
 export async function checkUpiLimit(opts: { phone: string; ipHash?: string; excludeBookingId?: string; entity: string; entityId: string; stage: "hold" | "proof" }): Promise<"phone" | "ip" | null> {
   const max = bookingCfg.upiMaxUnverified;
+  const maxIp = bookingCfg.upiMaxUnverifiedPerIp;
   const c = await unverifiedUpi(opts);
-  const hit = c.byPhone >= max ? "phone" : c.byIp >= max ? "ip" : null;
+  const hit = c.byPhone >= max ? "phone" : c.byIp >= maxIp ? "ip" : null;
   if (hit) {
-    await audit(null, "guest", "payment.upi_hold_refused", opts.entity, opts.entityId, { stage: opts.stage, limit: hit, max, byPhone: c.byPhone, byIp: c.byIp, phoneEnd: opts.phone.slice(-4), ipHash: opts.ipHash });
+    await audit(null, "guest", "payment.upi_hold_refused", opts.entity, opts.entityId, { stage: opts.stage, limit: hit, max: hit === "ip" ? maxIp : max, byPhone: c.byPhone, byIp: c.byIp, phoneEnd: opts.phone.slice(-4), ipHash: opts.ipHash });
   }
   return hit;
 }

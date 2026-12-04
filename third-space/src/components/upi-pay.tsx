@@ -3,7 +3,7 @@
 import QRCode from "qrcode";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { isValidUtr, UTR_HINTS } from "@/lib/upi";
+import { cleanUtr, isValidUtr, UTR_HINTS } from "@/lib/upi";
 
 export type UpiLabels = {
   onlyUpi: string;
@@ -114,7 +114,9 @@ export function UpiPay(props: {
   }
 
   const utrOk = isValidUtr(utr);
-  const showInvalid = touched && utr.trim().length > 0 && !utrOk;
+  // Wrong characters or too many are flagged at once; "too short" waits until the guest leaves the field (or tries to send).
+  const clearlyWrong = /[^A-Za-z0-9\s]/.test(utr) || cleanUtr(utr).length > 30;
+  const showInvalid = utr.trim().length > 0 && !utrOk && (touched || clearlyWrong);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

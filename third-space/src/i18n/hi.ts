@@ -342,6 +342,7 @@ export const hi: Dict = {
       deliveryNone: "Abhi hamari team messages haath se bhejti hai, isliye ye page ya booking ID rakhiye aur thodi der baad dekhiye.",
       resend: "Galat daal diya? Dobara bhejiye",
     },
+    metaTitlePending: "Aapki booking | THIRD SPACE",
     metaTitle: "Booking confirm | THIRD SPACE",
     title: "Booking ho gayi",
     idLabel: "Booking ID",

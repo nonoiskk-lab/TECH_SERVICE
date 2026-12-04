@@ -54,7 +54,7 @@ export default defineConfig({
     {
       command: "npx next start -p 3104",
       url: "http://localhost:3104/api/public-config",
-      env: { ...contactEnv, THIRD_SPACE_LEGAL_GATE: "closed", PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "thirdspace.test@okaxis", THIRD_SPACE_UPI_NAME: "THIRD SPACE" },
+      env: { ...contactEnv, THIRD_SPACE_LEGAL_GATE: "closed", PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "thirdspace.test@okaxis", THIRD_SPACE_UPI_NAME: "THIRD SPACE", CRON_SECRET: "e2e-cron-secret", THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP: "50" },
       reuseExistingServer: !process.env.CI,
     },
     {

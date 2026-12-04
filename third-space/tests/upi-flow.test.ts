@@ -62,7 +62,7 @@ async function cleanup() {
 }
 beforeAll(async () => { await cleanup(); });
 afterAll(async () => { await cleanup(); await prisma.$disconnect(); });
-beforeEach(() => { notifyBooking.mockClear(); notifyStaff.mockClear(); upiSvc.refund.mockClear(); delete process.env.THIRD_SPACE_UPI_MAX_UNVERIFIED; });
+beforeEach(() => { notifyBooking.mockClear(); notifyStaff.mockClear(); upiSvc.refund.mockClear(); delete process.env.THIRD_SPACE_UPI_MAX_UNVERIFIED; delete process.env.THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP; });
 
 function walk(dir: string, out: string[] = []) {
   for (const f of readdirSync(dir)) {
@@ -236,7 +236,7 @@ describe("anti-abuse: unverified-pending cap", () => {
     const { checkUpiLimit } = await import("@/server/upi-guard");
     await upiBooking({ utr: "D12345678901", phone: "7333333333", ip: "iphash-1" });
     expect(await checkUpiLimit({ phone: "7444444444", ipHash: "iphash-1", entity: "Hold", entityId: `${TAG}-x3`, stage: "hold" })).toBe("ip");
-    process.env.THIRD_SPACE_UPI_MAX_UNVERIFIED = "2";
+    process.env.THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP = "2";
     expect(await checkUpiLimit({ phone: "7444444444", ipHash: "iphash-1", entity: "Hold", entityId: `${TAG}-x4`, stage: "hold" })).toBeNull();
   });
 

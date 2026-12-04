@@ -346,6 +346,7 @@ export const en = {
       deliveryNone: "Our team sends messages by hand for now, so keep this page or your booking ID and check back.",
       resend: "Entered it wrong? Send it again",
     },
+    metaTitlePending: "Your booking | THIRD SPACE",
     metaTitle: "Booking confirmed | THIRD SPACE",
     title: "You're booked",
     idLabel: "Booking ID",

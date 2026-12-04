@@ -1,0 +1,70 @@
+# PROGRESS (live-business brief)
+
+Updated: 4 Dec 2026. Branch `claude/intelligent-ride-aojomq` (PR #11). Production: https://third-space-gamma.vercel.app (still on the older commit `ae108e9`, pay-at-venue). Nothing in this file has been set or switched on production.
+
+## Current phase
+
+**Phase 0, P0-1: collect the advance by UPI only** (P0-5, the Razorpay webhook, is deferred on purpose: `src/app/api/webhooks/razorpay/route.ts` and its tests are untouched). Razorpay code stays in the repository and is off.
+
+## Done (on the preview branch, all gates green)
+
+| Item | Where | Proof |
+|---|---|---|
+| Silent-fallback trap closed | `src/lib/env-check.ts`, `src/instrumentation.ts`, /admin red/green rows | `tests/env-check.test.ts` (9); a real `next start` with `PAYMENTS_MODE=upi` and a bad UPI ID exits at boot naming `THIRD_SPACE_UPI_ID` and the masked value |
+| /admin go-live checklist (P0-6 start) | `/admin` | rows for payments mode, UPI, Razorpay keys, webhook ("Not required in UPI mode"), cron secret, WhatsApp, email, OTP, SITE_URL; red banner if setup would stop the boot; red banner if the site is pay-at-venue while paid packages are bookable |
+| Guest UPI screen | `src/components/upi-pay.tsx` | `e2e/upi.spec.ts` 1-2 |
+| Staff "To verify" queue | /admin/payments | e2e 5-6; unit `upi-flow` |
+| No auto-confirmation path | `tests/upi-flow.test.ts` (static scan of every `confirmPayment()` caller + runtime checks) | e2e 7 |
+| Anti-abuse cap per phone and hashed IP | `src/server/upi-guard.ts` | unit + e2e 4 |
+| Cron release after `upiVerifyHours` + staff alert at half | `src/app/api/cron/run/route.ts` | unit + e2e 8 |
+| Manual refunds (`manual_pending`) and "Refunds to pay out" | `src/server/manual-refund.ts` | unit + e2e 9 |
+| Daily UPI report | /admin/reports | e2e 10 |
+
+## Not working yet, and why (honest list)
+
+- **Guest WhatsApp and email are not actually sent.** No WhatsApp or Resend credentials exist. Messages are written to the outbox and wait under Admin → Messages. The guest page says so instead of promising them. The exit-criterion "guest gets WhatsApp + email" was demonstrated only as outbox rows (stub), not real delivery.
+- **The scheduled job does not run in production.** `CRON_SECRET` is unset (every call is refused) and `vercel.json` runs once a day. So the 12-hour auto-release and staff alerts are built and tested but will not fire until the owner sets `CRON_SECRET` and a 15-minute scheduler exists (P0-2, not started).
+- Staff alerts are emails to `THIRD_SPACE_EMAIL` (and the /admin banner). They need Resend to leave the outbox.
+- OTP is off in production (no SMS provider): phone numbers are not verified, so the per-phone cap can be sidestepped by typing a different number. The per-IP cap and the staff check still apply (P0-4, not started).
+- Previews and production share one database (no staging DB yet).
+
+## Next
+
+1. Owner sets the variables below on **Preview**, tests with a real small payment, then says "haan" for production.
+2. P0-2 cron heartbeat and a 15-minute scheduler, P0-3 notification retry and provider wiring, P0-4 OTP provider: waiting for the owner's go-ahead and accounts.
+3. Phases 1-4 (logo, design system, images and FAQ, conversion): not started; they wait for "haan".
+
+## TODO(owner): everything I did not invent
+
+1. **UPI ID (VPA)** for `THIRD_SPACE_UPI_ID`. Do not use a fake one on a Preview: a real person's ID could receive real money.
+2. **GST invoice:** is a GST tax invoice required, and in what format (GSTIN, HSN/SAC, numbering)? The existing receipt stays until you answer.
+3. **Refund promise:** `booking.manualRefundDays` is set to 3 days in `src/config/site.ts` as a placeholder. Confirm a number you can keep.
+4. **Policy text:** the policy pages still say refunds go to the original payment method; for UPI they are manual. Advocate to approve the wording (not edited by me).
+5. **WhatsApp templates** for `upi_not_received`, `upi_expired`, `refund_sent` (and the existing kinds) in the WhatsApp Business account.
+6. `CRON_SECRET` and an external scheduler (cron-job.org every 15 minutes) for `/api/cron/run`.
+7. Resend (`RESEND_API_KEY`, `EMAIL_FROM`) and WhatsApp (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) accounts.
+8. Real venue photos (the site still uses placeholders where none exist), legal entity and grievance fields (`LEGAL_ENTITY_*`, `GRIEVANCE_*`), `POLICY_STATUS=final` after the advocate approves, real domain for `SITE_URL`.
+
+## Decisions owed by the owner
+
+1. **Staging database:** previews write to the production database. Yes or no to a separate staging project?
+2. **Domain:** which domain for `SITE_URL`?
+3. **Accent colour:** indigo (current) or amber, before Phase 2.
+4. **One branch/PR per phase** instead of everything on `claude/intelligent-ride-aojomq`?
+5. **IP cap risk:** many phones on one mobile carrier can share an IP. Keep the per-IP limit at 1, or raise it (`THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP`)?
+
+## Environment variables the owner sets (nothing here has been set by me)
+
+| Name | Target | Value and where it comes from |
+|---|---|---|
+| `PAYMENTS_MODE` | Preview first, then Production | `upi` |
+| `THIRD_SPACE_UPI_ID` | Preview first, then Production | the venue's UPI ID, copied from your UPI or bank app (Profile → UPI ID) |
+| `THIRD_SPACE_UPI_NAME` | Preview first, then Production | `THIRD SPACE` (the name guests see in their UPI app) |
+| `CRON_SECRET` | Production (and Preview if you test the cron) | a long random string you create; the same string goes into the scheduler's `Authorization: Bearer ...` header |
+| `SITE_URL` | Production | the real domain, once you have one (currently the vercel.app address) |
+| `THIRD_SPACE_UPI_MAX_UNVERIFIED`, `THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP` | optional | leave unset (default 1 and 1) unless real guests are refused |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_*` | Production | from your Resend and WhatsApp Business accounts; needed for guests and staff to actually get messages |
+
+**Not needed now:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (Razorpay KYC is in progress; when the live keys arrive, setting the two keys switches payments over without new code, and the webhook secret is then required). `ENV_CHECK_ENFORCE` stays unset.
+
+Order that avoids a bad boot: set `THIRD_SPACE_UPI_ID` first, then `PAYMENTS_MODE=upi`. Environment variables are bound when a deployment is created, so redeploy after changing them. If you set `PAYMENTS_MODE=upi` with a wrong ID, the deployment still builds, but the server refuses to start and every page fails with an error that names `THIRD_SPACE_UPI_ID` (visible in the Vercel runtime logs). That is deliberate: a broken payment setup is loud instead of silent. Always try it on Preview first, and check /admin before the "haan" for production.
