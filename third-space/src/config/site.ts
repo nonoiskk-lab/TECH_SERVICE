@@ -194,7 +194,8 @@ export const booking = {
    * UPI mode anti-abuse: most bookings per phone number, and per network address, that may wait for staff to check the money at one time.
    * A guest who says "I paid" holds a slot for upiVerifyHours; this stops one person parking many slots with made-up transaction IDs.
    * Override with THIRD_SPACE_UPI_MAX_UNVERIFIED (per phone, 1 to 10) and THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP (per hashed IP, 1 to 50).
-   * Many phones on one mobile carrier can share an IP address, so the IP limit may need raising if real guests are refused.
+   * Many phones on one mobile carrier can share an IP address, so the per-IP default is 3 (owner decision, 4 Dec 2026), not 1; the per-phone default stays 1.
+   * This limit is about parked slots, not server load: request volume is limited separately by rateLimit() on the checkout, OTP and proof routes.
    */
   get upiMaxUnverified(): number {
     const n = Number(env("THIRD_SPACE_UPI_MAX_UNVERIFIED"));
@@ -202,9 +203,9 @@ export const booking = {
   },
   get upiMaxUnverifiedPerIp(): number {
     const n = Number(env("THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP"));
-    return Number.isInteger(n) && n >= 1 && n <= 50 ? n : 1;
+    return Number.isInteger(n) && n >= 1 && n <= 50 ? n : 3;
   },
-  /** Days within which staff send a refund by hand (UPI refunds are manual). TODO(owner): confirm the promise you can keep. */
+  /** Days within which staff send a refund by hand (UPI refunds are manual). Owner confirmed 3 days on 4 Dec 2026. */
   manualRefundDays: 3,
   /** GST rate applied on base + add-ons. */
   taxPercent: 18,

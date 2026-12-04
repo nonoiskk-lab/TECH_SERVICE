@@ -234,9 +234,13 @@ describe("anti-abuse: unverified-pending cap", () => {
 
   it("also counts per hashed IP, and the cap is configurable", async () => {
     const { checkUpiLimit } = await import("@/server/upi-guard");
-    await upiBooking({ utr: "D12345678901", phone: "7333333333", ip: "iphash-1" });
+    // The per-IP default is 3 (owner decision): three waiting payments from one address are fine, the fourth is refused.
+    await upiBooking({ utr: "D12345678901", phone: "7333333331", ip: "iphash-1" });
+    await upiBooking({ utr: "D12345678902", phone: "7333333332", ip: "iphash-1" });
+    expect(await checkUpiLimit({ phone: "7444444444", ipHash: "iphash-1", entity: "Hold", entityId: `${TAG}-x3a`, stage: "hold" })).toBeNull();
+    await upiBooking({ utr: "D12345678903", phone: "7333333333", ip: "iphash-1" });
     expect(await checkUpiLimit({ phone: "7444444444", ipHash: "iphash-1", entity: "Hold", entityId: `${TAG}-x3`, stage: "hold" })).toBe("ip");
-    process.env.THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP = "2";
+    process.env.THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP = "4";
     expect(await checkUpiLimit({ phone: "7444444444", ipHash: "iphash-1", entity: "Hold", entityId: `${TAG}-x4`, stage: "hold" })).toBeNull();
   });
 

@@ -36,9 +36,9 @@ Updated: 4 Dec 2026. Branch `claude/intelligent-ride-aojomq` (PR #11). Productio
 
 ## TODO(owner): everything I did not invent
 
-1. **UPI ID (VPA)** for `THIRD_SPACE_UPI_ID`. Do not use a fake one on a Preview: a real person's ID could receive real money.
-2. **GST invoice:** is a GST tax invoice required, and in what format (GSTIN, HSN/SAC, numbering)? The existing receipt stays until you answer.
-3. **Refund promise:** `booking.manualRefundDays` is set to 3 days in `src/config/site.ts` as a placeholder. Confirm a number you can keep.
+1. **UPI ID (VPA)** for `THIRD_SPACE_UPI_ID` (**parked by the owner, 4 Dec 2026**). Do not use a fake one on a Preview: a real person's ID could receive real money. Check the account belongs to Lovebites (or is agreed with the CA) so money and invoices match. Nothing is set on Preview or Production until the owner sends it.
+2. **GST invoice (parked by the owner, 4 Dec 2026):** THIRD SPACE works under Lovebites, so the invoice carries Lovebites' name and GSTIN. Needed: Lovebites' legal name, GSTIN, registered address and state, SAC code and rate (from the CA), and invoice on every booking or on request. The existing receipt stays until then. Also fill `LEGAL_ENTITY_*` and `GRIEVANCE_*` with the same details.
+3. ~~Refund promise~~ **Done:** the owner confirmed 3 days (`booking.manualRefundDays`, 4 Dec 2026).
 4. **Policy text:** the policy pages still say refunds go to the original payment method; for UPI they are manual. Advocate to approve the wording (not edited by me).
 5. **WhatsApp templates** for `upi_not_received`, `upi_expired`, `refund_sent` (and the existing kinds) in the WhatsApp Business account.
 6. `CRON_SECRET` and an external scheduler (cron-job.org every 15 minutes) for `/api/cron/run`.
@@ -51,7 +51,8 @@ Updated: 4 Dec 2026. Branch `claude/intelligent-ride-aojomq` (PR #11). Productio
 2. **Domain:** which domain for `SITE_URL`?
 3. **Accent colour:** indigo (current) or amber, before Phase 2.
 4. **One branch/PR per phase** instead of everything on `claude/intelligent-ride-aojomq`?
-5. **IP cap risk:** many phones on one mobile carrier can share an IP. Keep the per-IP limit at 1, or raise it (`THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP`)?
+5. ~~IP cap~~ **Decided 4 Dec 2026:** per-IP cap raised from 1 to 3 (code default in `src/config/site.ts`, no env needed; per-phone stays 1). It reaches Production only with the next production deploy ("haan"). Watch `payment.upi_hold_refused` in the audit log in the first week and adjust with `THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP`.
+6. **Accent colour reference:** the owner asked about podyx.com's palette (reference only, Phase 2 not started): primary blue `#2449ef` (hover `#1738d0`), navy `#000047`, ink `#16172c`, muted `#474b5e`, soft blue `#6b80fd`, pale `#eff2ff`, page `#ffffff` / `#f6f7fb`, line `#e5e7ee`, font Satoshi. Read from that site's published CSS. Indigo vs amber still to be decided.
 
 ## Environment variables the owner sets (nothing here has been set by me)
 
@@ -62,7 +63,7 @@ Updated: 4 Dec 2026. Branch `claude/intelligent-ride-aojomq` (PR #11). Productio
 | `THIRD_SPACE_UPI_NAME` | Preview first, then Production | `THIRD SPACE` (the name guests see in their UPI app) |
 | `CRON_SECRET` | Production (and Preview if you test the cron) | a long random string you create; the same string goes into the scheduler's `Authorization: Bearer ...` header |
 | `SITE_URL` | Production | the real domain, once you have one (currently the vercel.app address) |
-| `THIRD_SPACE_UPI_MAX_UNVERIFIED`, `THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP` | optional | leave unset (default 1 and 1) unless real guests are refused |
+| `THIRD_SPACE_UPI_MAX_UNVERIFIED`, `THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP` | optional | leave unset (defaults: 1 per phone, 3 per IP) unless real guests are refused |
 | `RESEND_API_KEY`, `EMAIL_FROM`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_*` | Production | from your Resend and WhatsApp Business accounts; needed for guests and staff to actually get messages |
 
 **Not needed now:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (Razorpay KYC is in progress; when the live keys arrive, setting the two keys switches payments over without new code, and the webhook secret is then required). `ENV_CHECK_ENFORCE` stays unset.
