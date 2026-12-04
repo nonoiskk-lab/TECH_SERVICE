@@ -51,8 +51,8 @@ Source of truth: `src/styles/tokens.css`. Every ratio below is computed by `scri
 |---|---|---|---|---|---|---|
 | Page | none | white | ink | indigo 800 | indigo 800 | forms, booking, policies, admin |
 | Cool white | `.ts-band-light` | `#f6f5ff` | ink | indigo 800 | indigo 800 | alternate sections |
-| Indigo | `.ts-band-dark` | `#5b5ce2` | white / `#f3f2ff` | white | white | header, hero, statements |
-| Night | `.ts-band-night` | `#14123a` | white / `#e4e2ff`, faint `#cfcdf5` | spark `#ffb454` | spark | rows, gallery, footer |
+| Indigo | `.ts-band-dark` | `#5b5ce2` | white / lav-50 `#f6f5ff` | white | white | header, hero, statements |
+| Night | `.ts-band-night` | `#14123a` | white / lav-100 `#ecebff`, faint lav-300 `#d9d6f5` | spark `#ffb454` | spark | rows, gallery, footer |
 | Lavender | `.ts-band-lavender` | `#d3d0ff` | ink | ink | indigo 800 | soft statements |
 
 Cards inside indigo and night bands reset to white card, ink text, indigo-800 accent (`.ts-card` rule), so a card never inherits white text.
@@ -70,12 +70,12 @@ Proportion on a page: about 60 percent white and lavender, 30 percent indigo and
 | Indigo 800 on cool white | `#3f3bbf` | `#f6f5ff` | 7.50 | 4.5 |
 | Indigo 800 on raised | `#3f3bbf` | `#ecebff` | 6.91 | 4.5 |
 | White on indigo 500 (hero, primary button) | `#ffffff` | `#5b5ce2` | 5.15 | 4.5 |
-| Muted text on indigo band | `#f3f2ff` | `#5b5ce2` | 4.65 | 4.5 |
+| Muted text on indigo band | `#f6f5ff` | `#5b5ce2` | 4.77 | 4.5 |
 | White on button hover (indigo 600) | `#ffffff` | `#4a4bd0` | 6.55 | 4.5 |
 | White on button pressed (indigo 800) | `#ffffff` | `#3f3bbf` | 8.11 | 4.5 |
 | White on night 900 | `#ffffff` | `#14123a` | 17.84 | 4.5 |
-| Muted on night 900 | `#e4e2ff` | `#14123a` | 14.12 | 4.5 |
-| Faint on night 900 | `#cfcdf5` | `#14123a` | 11.64 | 4.5 |
+| Muted on night 900 | `#ecebff` | `#14123a` | 15.20 | 4.5 |
+| Faint on night 900 | `#d9d6f5` | `#14123a` | 12.64 | 4.5 |
 | Spark on night 900 | `#ffb454` | `#14123a` | 10.11 | 4.5 |
 | Spark on night 800 | `#ffb454` | `#1d1a52` | 9.01 | 4.5 |
 | Status ok on white | `#1a6340` | `#ffffff` | 7.23 | 4.5 |
@@ -101,12 +101,16 @@ Result of the full run: 115 of 115 checks pass (see the generated matrix for eve
 1. Text under any heading is ink (black) on light surfaces. Muted and faint are not lighter greys; hierarchy comes from size and weight.
 2. Spark (`#ffb454`) is text only on night. On indigo or white it is decoration only (the heading underline), because spark on indigo is 2.92:1 and on white 1.76:1.
 3. Indigo 400 (`#7576ea`) is never a text background: white on it is about 3.8:1. Hover uses indigo 600.
-4. Mode colours: the 500 shade is a fill with ink text; the 700/800 shade is text on white. Never swap them.
-5. Disabled controls use `aria-disabled` with the same contrast, not opacity.
+4. Mode colours are identity, not UI: a 10px dot plus a label, and the 500 fill only on the small mode badge (ink text). They are never a tab, button or border colour. A selected room tab is indigo 500 with white text; the dot gets a white ring so it stays visible. The 700/800 shade is the text colour on white.
+5. Disabled controls, "Opening soon" and past slots are flat lav-100 with slate-700 text and a slate-500 border (never opacity, which lowers text contrast). The same goes for headline text: no opacity on text, use a palette colour.
 6. Photos are shown as shot. No purple regrade, no overlay tint that changes the product colours. Keep red out of hero crops; on-image text always sits on a solid or scrimmed block.
 7. Money and status are never conveyed by colour alone; a label or icon always accompanies it.
 
-## 6. Fixes made while verifying
+## 6. Design-QA conformance fixes (audit of 3 Dec 2026)
+
+Every colour in shared styles comes from a token: `globals.css` and `glass-shapes.tsx` contain no hex literals (enforced by `tests/colour-contrast.test.ts`). Shadows use one colour, night-900 (`--shadow-rgb: 20 18 58`), with only the alpha changing. Glow and tints use `color-mix` on palette tokens. Table rules, icon tiles and the lavender-band hover use `--p-lav-300`, `--p-lav-100` and `--p-indigo-600`. Hero and CTA blobs are built from lav-200, indigo 400/500/600/800 (the capsule under headlines starts at indigo 500, so white text stays at 4.5:1 or more).
+
+## 7. Fixes made while verifying
 
 | Pair | Problem found | Fix |
 |---|---|---|

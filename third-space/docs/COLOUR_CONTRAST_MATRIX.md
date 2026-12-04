@@ -40,10 +40,10 @@ Result: **115 of 115 checks pass, 0 fail.**
 |---|---|---|---:|---:|:-:|
 | text on surface | `#ffffff` | `#5b5ce2` | 5.15 | 4.5 | pass |
 | text on raised step | `#ffffff` | `#4e4fc1` | 6.54 | 4.5 | pass |
-| muted text on surface | `#f3f2ff` | `#5b5ce2` | 4.65 | 4.5 | pass |
-| muted text on raised step | `#f3f2ff` | `#4e4fc1` | 5.90 | 4.5 | pass |
-| faint text on surface | `#f3f2ff` | `#5b5ce2` | 4.65 | 4.5 | pass |
-| faint text on raised step | `#f3f2ff` | `#4e4fc1` | 5.90 | 4.5 | pass |
+| muted text on surface | `#f6f5ff` | `#5b5ce2` | 4.77 | 4.5 | pass |
+| muted text on raised step | `#f6f5ff` | `#4e4fc1` | 6.05 | 4.5 | pass |
+| faint text on surface | `#f6f5ff` | `#5b5ce2` | 4.77 | 4.5 | pass |
+| faint text on raised step | `#f6f5ff` | `#4e4fc1` | 6.05 | 4.5 | pass |
 | accent text (links, prices) on surface | `#ffffff` | `#5b5ce2` | 5.15 | 4.5 | pass |
 | accent text (links, prices) on raised step | `#ffffff` | `#4e4fc1` | 6.54 | 4.5 | pass |
 | focus ring vs surface | `#ffffff` | `#5b5ce2` | 5.15 | 3 | pass |
@@ -70,10 +70,10 @@ Result: **115 of 115 checks pass, 0 fail.**
 |---|---|---|---:|---:|:-:|
 | text on surface | `#ffffff` | `#14123a` | 17.84 | 4.5 | pass |
 | text on raised step | `#ffffff` | `#1d1a52` | 15.89 | 4.5 | pass |
-| muted text on surface | `#e4e2ff` | `#14123a` | 14.12 | 4.5 | pass |
-| muted text on raised step | `#e4e2ff` | `#1d1a52` | 12.57 | 4.5 | pass |
-| faint text on surface | `#cfcdf5` | `#14123a` | 11.64 | 4.5 | pass |
-| faint text on raised step | `#cfcdf5` | `#1d1a52` | 10.37 | 4.5 | pass |
+| muted text on surface | `#ecebff` | `#14123a` | 15.20 | 4.5 | pass |
+| muted text on raised step | `#ecebff` | `#1d1a52` | 13.54 | 4.5 | pass |
+| faint text on surface | `#d9d6f5` | `#14123a` | 12.64 | 4.5 | pass |
+| faint text on raised step | `#d9d6f5` | `#1d1a52` | 11.26 | 4.5 | pass |
 | accent text (links, prices) on surface | `#ffb454` | `#14123a` | 10.11 | 4.5 | pass |
 | accent text (links, prices) on raised step | `#ffb454` | `#1d1a52` | 9.01 | 4.5 | pass |
 | focus ring vs surface | `#ffb454` | `#14123a` | 10.11 | 3 | pass |

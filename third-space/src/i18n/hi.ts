@@ -190,6 +190,8 @@ export const hi: Dict = {
     phone: "Mobile number",
     message: "Message",
     messageHint: "Date, kitne log, aur kuch zaroori",
+    errName: "Apna naam likhiye (kam se kam 2 akshar).",
+    errPhone: "6, 7, 8 ya 9 se shuru hone wala 10 ank ka mobile number likhiye.",
     submit: "Enquiry bhejiye",
     sending: "Bhej rahe hain…",
     success: "Shukriya. Enquiry mil gayi, hum WhatsApp par jawab denge.",

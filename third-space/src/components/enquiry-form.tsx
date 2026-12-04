@@ -6,11 +6,23 @@ import { getFirstTouch, track } from "@/lib/analytics";
 
 export function EnquiryForm({ t, purposes, initialPurpose }: { t: Dict; purposes: { id: string; label: string }[]; initialPurpose?: string }) {
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [errors, setErrors] = useState<{ name?: string; phone?: string }>({});
   const [purpose, setPurpose] = useState(initialPurpose && purposes.some((p) => p.id === initialPurpose) ? initialPurpose : purposes[0]?.id);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    const name = String(fd.get("name") ?? "").trim();
+    const phone = String(fd.get("phone") ?? "").replace(/\D/g, "").slice(-10);
+    const found: { name?: string; phone?: string } = {};
+    if (name.length < 2) found.name = t.contact.errName;
+    if (!/^[6-9][0-9]{9}$/.test(phone)) found.phone = t.contact.errPhone;
+    setErrors(found);
+    if (found.name || found.phone) {
+      const first = found.name ? "enquiry-name" : "enquiry-phone";
+      (e.currentTarget.querySelector(`[data-testid="${first}"]`) as HTMLElement | null)?.focus();
+      return;
+    }
     setState("sending");
     const utm = getFirstTouch();
     const r = await fetch("/api/leads", {
@@ -18,8 +30,8 @@ export function EnquiryForm({ t, purposes, initialPurpose }: { t: Dict; purposes
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         purpose,
-        name: fd.get("name"),
-        phone: String(fd.get("phone") ?? "").replace(/\D/g, "").slice(-10),
+        name,
+        phone,
         message: fd.get("message") ?? "",
         source: "contact-page",
         utm,
@@ -40,7 +52,7 @@ export function EnquiryForm({ t, purposes, initialPurpose }: { t: Dict; purposes
   }
 
   return (
-    <form onSubmit={onSubmit} className="ts-card space-y-4 p-5" data-testid="enquiry-form">
+    <form onSubmit={onSubmit} noValidate className="ts-card space-y-4 p-5" data-testid="enquiry-form">
       <h2 className="text-xl font-bold">{t.contact.formTitle}</h2>
       <label className="block">
         <span className="mb-1 block text-sm text-muted">{t.contact.purpose}</span>
@@ -54,11 +66,21 @@ export function EnquiryForm({ t, purposes, initialPurpose }: { t: Dict; purposes
       </label>
       <label className="block">
         <span className="mb-1 block text-sm text-muted">{t.contact.name}</span>
-        <input className="ts-input" name="name" required minLength={2} maxLength={80} autoComplete="name" data-testid="enquiry-name" />
+        <input className="ts-input" name="name" required minLength={2} maxLength={80} autoComplete="name" aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? "err-name" : undefined} data-testid="enquiry-name" />
+        {errors.name && (
+          <span id="err-name" role="alert" className="ts-field-error block" data-testid="enquiry-name-error">
+            {errors.name}
+          </span>
+        )}
       </label>
       <label className="block">
         <span className="mb-1 block text-sm text-muted">{t.contact.phone}</span>
-        <input className="ts-input" name="phone" type="tel" inputMode="numeric" required pattern="[6-9][0-9]{9}" maxLength={10} autoComplete="tel-national" data-testid="enquiry-phone" />
+        <input className="ts-input" name="phone" type="tel" inputMode="numeric" required pattern="[6-9][0-9]{9}" maxLength={10} autoComplete="tel-national" aria-invalid={errors.phone ? true : undefined} aria-describedby={errors.phone ? "err-phone" : undefined} data-testid="enquiry-phone" />
+        {errors.phone && (
+          <span id="err-phone" role="alert" className="ts-field-error block" data-testid="enquiry-phone-error">
+            {errors.phone}
+          </span>
+        )}
       </label>
       <label className="block">
         <span className="mb-1 block text-sm text-muted">{t.contact.message}</span>

@@ -830,7 +830,7 @@ export function BookingFlow(props: BookingFlowProps) {
               <h4 className="text-sm font-semibold text-muted">{t.book.refundTitle}</h4>
               <ul className="mt-2 space-y-1 text-sm" data-testid="refund-tiers">
                 {catalog.refundTiers.map((r, i) => (
-                  <li key={r.minHoursBefore} className="flex justify-between gap-3 border-b border-line/50 py-1">
+                  <li key={r.minHoursBefore} className="flex justify-between gap-3 border-b border-line py-1">
                     <span>{refundTiers[i] ? tl(refundTiers[i].label, locale) : `${r.minHoursBefore}h+`}</span>
                     <strong>{r.refundPercentOfAdvance}%</strong>
                   </li>
@@ -888,7 +888,7 @@ export function BookingFlow(props: BookingFlowProps) {
               <span className="text-faint">(v{POLICY_PACK_VERSION})</span>
             </p>
           </div>
-          <div className="rounded-xl border border-accent/50 bg-raised p-4" data-testid="declaration">
+          <div className="rounded-xl border border-accent bg-raised p-4" data-testid="declaration">
             <h4 className="font-bold">{DECLARATION_TITLE}</h4>
             <p className="mt-2 text-sm">{DECLARATION_INTRO}</p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">

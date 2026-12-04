@@ -194,6 +194,8 @@ export const en = {
     phone: "Mobile number",
     message: "Message",
     messageHint: "Date, group size, anything we should know",
+    errName: "Please enter your name (at least 2 letters).",
+    errPhone: "Enter a 10-digit mobile number starting with 6, 7, 8 or 9.",
     submit: "Send enquiry",
     sending: "Sending…",
     success: "Thanks. We got your enquiry and will reply on WhatsApp.",

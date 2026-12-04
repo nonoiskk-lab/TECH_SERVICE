@@ -26,7 +26,7 @@ export default async function RefundPage() {
           <p className="mb-3 text-muted">{t.policies.cancelIntro}</p>
           <ul className="space-y-2">
             {refundTiers.map((r) => (
-              <li key={r.minHoursBefore} className="flex justify-between gap-3 border-b border-line/50 pb-2">
+              <li key={r.minHoursBefore} className="flex justify-between gap-3 border-b border-line pb-2">
                 <span>{tl(r.label, locale)}</span>
                 <strong>
                   {r.refundPercentOfAdvance}% {t.policies.refundOf}

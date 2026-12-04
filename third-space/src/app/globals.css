@@ -100,7 +100,7 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 .ts-btn-text { min-height: var(--ts-tap); padding: 0; border: 0; color: var(--ts-accent); background: none; font-weight: 600; }
 .ts-btn-text:hover { text-decoration: underline; text-underline-offset: 4px; }
 .ts-band-lavender .ts-btn-primary { background: var(--p-ink); color: var(--p-white); }
-.ts-band-lavender .ts-btn-primary:hover { background: #2c2858; box-shadow: none; }
+.ts-band-lavender .ts-btn-primary:hover { background: var(--p-indigo-600); box-shadow: none; }
 .ts-band-dark .ts-btn-primary, .ts-dark .ts-btn-primary, .ts-band-night .ts-btn-primary { background: var(--p-white); color: var(--p-indigo-800); }
 .ts-band-dark .ts-btn-primary:hover, .ts-dark .ts-btn-primary:hover, .ts-band-night .ts-btn-primary:hover { background: var(--p-lav-100); box-shadow: none; }
 .ts-band-dark .ts-btn-ghost, .ts-dark .ts-btn-ghost, .ts-band-night .ts-btn-ghost { border-color: var(--p-white); color: var(--p-white); }
@@ -108,7 +108,8 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 .ts-band-dark .ts-card .ts-btn-ghost, .ts-dark .ts-card .ts-btn-ghost, .ts-band-night .ts-card .ts-btn-ghost { border-color: var(--ts-accent); color: var(--ts-accent); }
 .ts-band-lavender .ts-btn-ghost { border-color: var(--p-ink); color: var(--p-ink); }
 .ts-btn-arrow::after { content: none; }
-.ts-btn[disabled], .ts-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; box-shadow: none; }
+/* Disabled and "Opening soon": a flat, clearly inactive look made from palette colours, never opacity (opacity lowers text contrast). slate-700 on lav-100 is above 4.5:1. */
+.ts-btn.ts-btn[disabled], .ts-btn.ts-btn[aria-disabled="true"] { background: var(--p-lav-100); border-color: var(--p-slate-500); color: var(--p-slate-700); cursor: not-allowed; box-shadow: none; }
 
 /* ---- Cards, surfaces ---- */
 .ts-card { background: var(--ts-bg-card); border: 1px solid var(--ts-line); border-radius: var(--ts-radius); box-shadow: var(--ts-shadow-card); }
@@ -117,7 +118,7 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 .ts-icon {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 56px; height: 56px; border-radius: var(--ts-radius-pill);
-  background: color-mix(in srgb, var(--ts-brand) 18%, transparent); color: var(--ts-accent);
+  background: var(--p-lav-100); color: var(--ts-accent);
 }
 .ts-section { padding-block: var(--ts-section-y); }
 @media (min-width: 1024px) { .ts-section { padding-block: var(--ts-section-y-lg); } }
@@ -149,7 +150,8 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 }
 .ts-input::placeholder { color: var(--p-slate-700); opacity: 1; } /* stays softer than typed text */
 .ts-input:focus { border-color: var(--ts-ring); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ts-ring) 35%, transparent); }
-.ts-input[aria-invalid="true"] { border-color: var(--ts-danger); }
+.ts-input[aria-invalid="true"] { border-color: var(--p-red-700); border-width: 2px; }
+.ts-field-error { margin-top: .25rem; font-size: var(--text-body-s, .875rem); font-weight: 600; color: var(--p-red-700); }
 .ts-prose p + p { margin-top: .75rem; }
 
 /* ---- Eyebrow / Overline ---- */
@@ -174,9 +176,9 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 .ts-chip[aria-pressed="true"] small, .ts-chip[data-selected="true"] small { color: var(--ts-on-brand); }
 .ts-chip[data-status="booked"] { background: transparent; border-color: var(--ts-line); color: var(--p-slate-700); text-decoration: line-through; cursor: not-allowed; }
 .ts-chip[data-status="held"] { background: transparent; border-style: dashed; border-color: var(--ts-border-strong); color: var(--p-slate-700); cursor: not-allowed; }
-.ts-chip[data-status="past"], .ts-chip[disabled]:not([data-status]) { opacity: .5; cursor: not-allowed; }
+.ts-chip[data-status="past"], .ts-chip[disabled]:not([data-status]) { background: var(--p-lav-100); border-color: var(--ts-line); color: var(--p-slate-700); cursor: not-allowed; }
 
-/* ---- Mode Tab: Current true/false, per mode colour ---- */
+/* ---- Mode Tab: selected is always brand indigo. The room identity colour lives only in the 10px dot beside the label. ---- */
 .ts-tab {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: var(--ts-tap); padding: 0 var(--space-md);
   border-radius: var(--ts-radius-pill); border: 1px solid var(--ts-border-strong); background: transparent; color: var(--ts-text);
@@ -184,9 +186,7 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
   transition: background-color var(--ts-dur), color var(--ts-dur), border-color var(--ts-dur);
 }
 .ts-tab[aria-selected="true"] { background: var(--ts-brand); border-color: var(--ts-brand); color: var(--ts-on-brand); }
-.ts-tab[data-mode="theatre"][aria-selected="true"] { background: var(--ts-mode-theatre); border-color: var(--ts-mode-theatre); color: var(--ts-on-mode); }
-.ts-tab[data-mode="podcast"][aria-selected="true"] { background: var(--ts-mode-podcast); border-color: var(--ts-mode-podcast); color: var(--ts-on-mode); }
-.ts-tab[data-mode="studio"][aria-selected="true"] { background: var(--ts-mode-studio); border-color: var(--ts-mode-studio); color: var(--ts-on-mode); }
+.ts-tab[aria-selected="true"] .ts-dot { box-shadow: 0 0 0 2px var(--p-white); } /* keeps the identity dot visible on the indigo selected tab */
 .ts-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ts-brand); flex-shrink: 0; }
 .ts-dot[data-mode="theatre"] { background: var(--ts-mode-theatre); }
 .ts-dot[data-mode="podcast"] { background: var(--ts-mode-podcast); }
@@ -210,7 +210,7 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
   background: var(--ts-bg-card); color: var(--ts-text); font-size: 1.25rem; font-weight: 600; line-height: 1;
 }
 .ts-stepper button:hover:not([disabled]) { border-color: var(--ts-accent); color: var(--ts-accent); }
-.ts-stepper button[disabled] { opacity: .4; cursor: not-allowed; }
+.ts-stepper button[disabled] { color: var(--p-slate-700); cursor: not-allowed; }
 .ts-stepper output { min-width: 2ch; text-align: center; font-size: var(--text-h2); font-weight: 600; }
 .ts-option-row {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 56px; padding: var(--space-sm) var(--space-md);

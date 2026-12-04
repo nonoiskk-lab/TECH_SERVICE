@@ -45,3 +45,25 @@ test("no horizontal scroll and 44px tap targets on key pages", async ({ page }) 
     expect(small, `${path} has buttons under 44px`).toBe(0);
   }
 });
+
+test("enquiry form shows a designed error state (red border, message, aria-invalid) and creates no lead", async ({ page }) => {
+  await page.goto("/contact");
+  await page.getByTestId("enquiry-name").fill("A");
+  await page.getByTestId("enquiry-phone").fill("12345");
+  await page.getByTestId("enquiry-submit").click();
+  const name = page.getByTestId("enquiry-name");
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByTestId("enquiry-name-error")).toHaveAttribute("role", "alert");
+  await expect(page.getByTestId("enquiry-phone-error")).toBeVisible();
+  await expect(name).toHaveCSS("border-top-color", "rgb(147, 42, 36)"); // red-700
+  await expect(page.getByTestId("enquiry-success")).toHaveCount(0);
+});
+
+test("selected room tab is brand indigo; the identity colour stays a dot", async ({ page }) => {
+  await page.goto("/");
+  const tab = page.getByTestId("mode-tab-theatre");
+  await tab.click();
+  await expect(tab).toHaveCSS("background-color", "rgb(91, 92, 226)"); // indigo-500
+  await expect(tab).toHaveCSS("border-top-color", "rgb(91, 92, 226)");
+  await expect(tab.locator(".ts-dot")).toHaveCSS("background-color", "rgb(228, 87, 46)"); // ember-500, dot only
+});

@@ -19,7 +19,7 @@ export function PriceList({ pkgs, t, locale }: { pkgs: Package[]; t: Dict; local
         </thead>
         <tbody>
           {rows.map((p) => (
-            <tr key={p.id} className="border-t border-line/60 align-top">
+            <tr key={p.id} className="border-t border-line align-top">
               <td className="px-4 py-3">
                 <Link href={p.mode === "celebrate" ? "/celebrations" : p.mode === "watch" ? "/private-theatre" : `/book?package=${p.id}`} className="font-semibold hover:text-accent">
                   {tl(p.priceList!.label, locale)}
@@ -31,7 +31,7 @@ export function PriceList({ pkgs, t, locale }: { pkgs: Package[]; t: Dict; local
           ))}
         </tbody>
       </table>
-      <p className="border-t border-line/60 px-4 py-3 text-xs text-faint">{t.home.pricesNote}</p>
+      <p className="border-t border-line px-4 py-3 text-xs text-faint">{t.home.pricesNote}</p>
     </div>
   );
 }

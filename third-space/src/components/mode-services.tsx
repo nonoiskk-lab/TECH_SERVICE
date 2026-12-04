@@ -90,7 +90,7 @@ export function ModeServices({ items, labels }: { items: ServiceItem[]; labels: 
             </p>
             <div className="mt-auto pt-5">
               {s.soon ? (
-                <span className="ts-btn ts-btn-ghost w-full opacity-70" aria-disabled="true">
+                <span className="ts-btn ts-btn-ghost w-full" aria-disabled="true">
                   {labels.soon}
                 </span>
               ) : (

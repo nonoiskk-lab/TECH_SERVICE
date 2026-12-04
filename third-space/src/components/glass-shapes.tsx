@@ -3,11 +3,11 @@
  * (no images, no scripts, nothing to download). Original artwork in the style of soft 3D hero graphics. Purely decorative: aria-hidden.
  * `hero` is the large arrangement for the home page; `band` is the smaller one for page headers.
  */
-const sphere = "radial-gradient(circle at 30% 26%, #c4c0ff 0%, #8b86f0 30%, #5b5ce2 62%, #3f3bbf 100%)";
-const sphereShadow = "inset -16px -20px 44px rgba(28,20,120,.5), inset 12px 14px 32px rgba(255,255,255,.3), 0 24px 60px rgba(28,20,120,.25)";
-const capsule = "linear-gradient(135deg, #7d78e8 0%, #5a55dc 48%, #4540c6 100%)"; // dark enough that white headline text on top keeps its contrast
+const sphere = "radial-gradient(circle at 30% 26%, var(--p-lav-200) 0%, var(--p-indigo-400) 32%, var(--p-indigo-500) 64%, var(--p-indigo-800) 100%)";
+const sphereShadow = "inset -16px -20px 44px rgb(var(--shadow-rgb) / .5), inset 12px 14px 32px rgb(255 255 255 / .3), 0 24px 60px rgb(var(--shadow-rgb) / .25)";
+const capsule = "linear-gradient(135deg, var(--p-indigo-500) 0%, var(--p-indigo-600) 52%, var(--p-indigo-800) 100%)"; // dark enough that white headline text on top keeps its contrast
 const speckle =
-  "radial-gradient(circle at 28% 24%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 40%), radial-gradient(circle at 20% 30%, #2f2b9a 0 3px, transparent 4px), radial-gradient(circle at 46% 58%, #2f2b9a 0 4px, transparent 5px), radial-gradient(circle at 68% 34%, #2f2b9a 0 3px, transparent 4px), radial-gradient(circle at 60% 76%, #2f2b9a 0 3px, transparent 4px), radial-gradient(circle at 32% 70%, #2f2b9a 0 2px, transparent 3px), radial-gradient(circle at 78% 62%, #2f2b9a 0 2px, transparent 3px), radial-gradient(circle at 36% 40%, #8b86f0 0%, #6e6aea 60%, #4f4ad6 100%)";
+  "radial-gradient(circle at 28% 24%, rgb(255 255 255 / .55) 0%, rgb(255 255 255 / 0) 40%), radial-gradient(circle at 20% 30%, var(--p-indigo-900) 0 3px, transparent 4px), radial-gradient(circle at 46% 58%, var(--p-indigo-900) 0 4px, transparent 5px), radial-gradient(circle at 68% 34%, var(--p-indigo-900) 0 3px, transparent 4px), radial-gradient(circle at 60% 76%, var(--p-indigo-900) 0 3px, transparent 4px), radial-gradient(circle at 32% 70%, var(--p-indigo-900) 0 2px, transparent 3px), radial-gradient(circle at 78% 62%, var(--p-indigo-900) 0 2px, transparent 3px), radial-gradient(circle at 36% 40%, var(--p-indigo-400) 0%, var(--p-indigo-500) 60%, var(--p-indigo-600) 100%)";
 const glass = "linear-gradient(135deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.08) 55%, rgba(255,255,255,.2) 100%)";
 
 export function GlassShapes({ variant = "hero" }: { variant?: "hero" | "band" }) {

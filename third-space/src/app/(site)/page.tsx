@@ -238,7 +238,7 @@ export default async function Home() {
         <GlassShapes variant="band" />
         <Container className="relative">
           <p className="max-w-4xl text-[length:var(--fs-title)] leading-[1.12] tracking-[-0.025em]" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>
-            {h.bandFrom.replace("{price}", from)}. <span className="opacity-80">{h.bandLine}.</span>
+            {h.bandFrom.replace("{price}", from)}. <span>{h.bandLine}.</span>
           </p>
           <Link href="/book" className="ts-btn ts-btn-primary ts-btn-lg mt-8">
             {t.nav.book}

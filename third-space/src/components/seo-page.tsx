@@ -52,7 +52,7 @@ export function SeoPage({
             </thead>
             <tbody>
               {pkgs.map((p) => (
-                <tr key={p.id} className="border-t border-line/60">
+                <tr key={p.id} className="border-t border-line">
                   <td className="py-2 pr-4">{tl(p.name, locale)}</td>
                   <td className="py-2 pr-4">{p.pricing.kind === "fixed" ? durationLabel(p.durationMinutes, t) : t.book.timeAuto}</td>
                   <td className="py-2 pr-4">

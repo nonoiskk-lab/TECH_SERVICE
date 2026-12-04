@@ -77,11 +77,12 @@
   --ts-on-mode: var(--p-ink);
 
   /* ---- Effects ---------------------------------------------------------------------------------------------- */
-  --ts-glow-primary: 0 0 24px rgba(91, 92, 226, 0.35);
+  --ts-glow-primary: 0 0 24px color-mix(in srgb, var(--p-indigo-500) 35%, transparent);
   /* Elevation: three levels only. 1 = cards, 2 = raised cards and pictures, 3 = the hero picture. Glow is for selected and focus, never for resting cards. */
-  --elev-1: 0 1px 2px rgba(21, 19, 43, 0.06), 0 4px 14px rgba(40, 30, 120, 0.08);
-  --elev-2: 0 2px 4px rgba(21, 19, 43, 0.06), 0 14px 36px rgba(40, 30, 120, 0.16);
-  --elev-3: 0 4px 8px rgba(14, 12, 58, 0.2), 0 30px 70px rgba(14, 12, 58, 0.42);
+  --shadow-rgb: 20 18 58; /* night-900: the one shadow colour; only the alpha changes */
+  --elev-1: 0 1px 2px rgb(var(--shadow-rgb) / 0.06), 0 4px 14px rgb(var(--shadow-rgb) / 0.08);
+  --elev-2: 0 2px 4px rgb(var(--shadow-rgb) / 0.08), 0 14px 36px rgb(var(--shadow-rgb) / 0.16);
+  --elev-3: 0 4px 8px rgb(var(--shadow-rgb) / 0.2), 0 30px 70px rgb(var(--shadow-rgb) / 0.42);
   --ts-shadow-cover: var(--elev-2);
   --ts-shadow-card: var(--elev-1);
   --ts-spark: var(--p-spark-400);
@@ -160,8 +161,8 @@
 .ts-band-dark, .ts-dark {
   --ts-bg: var(--p-indigo-500);
   --ts-text: var(--p-white);
-  --ts-text-muted: #f3f2ff;
-  --ts-text-faint: #f3f2ff;
+  --ts-text-muted: var(--p-lav-50);
+  --ts-text-faint: var(--p-lav-50);
   --ts-accent: var(--p-white);
   --ts-accent-strong: var(--p-white);
   --ts-line: rgba(255, 255, 255, 0.35);
@@ -190,8 +191,8 @@
   --ts-bg-card: var(--p-night-800);
   --ts-bg-raised: var(--p-night-800);
   --ts-text: var(--p-white);
-  --ts-text-muted: #e4e2ff;
-  --ts-text-faint: #cfcdf5;
+  --ts-text-muted: var(--p-lav-100);
+  --ts-text-faint: var(--p-lav-300);
   --ts-accent: var(--p-spark-400);
   --ts-accent-strong: var(--p-spark-400);
   --ts-line: rgba(255, 255, 255, 0.16);
