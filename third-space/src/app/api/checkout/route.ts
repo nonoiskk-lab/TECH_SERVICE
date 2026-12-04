@@ -13,6 +13,8 @@ import { buildQuote } from "@/lib/pricing";
 import { resolveSession } from "@/lib/session";
 import { flowEnv } from "@/lib/flow-env";
 import { activeTitles } from "@/server/titles";
+import { paymentMode } from "@/server/payments";
+import { checkUpiLimit, ipHashOf } from "@/server/upi-guard";
 
 const Body = z.object({
   holdId: z.string().min(1),
@@ -117,6 +119,17 @@ export async function POST(req: Request) {
       marketingConsent: b.consent.marketing,
     },
   };
+
+  // UPI mode: one person may not park several slots on made-up payments. Refused before anything is created.
+  if (paymentMode() === "upi" && quote.advance > 0) {
+    const ipHash = ipHashOf(await clientKey("upi"));
+    const hit = await checkUpiLimit({ phone: b.guest.phone, ipHash, entity: "Hold", entityId: hold.id, stage: "hold" });
+    if (hit) {
+      await holds.release(hold.id);
+      return json({ error: "UPI_PENDING_LIMIT" }, 409);
+    }
+    draft.utm = { ...draft.utm, _ip: ipHash };
+  }
 
   try {
     if (quote.advance === 0) {

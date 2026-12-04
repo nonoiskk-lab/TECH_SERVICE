@@ -6,6 +6,7 @@ import { clientKey, rateLimit } from "@/server/rate-limit";
 import { json } from "@/lib/api";
 import { cleanUtr, isValidUtr } from "@/lib/upi";
 import { paymentMode } from "@/server/payments";
+import { checkUpiLimit, ipHashOf } from "@/server/upi-guard";
 
 const Body = z.object({ bookingId: z.string().min(3).max(40), token: z.string().min(8).max(80), utr: z.string().max(60) });
 
@@ -31,6 +32,11 @@ export async function POST(req: Request) {
   if (!pay) return json({ error: "NOT_WAITING_FOR_PAYMENT" }, 409);
   const hold = b.holdId ? await db.hold.findUnique({ where: { id: b.holdId } }) : null;
   if (!hold || hold.expiresAt <= new Date()) return json({ error: "HOLD_EXPIRED" }, 410);
+
+  // Saying "I paid" keeps the slot for hours. Do not extend it if this person already has another payment waiting for staff.
+  const stored = (b.utm as Record<string, string> | null)?._ip;
+  const ipHash = stored ?? ipHashOf(await clientKey("upi"));
+  if (await checkUpiLimit({ phone: b.guestPhone, ipHash, excludeBookingId: b.id, entity: "Booking", entityId: b.id, stage: "proof" })) return json({ error: "UPI_PENDING_LIMIT" }, 409);
 
   try {
     await db.$transaction([

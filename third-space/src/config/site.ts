@@ -190,6 +190,17 @@ export const booking = {
   upiPayMinutes: 20,
   /** UPI mode: hours the slot stays held after the guest says they paid, while staff check the money arrived. */
   upiVerifyHours: 12,
+  /**
+   * UPI mode anti-abuse: most bookings per phone number, and per network address, that may wait for staff to check the money at one time.
+   * A guest who says "I paid" holds a slot for upiVerifyHours; this stops one person parking many slots with made-up transaction IDs.
+   * Override with THIRD_SPACE_UPI_MAX_UNVERIFIED (1 to 10).
+   */
+  get upiMaxUnverified(): number {
+    const n = Number(env("THIRD_SPACE_UPI_MAX_UNVERIFIED"));
+    return Number.isInteger(n) && n >= 1 && n <= 10 ? n : 1;
+  },
+  /** Days within which staff send a refund by hand (UPI refunds are manual). TODO(owner): confirm the promise you can keep. */
+  manualRefundDays: 3,
   /** GST rate applied on base + add-ons. */
   taxPercent: 18,
   taxLabel: { en: "GST", hi: "GST" } as L,

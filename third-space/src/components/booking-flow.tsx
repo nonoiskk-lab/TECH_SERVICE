@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { hours as hoursCfg, sessionRules, booking as bookingCfg, recordingConsent, refundTiers, venueRules, type Locale, type Mode, type Package, type Theme } from "@/config/site";
+import { contact, hours as hoursCfg, sessionRules, booking as bookingCfg, recordingConsent, refundTiers, venueRules, type Locale, type Mode, type Package, type Theme } from "@/config/site";
 import { tl, type Dict } from "@/i18n";
 import { buildQuote, formatINR } from "@/lib/pricing";
 import { defaultInput, durationText, priceLabel, resolveSession, type SessionInput, type TitleInfo } from "@/lib/session";
@@ -339,6 +339,12 @@ export function BookingFlow(props: BookingFlowProps) {
       if (r.status === 410) {
         setHold(null);
         setError(t.book.holdExpired);
+        await loadSlots();
+        return;
+      }
+      if (r.status === 409 && ((await r.clone().json().catch(() => ({}))) as { error?: string }).error === "UPI_PENDING_LIMIT") {
+        setHold(null);
+        setError(t.book.upiPendingLimit.replace("{phone}", contact.phone));
         await loadSlots();
         return;
       }
@@ -934,6 +940,11 @@ export function BookingFlow(props: BookingFlowProps) {
             </label>
           </fieldset>
           {!hold && <p className="text-sm text-faint">{t.book.needSlot}</p>}
+          {props.upi && !isFree && advancePercent > 0 && (
+            <p className="rounded-xl border border-line bg-raised p-3 text-center text-sm" data-testid="pay-upi-only">
+              <strong>{t.book.payUpiOnly}</strong> {t.book.payUpiNote}
+            </p>
+          )}
           <button type="button" className="ts-btn ts-btn-primary w-full text-base" disabled={!canPay} onClick={pay} data-testid="pay-button">
             {paying
               ? t.book.paying
@@ -945,11 +956,6 @@ export function BookingFlow(props: BookingFlowProps) {
                     ? `${t.book.payUpiButton} ${formatINR(quote?.advance ?? 0)}`
                     : `${t.book.pay} ${formatINR(quote?.advance ?? 0)}`}
           </button>
-          {props.upi && !isFree && advancePercent > 0 && (
-            <p className="text-center text-sm text-muted" data-testid="pay-upi-note">
-              {t.book.payUpiNote}
-            </p>
-          )}
           {props.gateway && !isFree && advancePercent > 0 && (
             <p className="text-center text-sm text-muted" data-testid="pay-trust">
               {t.book.payTrust}
