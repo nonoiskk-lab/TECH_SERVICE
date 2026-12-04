@@ -55,7 +55,7 @@ export default async function AboutPage() {
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
               <Link href="/visit" className="ts-btn ts-btn-ghost">
-                {t.nav.visit}
+                {h.ctaVisit}
               </Link>
               <Link href="/contact" className="ts-btn ts-btn-ghost">
                 {t.nav.contact}
@@ -85,7 +85,7 @@ export default async function AboutPage() {
         </ul>
       </Section>
 
-      <section className="py-10 sm:py-14" data-testid="stats" aria-label={h.stats[0]}>
+      <section className="ts-section-tight" data-testid="stats" aria-label={h.stats[0]}>
         <Container>
           <div className="grid grid-cols-3 gap-4 sm:gap-8">
             <StatBlock figure={formatINR(fromPrice(gateOpen))} label={h.stats[0]} />
