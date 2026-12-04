@@ -2,12 +2,12 @@ import Link from "next/link";
 import { contact, isLegalGateOpen } from "@/config/site";
 import { missingLegalFields, policyStatus } from "@/config/policies";
 import { db } from "@/server/db";
-import { otpMode } from "@/server/otp";
-import { providerStatus } from "@/server/notify";
 import { dashboardMetrics } from "@/server/admin/metrics";
 import { requireRole } from "@/server/admin/auth";
 import { formatINR } from "@/lib/pricing";
 import { paymentMode } from "@/server/payments";
+import { checkEnv, fatalProblems } from "@/lib/env-check";
+import { fromPrice } from "@/config/packages";
 import { addDays, istDateTime, istToday } from "@/server/slots/time";
 import { BookingTable } from "@/components/admin/booking-table";
 import { DayLanes } from "@/components/admin/day-lanes";
@@ -17,7 +17,6 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   await requireRole("dashboard");
   const sp = await searchParams;
   const m = await dashboardMetrics();
-  const prov = providerStatus();
   const date = typeof sp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : istToday();
   const from = istDateTime(date, "00:00");
   const to = istDateTime(addDays(date, 1), "00:00");
@@ -33,29 +32,39 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
   const bookedValue = liveToday.reduce((a, b) => a + b.total, 0);
 
   const missing = missingLegalFields();
-  const checks: { label: string; ok: boolean; note: string }[] = [
+  const envRows = checkEnv(process.env);
+  const mode = paymentMode();
+  const venueWithPaidPackages = mode === "venue" && Number.isFinite(fromPrice()) && fromPrice() > 0;
+  const checks: { label: string; ok: boolean; note: string; id?: string }[] = [
     { label: "Legal Gate (theatre)", ok: true, note: isLegalGateOpen() ? "Open: theatre bookable" : "Closed: theatre hidden" },
     { label: "Policy text approved by advocate", ok: policyStatus() === "final", note: policyStatus() === "final" ? "POLICY_STATUS=final" : "Draft banner shown (POLICY_STATUS)" },
     { label: "Legal entity and grievance details", ok: missing.length === 0, note: missing.length ? `Missing: ${missing.join(", ")}` : "Set" },
     { label: "Public phone / WhatsApp / address", ok: !!(contact.phone && contact.addressLine), note: contact.phone && contact.addressLine ? "Set" : "THIRD_SPACE_PHONE / THIRD_SPACE_ADDRESS_LINE missing" },
-    {
-      label: "Payments",
-      ok: paymentMode() === "razorpay" || paymentMode() === "upi",
-      note: { razorpay: "Razorpay keys set", mock: "Mock: no money is collected (test mode)", venue: "Pay at venue: no online advance until Razorpay keys are set", upi: "UPI and QR: guests pay the UPI ID and staff confirm each payment under Payments" }[paymentMode()],
-    },
-    { label: "WhatsApp Business API", ok: prov.whatsapp, note: prov.whatsapp ? "Connected" : "Not connected: messages wait in Messages" },
-    { label: "Email provider", ok: prov.email, note: prov.email ? "Connected" : "Not connected: messages wait in Messages" },
-    { label: "Razorpay webhook", ok: !!process.env.RAZORPAY_WEBHOOK_SECRET, note: process.env.RAZORPAY_WEBHOOK_SECRET ? "Secret set" : "RAZORPAY_WEBHOOK_SECRET missing" },
-    { label: "Scheduled jobs (reminders)", ok: !!process.env.CRON_SECRET, note: process.env.CRON_SECRET ? "CRON_SECRET set" : "CRON_SECRET missing" },
-    {
-      label: "OTP delivery",
-      ok: otpMode() === "sms",
-      note: { sms: "SMS mode", mock: "Mock: code 123456 shown on screen", off: "Off: phone numbers are not verified" }[otpMode()],
-    },
+    // Payments, UPI, notifications, cron, OTP and SITE_URL come from one tested place (src/lib/env-check.ts).
+    ...envRows.map((r) => ({ label: r.label, ok: r.ok, note: r.note, id: r.id })),
   ];
 
+  const fatal = fatalProblems(envRows);
   return (
     <>
+      {fatal.length > 0 && (
+        <div className="mb-4 rounded-xl border-2 border-danger bg-raised p-3 text-sm" role="alert" data-testid="env-fatal-banner">
+          <p className="font-bold text-danger">Setup problem: the site will not start in production until this is fixed</p>
+          <ul className="mt-1 list-disc pl-5">
+            {fatal.map((p) => (
+              <li key={p.id}>
+                <strong>{p.label}:</strong> {p.note}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {venueWithPaidPackages && (
+        <p className="mb-4 rounded-xl border-2 border-danger bg-raised p-3 text-sm font-bold text-danger" role="alert" data-testid="venue-mode-banner">
+          No advance is being collected online. The site is in pay-at-venue mode while paid packages can be booked (from {formatINR(fromPrice())}). Set PAYMENTS_MODE=upi and
+          THIRD_SPACE_UPI_ID to start collecting.
+        </p>
+      )}
       {upiToVerify > 0 && (
         <p className="mb-4 rounded-xl border border-brand bg-raised p-3 text-sm font-semibold" role="status" data-testid="upi-queue-notice">
           {upiToVerify} UPI payment{upiToVerify === 1 ? "" : "s"} waiting to be checked.{" "}
@@ -137,8 +146,8 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
         <Card title="Go-live readiness" testId="readiness">
           <ul className="space-y-2 text-sm">
             {checks.map((c) => (
-              <li key={c.label} className="flex gap-2">
-                <span aria-hidden="true" className={c.ok ? "text-ok" : "text-accent"}>
+              <li key={c.label} className="flex gap-2" data-testid={c.id ? `check-${c.id}` : undefined} data-ok={c.ok ? "yes" : "no"}>
+                <span aria-hidden="true" className={c.ok ? "text-ok" : "font-bold text-danger"}>
                   {c.ok ? "✓" : "!"}
                 </span>
                 <span>
