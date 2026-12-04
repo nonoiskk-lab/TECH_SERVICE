@@ -38,3 +38,24 @@ Kept working as `.ts-band-night` (and `.ts-dark`, the indigo variant). `/admin/d
 - Mega-menu navigation, founder note, support-contact block, proof-strip logos: not built (they need real content; R3).
 - Testimonials show only real, consented reviews; the layout is documented with a labelled sample.
 - Home and one service page and /book were restyled through shared components; each page's own text was not rewritten.
+
+## Podyx audit applied (4 Dec 2026): visible changes, each with its reason
+Method: the owner's PDF "Podyx design system — audit and rebuild" was read in full; `npm run design-audit` measures the same categories on our own build. Rules and thresholds are in `docs/DESIGN_GOVERNANCE.md`; they are enforced by `e2e/design-governance.spec.ts`.
+
+| Change | Why (audit finding) |
+|---|---|
+| "Book this" (×8 on /pricing), "Book" (×3 on home) → **Book now**; "See the plan" → **See all prices**; "Visit the room (for free)" → **Visit the space free**; hero CTA "See prices and slots · From ₹799" → **See all prices · From ₹799** | D-03: one label per action |
+| Footer column titles, booking-step titles, receipt/enquiry/policy/account/modal/map card titles: `h2` → `h3` (same look family, one shared size scale) | D-01: one H2 size per page (home was 52 / 36 / 30 / 24 / 20 px) |
+| Faq and Equipment titles lose their local `text-3xl / text-5xl`; they take the one section-title size | D-01 |
+| Home: stat strip and FAQ now sit on the light band, reviews (when shown) move to white; Features: steps are white, FAQ is light; Podcast Studio and the two "in Dhanbad" pages alternate white/light (they were 6 white sections in a row) | D-10: no three same backgrounds in a row |
+| Stat strips use a tight section token (48 / 64 px, symmetric) instead of `py-6 sm:py-12` and `py-10 sm:py-14` | D-02: symmetric, tokenised section padding |
+| Footer links, legal links, phone and email, price-list links: 36 / 23 / 40 px → 44 px | D-05: tap targets |
+| Radius: 6 → 8, 4 → 8, 14 / 16 / 24 → 12 or 20, 28 → 20 (pictures share the card radius) | D-08: four shapes |
+| Selected / hover glow (24 px blur) → a 3 px ring; `shadow-xl` / `shadow-2xl` → `--elev-2` | D-06: three elevations and one ring |
+| z-index 30, 35, 36 → 40 / 50 (bars 40, WhatsApp button and action bar 50) | D-09: z-index scale |
+| `.5s` picture zoom → 400 ms token; `.15s` literals → `--ts-dur-fast` | D-11: three durations |
+| Table and summary-row paddings in rem fractions → 12/16 and 8 px | D-12: whole pixels |
+| Header turns into the full bar at 1024 px (was 1180); Tailwind's unused 2xl (1536) breakpoint switched off, so the built CSS has exactly 640 / 768 / 1024 / 1280 | D-07: breakpoint set |
+| SEO pages (private theatre / podcast studio "in Dhanbad") end with the shared CTA band instead of a bare button | one closing call to action everywhere |
+
+Not done, and why: see section 9 of `docs/DESIGN_GOVERNANCE.md` (calendar cell width, 20 / 40 px spacing, colour merges).

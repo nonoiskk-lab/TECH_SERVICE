@@ -172,3 +172,6 @@ The pictures are still AI concept images; real photos will let the room lighting
 ## Phase 2 (4 Dec 2026): podyx family
 
 Light, white-dominant canvas; one indigo accent used sparingly; night only in the footer and as the dark theme. New: indigo ramp 50 to 900, `--ts-focus-ring`, `--p-red-200` (errors on dark), `.ts-band-soft`, stat block, skeleton, toast, modal (`<dialog>`), device frame, photo frame (locked ratios), sticky mobile action bar, loading and disabled buttons, checkbox and radio rows. Every component and state is rendered at `/admin/design` in both themes. Before and after, with what broke: `docs/DESIGN_MIGRATION_AUDIT.md`.
+
+## Podyx audit applied (4 Dec 2026)
+Governing rules now live in `docs/DESIGN_GOVERNANCE.md`. Changes to this document's earlier statements: pictures use the **card radius, 20 px** (28 px is retired); radius set is 8 / 12 / 20 / pill; the primary-button hover and "selected" state use a **3 px ring**, not a 24 px glow; z-index scale is 0 / 10 / 20 / 40 / 50 / 60; motion is 150 / 250 / 400 ms; every section title is one size; card titles are `h3`.
