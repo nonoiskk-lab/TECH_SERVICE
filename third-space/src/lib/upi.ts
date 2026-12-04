@@ -20,3 +20,24 @@ export function upiUri({ vpa, name, amountPaise, note }: { vpa: string; name: st
   // URLSearchParams writes spaces as "+"; UPI apps expect %20.
   return `upi://pay?${q.toString().replace(/\+/g, "%20")}`;
 }
+
+/**
+ * Links that open one specific UPI app with the same payment filled in. They take the query part of `upiUri()`.
+ * Not every phone has every app; the generic `upi://` link (any UPI app) is always shown beside these.
+ */
+export function upiAppLinks(uri: string) {
+  const q = uri.replace(/^upi:\/\/pay\?/, "");
+  return {
+    gpay: `tez://upi/pay?${q}`,
+    phonepe: `phonepe://pay?${q}`,
+    paytm: `paytmmp://pay?${q}`,
+  };
+}
+
+/** Where a guest finds the transaction ID, per app. Wording follows what each app calls it. */
+export const UTR_HINTS: { app: string; where: string }[] = [
+  { app: "Google Pay", where: "Open the payment, then tap \"UPI transaction ID\"." },
+  { app: "PhonePe", where: "Open History, tap the payment, and look for \"UTR\" (also called Transaction ID)." },
+  { app: "Paytm", where: "Open Balance & History, tap the payment, and look for \"UPI Ref No.\"." },
+  { app: "Other apps and banks", where: "Look for \"UPI Ref No.\", \"UTR\" or \"Transaction ID\" in the payment details. It is usually 12 digits." },
+];

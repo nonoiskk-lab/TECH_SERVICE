@@ -13,7 +13,9 @@ import { db } from "@/server/db";
 import { contact, siteUrl } from "@/config/site";
 import { UpiPay } from "@/components/upi-pay";
 import { paymentMode } from "@/server/payments";
-import { upiUri } from "@/lib/upi";
+import { upiAppLinks, upiUri } from "@/lib/upi";
+import { providerStatus } from "@/server/notify";
+import { booking as bookingCfg } from "@/config/site";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getDict();
@@ -46,6 +48,10 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
       : null;
   const upiHold = upiPayment && b.holdId ? await db.hold.findUnique({ where: { id: b.holdId } }) : null;
   const upiHoldLabel = upiHold ? upiHold.expiresAt.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }) : "";
+  const prov = providerStatus();
+  const u = t.confirmation.upi;
+  // Promise only the messages that can really go out.
+  const upiDelivery = prov.whatsapp && prov.email ? u.deliveryBoth : prov.whatsapp ? u.deliveryWhatsApp : prov.email ? u.deliveryEmail : u.deliveryNone;
   const day = new Date(b.start).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
   return (
     <>
@@ -69,13 +75,18 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
               bookingId={b.id}
               token={token}
               uri={upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id })}
+              appLinks={upiAppLinks(upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id }))}
               vpa={contact.upiId}
               amountLabel={formatINR(upiPayment.amount)}
               amountPaise={upiPayment.amount}
               note={b.id}
-              holdUntil={upiHoldLabel}
+              holdUntilIso={upiHold.expiresAt.toISOString()}
+              holdUntilLabel={upiHoldLabel}
+              verifyHours={bookingCfg.upiVerifyHours}
+              delivery={upiDelivery}
+              supportPhone={contact.phone}
               submittedUtr={upiPayment.status === "pending" ? (upiPayment.paymentId ?? "").replace(/^upi:/, "") : null}
-              labels={t.confirmation.upi}
+              labels={u}
             />
           )}
           {showTicket && (
