@@ -50,16 +50,16 @@ test("shape, elevation and bands: cards 20 px, pictures 28 px, the footer is the
   expect(r.header).toBe("rgb(255, 255, 255)"); // Phase 2: white header bar with a hairline
 });
 
-test("rows and gallery sit on the night band so the warm room pictures stand on a neutral stage", async ({ page }) => {
+test("rows and gallery sit on the cool-white band (Phase 2); only the footer stays night", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
   const bg = await page.evaluate(() => {
-    const row = document.querySelector("[data-testid=pick-create] .ts-band-night");
+    const row = document.querySelector("[data-testid=pick-create] .ts-band-light");
     const gal = document.querySelector("#gallery");
     return { row: row ? getComputedStyle(row).backgroundColor : null, gallery: gal ? getComputedStyle(gal).backgroundColor : null };
   });
-  expect(bg.row).toBe("rgb(20, 18, 58)");
-  expect(bg.gallery).toBe("rgb(20, 18, 58)");
+  expect(bg.row).toBe("rgb(246, 245, 255)");
+  expect(bg.gallery).toBe("rgb(246, 245, 255)");
   // the hero is light now, so its underline is the brand indigo (the spark amber stays on the night and indigo bands)
   const mark = await page.locator("[data-testid=hero] .ts-mark").evaluate((e) => getComputedStyle(e).backgroundImage);
   expect(mark).not.toMatch(/srgb 1 0\.70|255, 180, 84/);

@@ -233,6 +233,10 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 /* Phase 2 (podyx family): the header and the hero sit on a light canvas. White bar with a hairline; the hero is the cool white step. */
 .ts-topbar-light { background: var(--p-white); }
 .ts-band-soft { background: var(--p-lav-50); }
+/* Stat block: oversized figure, small label. */
+.ts-stat-block { padding-block: var(--space-xs); }
+.ts-stat-figure { font-family: var(--font-heading); font-weight: 800; font-size: var(--fs-title); line-height: 1.05; letter-spacing: -0.03em; color: var(--ts-accent); }
+.ts-stat-label { margin-top: var(--space-xs); max-width: 28ch; font-size: var(--text-body-s); line-height: var(--lh-body-s); color: var(--ts-text-muted); }
 .ts-tabbar { position: fixed; inset: auto 0 0 0; z-index: 35; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ts-line); padding-bottom: env(safe-area-inset-bottom); }
 .ts-tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; font-size: var(--text-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--ts-text-muted); }
 .ts-tabbar a[aria-current="page"] { color: var(--ts-accent); }

@@ -432,6 +432,7 @@ export const hi: Dict = {
     eyebrow: "Dhanbad ka Private Experience & Creator Destination",
     ctaVisit: "Space free me dekhiye",
     trust: ["Private: room me sirf aapka group", "Live availability, double booking nahi", "Time aur price apne aap", "Booking ID aur QR ticket turant"],
+    stats: ["Ek session ki starting price. Exact price payment se pehle dikhta hai.", "Aaj book hone wale packages, live availability ke saath.", "Slot confirm karne ke liye advance. Baaki venue par."],
     expTitle: "Teen experiences. Ek booking system.",
     expIntro: "Har space alag book hota hai, ek live calendar se.",
     exp: [

@@ -436,6 +436,8 @@ export const en = {
     eyebrow: "Dhanbad\u2019s Private Experience & Creator Destination",
     ctaVisit: "Visit the space free",
     trust: ["Private: only your group in the room", "Live availability, no double booking", "Time and price worked out for you", "Booking ID and QR ticket right away"],
+    // Stat blocks: every figure is read from the catalogue and settings, never typed in (price, number of bookable packages, advance %).
+    stats: ["Starting price per session. The exact price is shown before you pay.", "Packages you can book today, with live availability.", "Advance to confirm a slot. The rest is paid at the venue."],
     expTitle: "Three experiences. One booking system.",
     expIntro: "Each space is booked on its own, from one live calendar.",
     exp: [

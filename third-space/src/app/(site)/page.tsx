@@ -4,7 +4,6 @@ import { enquiryPurposes, isLegalGateOpen } from "@/config/site";
 import { bookablePackages, fromPrice, getPackage } from "@/config/packages";
 import Image from "next/image";
 import { GALLERY_SHOTS, SERVICE_PHOTOS } from "@/config/images";
-import { GlassShapes } from "@/components/glass-shapes";
 import { HeroMedia } from "@/components/hero-media";
 import { ModeServices, type ServiceItem } from "@/components/mode-services";
 import { durationText, priceLabel } from "@/lib/session";
@@ -13,7 +12,7 @@ import { getDict } from "@/lib/locale";
 import { faqItems } from "@/lib/faq";
 import { formatINR } from "@/lib/pricing";
 import { tl } from "@/i18n";
-import { Container, Faq, Section } from "@/components/ui";
+import { Container, Faq, Section, StatBlock } from "@/components/ui";
 import { JsonLd, faqLd } from "@/components/json-ld";
 import { CalendarIcon, CameraIcon, ClockIcon, LockIcon, MicIcon, ScreenIcon, ShieldIcon, UserIcon, WalletIcon } from "@/components/icons";
 import { CreatorScene, PodcastScene, RoomScene } from "@/components/illustrations";
@@ -147,6 +146,17 @@ export default async function Home() {
         </Container>
       </div>
 
+      {/* 2b. Stat blocks: oversized figures read from the catalogue and settings (never typed in); the advance one only shows when an advance is taken online. */}
+      <section className="py-6 sm:py-12" data-testid="stats" aria-label={h.stats[0]}>
+        <Container>
+          <div className="grid grid-cols-3 gap-4 sm:gap-8">
+            <StatBlock figure={from} label={h.stats[0]} />
+            <StatBlock figure={String(bookable.length)} label={h.stats[1]} />
+            {advancePercent > 0 && <StatBlock figure={`${advancePercent}%`} label={h.stats[2]} />}
+          </div>
+        </Container>
+      </section>
+
       {/* 3. Social proof right after the hero, only when real reviews exist. */}
       {reviews.length > 0 && (
         <section className="ts-band-light ts-section" id="testimonials">
@@ -174,11 +184,11 @@ export default async function Home() {
                 <x.Art className="h-full w-full object-cover" />
               </div>
             )}
-            <div className="ts-band-night relative flex flex-col justify-center gap-5 px-6 py-14 sm:px-12 lg:px-20">
-              <span className="ts-icon !bg-white/15 !text-white">
+            <div className="ts-band-light relative flex flex-col justify-center gap-5 px-6 py-14 sm:px-12 lg:px-20">
+              <span className="ts-icon">
                 <x.Icon className="h-7 w-7" />
               </span>
-              <p className="ts-eyebrow !text-faint">
+              <p className="ts-eyebrow">
                 Experience {x.n}
                 {x.soon && <span className="ml-2 rounded-md border border-line px-2 py-0.5 normal-case tracking-normal">{t.common.comingSoon}</span>}
               </p>
@@ -232,9 +242,8 @@ export default async function Home() {
         </ol>
       </Section>
 
-      {/* 8. Statement band: indigo, one large sentence and a white CTA. */}
-      <section className="ts-band-dark ts-section relative overflow-hidden" data-testid="statement-band">
-        <GlassShapes variant="band" />
+      {/* 8. Statement band (custom-offer block): lavender, one large sentence and one CTA. No shapes. */}
+      <section className="ts-band-lavender ts-section relative overflow-hidden" data-testid="statement-band">
         <Container className="relative">
           <p className="max-w-4xl text-[length:var(--fs-title)] leading-[1.12] tracking-[-0.025em]" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>
             {h.bandFrom.replace("{price}", from)}. <span>{h.bandLine}.</span>
@@ -256,7 +265,7 @@ export default async function Home() {
       </Section>
 
       {/* 10. Gallery. */}
-      <Section title={t.pages.galleryHome} id="gallery" className="ts-band-night">
+      <Section title={t.pages.galleryHome} id="gallery" className="ts-band-light">
         <GalleryShowcase t={t} compact />
         <GalleryGrid images={photos} limit={6} />
         <div className="mt-8 text-center">
@@ -271,7 +280,7 @@ export default async function Home() {
         <div className="relative min-h-[280px] overflow-hidden md:min-h-[520px]">
           <Image src={GALLERY_SHOTS[2].photo.src} alt={GALLERY_SHOTS[2].photo.alt} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
         </div>
-        <div className="ts-band-dark flex flex-col justify-center gap-4 px-6 py-14 sm:px-12 lg:px-20">
+        <div className="ts-band-light flex flex-col justify-center gap-4 px-6 py-14 sm:px-12 lg:px-20">
           <h2>{h.visitTitle}</h2>
           <p className="text-muted">{h.visitText}</p>
           <div className="flex flex-wrap gap-3">
@@ -318,7 +327,7 @@ export default async function Home() {
             {t.home.faqAccent} {t.home.faqRest}
           </h2>
           <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
-            <Faq items={faqs} open />
+            <Faq items={faqs} />
             <div className="ts-card h-fit p-7 lg:sticky lg:top-28">
               <p className="text-sm text-muted">{t.common.from}</p>
               <p className="text-[length:var(--fs-title)] text-accent" style={{ fontFamily: "var(--font-heading)", fontWeight: 800 }}>

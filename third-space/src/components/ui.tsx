@@ -1,4 +1,3 @@
-import { GlassShapes } from "./glass-shapes";
 import Link from "next/link";
 import type { Dict } from "@/i18n";
 import { tl } from "@/i18n";
@@ -30,8 +29,8 @@ export function Sparkle({ className = "" }: { className?: string }) {
 }
 
 /**
- * Inner-page title banner: an indigo band with a huge bold centred title,
- * short intro and floating glossy shapes. `art` is accepted for older callers and ignored.
+ * Inner-page title banner (Phase 2, podyx family): light canvas with a hairline under it, a small eyebrow,
+ * a large dark left-aligned title with tight tracking and a short intro. `art` is accepted for older callers and ignored.
  */
 export function PageHeader({
   title,
@@ -46,15 +45,24 @@ export function PageHeader({
   art?: React.ReactNode;
 }) {
   return (
-    <div className="ts-band-dark relative overflow-hidden">
-      <GlassShapes variant="band" />
-      <Container className="relative py-14 text-center sm:py-20">
-        {eyebrow && <p className="ts-eyebrow mb-4 justify-center">{eyebrow}</p>}
-        <h1 className="mx-auto max-w-5xl text-[clamp(2.5rem,7vw,5.5rem)] leading-[1] tracking-[-0.03em]">
+    <div className="ts-band-soft border-b border-line">
+      <Container className="py-12 sm:py-16">
+        {eyebrow && <p className="ts-eyebrow mb-4">{eyebrow}</p>}
+        <h1 className="max-w-4xl text-[length:var(--fs-display)] leading-[1.05] tracking-[-0.03em]">
           <TwoTone accent={accent} rest={title} />
         </h1>
-        {intro && <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">{intro}</p>}
+        {intro && <p className="mt-5 max-w-2xl text-lg text-muted">{intro}</p>}
       </Container>
+    </div>
+  );
+}
+
+/** Stat block: an oversized figure and a small label. The figure must come from real data (catalogue or settings), never typed in. */
+export function StatBlock({ figure, label }: { figure: string; label: string }) {
+  return (
+    <div className="ts-stat-block" data-testid="stat-block">
+      <p className="ts-stat-figure">{figure}</p>
+      <p className="ts-stat-label">{label}</p>
     </div>
   );
 }
@@ -178,7 +186,7 @@ export function Faq({ items, title, open = false }: { items: { q: string; a: str
         {items.map((f) => (
           <details key={f.q} className="ts-card group p-4">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-semibold">
-              {f.q}
+              <h3 className="font-sans text-base font-semibold leading-snug">{f.q}</h3>
               <span aria-hidden="true" className="text-accent transition group-open:rotate-45">+</span>
             </summary>
             <p className="mt-2 text-muted">{f.a}</p>
