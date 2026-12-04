@@ -46,3 +46,8 @@ Then: three variants, `npm run image-audit` on each, manual checklist, pick one.
 ## F. Negative list (append to every prompt)
 
 "no people, no faces, no hands, no readable text, no signs, no logos, no brand names, no film posters or titles, no red or neon red, no orange glow, no lens flare, no HDR halo, no watermark, no extra equipment."
+
+
+## G. Master prompt and expert audit
+
+The full ready-to-paste master prompt, slot blocks, negative list and acceptance gate are in `third-space/docs/IMAGE_MASTER_PROMPT.md`. The last full expert audit is `third-space/docs/IMAGE_EXPERT_AUDIT.md`. Use those as the baseline; update them after each accepted image.
