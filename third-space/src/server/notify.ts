@@ -2,7 +2,7 @@ import { paiseToInput as rupees } from "@/lib/money";
 import "server-only";
 import type { Booking } from "@prisma/client";
 import { getPackage } from "@/config/packages";
-import { contact, siteUrl } from "@/config/site";
+import { booking as bookingCfg, contact, siteUrl } from "@/config/site";
 import { db } from "@/server/db";
 import { istTimeLabel, toIstIso } from "@/server/slots/time";
 
@@ -31,7 +31,15 @@ export type NotifyKind =
   | "rescheduled"
   | "cancelled"
   | "recording_ready"
-  | "feedback_request";
+  | "feedback_request"
+  /** UPI: staff looked and the money is not in the account; slot released. */
+  | "upi_not_received"
+  /** UPI: nobody could verify the payment inside the window; slot released. */
+  | "upi_expired"
+  /** UPI: a manual refund was paid out by staff. */
+  | "refund_sent";
+
+export type MessageExtra = { link?: string; utr?: string; amount?: number; refundUtr?: string };
 
 function when(b: Booking) {
   const day = b.start.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -47,7 +55,7 @@ export function feedbackLink(b: Booking) {
   return `${siteUrl()}/feedback/${b.id}?t=${b.accessToken}`;
 }
 
-export function messageFor(kind: NotifyKind, b: Booking, extra: { link?: string } = {}) {
+export function messageFor(kind: NotifyKind, b: Booking, extra: MessageExtra = {}) {
   const pkg = getPackage(b.packageId)?.name.en ?? b.packageName ?? b.packageId;
   const link = extra.link ?? manageLink(b);
   const head = `THIRD SPACE: Hi ${b.guestName.split(" ")[0]},`;
@@ -68,7 +76,27 @@ export function messageFor(kind: NotifyKind, b: Booking, extra: { link?: string 
     reminder_24h: [head, `reminder: ${pkg} tomorrow, ${when(b)}. Please arrive 10 minutes early with a photo ID for every guest.`, `Details: ${link}`],
     reminder_2h: [head, `see you in about 2 hours: ${pkg}, ${when(b)}.`, contact.mapUrl ? `Directions: ${contact.mapUrl}` : ""],
     rescheduled: [head, `your booking ${b.id} is moved to ${when(b)}.`, `Details: ${link}`],
-    cancelled: [head, `your booking ${b.id} (${when(b)}) is cancelled.`, b.refundAmount ? `Refund: Rs ${rupees(b.refundAmount)}, processed to your original payment method.` : "", `Details: ${link}`],
+    cancelled: [
+      head,
+      `your booking ${b.id} (${when(b)}) is cancelled.`,
+      b.refundAmount
+        ? b.paymentProvider === "upi"
+          ? `Refund: Rs ${rupees(b.refundAmount)}. UPI refunds are sent by our team by hand, not automatically. We will send it within ${bookingCfg.manualRefundDays} days to the UPI ID you tell us: reply on WhatsApp ${contact.whatsapp} with it.`
+          : `Refund: Rs ${rupees(b.refundAmount)}, processed to your original payment method.`
+        : "",
+      `Details: ${link}`,
+    ],
+    upi_not_received: [
+      head,
+      `we checked our account and could not find your UPI payment${extra.amount ? ` of Rs ${rupees(extra.amount)}` : ""} for booking ${b.id}${extra.utr ? ` (transaction ID ${extra.utr})` : ""}. The slot (${when(b)}) is released and the booking is cancelled.`,
+      `If you did pay, please message us on WhatsApp ${contact.whatsapp} or call ${contact.phone} with a screenshot of the payment and we will check again and sort it out.`,
+    ],
+    upi_expired: [
+      head,
+      `we could not confirm your UPI payment for booking ${b.id} within ${bookingCfg.upiVerifyHours} hours, so the slot (${when(b)}) is released and the booking is cancelled.`,
+      `If money left your account${extra.utr ? ` (transaction ID ${extra.utr})` : ""}, message us on WhatsApp ${contact.whatsapp} or call ${contact.phone} and we will check it and either rebook you or refund you.`,
+    ],
+    refund_sent: [head, `we sent your refund of Rs ${rupees(extra.amount ?? b.refundAmount ?? 0)} for booking ${b.id} by UPI${extra.refundUtr ? ` (reference ${extra.refundUtr})` : ""}. Banks can take a little time to show it.`],
     recording_ready: [head, `your recording from ${when(b)} is ready. Download it here (private link): ${link}`],
     feedback_request: [head, "thank you for visiting THIRD SPACE. How was it? Rate your visit in one minute:", feedbackLink(b)],
   };
@@ -119,6 +147,11 @@ const SUBJECTS: Record<string, string> = {
   cancelled: "Booking cancelled",
   recording_ready: "Your recording is ready",
   feedback_request: "How was your visit?",
+  upi_not_received: "We could not find your UPI payment",
+  upi_expired: "Your UPI payment could not be confirmed in time",
+  refund_sent: "Your refund was sent",
+  staff_upi_alert: "UPI payment waiting too long to be checked",
+  staff_upi_released: "UPI booking released: payment not verified in time",
 };
 
 /** Try to deliver one outbox row now. */
@@ -131,10 +164,10 @@ export async function deliver(id: string) {
 }
 
 /** Queue WhatsApp + email for a booking event and try to send them at once. */
-export async function notifyBooking(bookingId: string, kind: NotifyKind, opts: { sendAfter?: Date; link?: string } = {}) {
+export async function notifyBooking(bookingId: string, kind: NotifyKind, opts: { sendAfter?: Date } & MessageExtra = {}) {
   const b = await db.booking.findUnique({ where: { id: bookingId } });
   if (!b) return;
-  const body = messageFor(kind, b, { link: opts.link });
+  const body = messageFor(kind, b, { link: opts.link, utr: opts.utr, amount: opts.amount, refundUtr: opts.refundUtr });
   const sendAfter = opts.sendAfter ?? new Date();
   const rows = await db.$transaction([
     db.notification.create({ data: { bookingId, kind, channel: "whatsapp", to: b.guestPhone, body, sendAfter } }),
@@ -146,6 +179,15 @@ export async function notifyBooking(bookingId: string, kind: NotifyKind, opts: {
 /** Account email that is not about a booking (password reset). Queued in the outbox, sent if email is configured. */
 export async function queueAccountEmail(to: string, kind: "password_reset", body: string) {
   const row = await db.notification.create({ data: { kind, channel: "email", to, body } });
+  await deliver(row.id).catch(() => undefined);
+}
+
+/**
+ * Alert for the venue team (email to the business address; also shown in /admin). Written to the outbox like every message, so it is
+ * never lost: it goes out when an email provider is connected, and is visible under Messages until then.
+ */
+export async function notifyStaff(kind: "staff_upi_alert" | "staff_upi_released", body: string, bookingId?: string) {
+  const row = await db.notification.create({ data: { kind, channel: "email", to: contact.email, body: `THIRD SPACE staff alert:\n${body}`, bookingId } });
   await deliver(row.id).catch(() => undefined);
 }
 

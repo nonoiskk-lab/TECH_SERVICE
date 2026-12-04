@@ -9,6 +9,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getPackage } from "@/config/packages";
 import { db } from "@/server/db";
+import { cleanUtr, isValidUtr } from "@/lib/upi";
+import { MANUAL_PENDING } from "@/server/manual-refund";
+import { releaseUpiBooking } from "@/server/upi-release";
 import { audit } from "@/server/audit";
 import { invalidateCatalog } from "@/server/catalog";
 import { confirmPayment, createBooking, holds, SlotTakenError } from "@/server/slots";
@@ -390,7 +393,8 @@ export async function manualConfirmAction(_: ActionState, f: FormData): Promise<
 
 /**
  * UPI mode: staff have seen the guest's transaction in the bank or UPI app and the amount matches. Confirms the booking through the same
- * code path as every other payment (amount check, row lock, advance recorded once).
+ * code path as every other payment (`confirmPayment`: amount check, row lock, advance recorded once, hold deleted). This is the ONLY
+ * place a UPI booking becomes confirmed, and it needs a signed-in staff member with the payments role.
  */
 export async function confirmUpiPaymentAction(_: ActionState, f: FormData): Promise<ActionState> {
   const who = await guard("payments");
@@ -399,25 +403,26 @@ export async function confirmUpiPaymentAction(_: ActionState, f: FormData): Prom
   if (!pay || !pay.orderId) return { error: "No UPI payment is waiting to be checked for this booking." };
   const r = await confirmPayment(pay.orderId, pay.paymentId ?? undefined, `staff:${who}`, { amount: pay.amount, currency: "INR" });
   if (r.state === "unknown_order" || r.state === "amount_mismatch") return { error: "The amount does not match what was asked for. Use Confirm manually on the booking page if a different amount arrived." };
-  if (r.fresh) await notifyBooking(r.bookingId, r.state === "confirmed" ? "payment_received" : "payment_issue");
-  await audit(null, who, "payment.upi_verified", "Booking", id, { orderId: pay.orderId, utr: (pay.paymentId ?? "").replace(/^upi:/, "") });
-  return done(["/admin/payments", `/admin/bookings/${id}`], r.state === "refund_pending" ? "The slot had already been released, so the booking is marked for refund." : "Payment confirmed. The booking is confirmed.");
+  if (r.fresh) {
+    await audit(null, who, "payment.upi_verified", "Booking", id, { orderId: pay.orderId, utr: (pay.paymentId ?? "").replace(/^upi:/, ""), amount: pay.amount, outcome: r.state });
+    if (r.state === "confirmed") {
+      await notifyBooking(r.bookingId, "booking_confirmed");
+      await notifyBooking(r.bookingId, "payment_received");
+    } else {
+      await notifyBooking(r.bookingId, "payment_issue");
+    }
+  }
+  return done(["/admin/payments", `/admin/bookings/${id}`], r.state === "refund_pending" ? "The slot had already been released, so the booking is marked for refund." : "Payment confirmed. The booking is confirmed and the guest is being told.");
 }
 
-/** UPI mode: the money did not arrive (or the transaction ID was wrong). Releases the slot. */
+/** UPI mode: the money did not arrive (or the transaction ID was wrong). Releases the slot and tells the guest how to reach us. */
 export async function rejectUpiPaymentAction(_: ActionState, f: FormData): Promise<ActionState> {
   const who = await guard("payments");
   const id = str(f, "bookingId");
-  const b = await db.booking.findUnique({ where: { id } });
-  const pay = await db.payment.findFirst({ where: { bookingId: id, provider: "upi", kind: { not: "refund" }, status: "pending" } });
-  if (!b || b.status !== "pending_payment" || !pay) return { error: "No UPI payment is waiting to be checked for this booking." };
-  await db.$transaction([
-    db.payment.update({ where: { id: pay.id }, data: { status: "failed", note: `Not received (checked by ${who})` } }),
-    db.booking.update({ where: { id }, data: { status: "cancelled", cancelledAt: new Date(), cancelReason: "UPI payment not received", holdId: null } }),
-    db.hold.deleteMany({ where: { id: b.holdId ?? "" } }),
-  ]);
-  await audit(null, who, "payment.upi_rejected", "Booking", id, { utr: (pay.paymentId ?? "").replace(/^upi:/, "") });
-  return done(["/admin/payments", `/admin/bookings/${id}`], "Marked as not received. The slot is free again.");
+  const r = await releaseUpiBooking(id, { actor: who, paymentNote: `Not received (checked by ${who})`, cancelReason: "UPI payment not received", auditAction: "payment.upi_rejected" });
+  if (!r.released) return { error: "No UPI payment is waiting to be checked for this booking." };
+  await notifyBooking(id, "upi_not_received", { utr: r.utr, amount: r.amount });
+  return done(["/admin/payments", `/admin/bookings/${id}`], "Marked as not received. The slot is free again and the guest is told how to reach us.");
 }
 
 export async function recordPaymentAction(_: ActionState, f: FormData): Promise<ActionState> {
@@ -464,13 +469,26 @@ export async function markRefundedAction(_: ActionState, f: FormData): Promise<A
   const id = str(f, "bookingId");
   const b = await db.booking.findUnique({ where: { id } });
   if (!b || b.status !== "refund_pending") return { error: "Only bookings with a pending refund." };
-  const ref = str(f, "reference");
-  if (ref.length < 3) return { error: "Enter the refund reference from Razorpay or the bank." };
-  await db.$transaction([
-    db.payment.create({ data: { bookingId: id, provider: b.paymentProvider ?? "manual", kind: "refund", refundId: `manual:${ref}`, amount: b.refundAmount ?? 0, status: "refunded", note: ref } }),
-    db.booking.update({ where: { id }, data: { status: "refunded" } }),
-  ]);
-  await audit(null, who, "refund.recorded", "Booking", id, { reference: ref, amount: b.refundAmount });
+  const ref = cleanUtr(str(f, "reference"));
+  const manualUpi = await db.payment.findUnique({ where: { refundId: `${MANUAL_PENDING}:${id}` } });
+  // A UPI refund is proven by the transaction ID of the money staff sent: it must look like one.
+  if (manualUpi ? !isValidUtr(ref) : ref.length < 3) return { error: manualUpi ? "Enter the UPI transaction ID of the refund you sent (12 digits or letters)." : "Enter the refund reference from Razorpay or the bank." };
+  try {
+    await db.$transaction(async (tx) => {
+      if (manualUpi) {
+        const done_ = await tx.payment.updateMany({ where: { id: manualUpi.id, status: MANUAL_PENDING }, data: { status: "refunded", refundId: `manual:${ref}`, note: `Refund sent by ${who}, UTR ${ref}` } });
+        if (done_.count !== 1) throw new Error("ALREADY_PAID");
+      } else {
+        await tx.payment.create({ data: { bookingId: id, provider: b.paymentProvider ?? "manual", kind: "refund", refundId: `manual:${ref}`, amount: b.refundAmount ?? 0, status: "refunded", note: ref } });
+      }
+      await tx.booking.update({ where: { id }, data: { status: "refunded" } });
+      await audit(tx, who, "refund.recorded", "Booking", id, { reference: ref, amount: manualUpi?.amount ?? b.refundAmount, manual: !!manualUpi });
+    });
+  } catch (e) {
+    if ((e as Error).message === "ALREADY_PAID" || (e as { code?: string }).code === "P2002") return { error: "This refund (or this transaction ID) is already recorded." };
+    throw e;
+  }
+  if (manualUpi) await notifyBooking(id, "refund_sent", { amount: manualUpi.amount, refundUtr: ref });
   return done([`/admin/bookings/${id}`, "/admin/payments"], "Marked refunded.");
 }
 

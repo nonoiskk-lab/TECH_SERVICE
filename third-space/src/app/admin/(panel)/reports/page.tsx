@@ -3,15 +3,29 @@ import { requireRole } from "@/server/admin/auth";
 import { dashboardMetrics } from "@/server/admin/metrics";
 import { formatINR } from "@/lib/pricing";
 import { toIstIso } from "@/server/slots/time";
-import { Card, H1 } from "@/components/admin/ui";
+import { Card, H1, minutesAgo } from "@/components/admin/ui";
 
 export default async function ReportsPage() {
   await requireRole("reports");
-  const [m, pays, bookings] = await Promise.all([
+  const since = minutesAgo(30 * 24 * 60);
+  const [m, pays, bookings, upiEvents, upiWaiting] = await Promise.all([
     dashboardMetrics(),
     db.payment.findMany({ where: { status: { in: ["captured", "refunded"] } }, include: { booking: { select: { packageName: true, packageId: true, resource: true } } } }),
     db.booking.findMany({ select: { status: true, packageName: true, packageId: true, resource: true, createdAt: true } }),
+    db.auditLog.findMany({ where: { at: { gte: since }, action: { in: ["payment.upi_proof_submitted", "payment.upi_verified", "payment.upi_rejected", "payment.upi_expired_unverified"] } }, orderBy: { at: "desc" } }),
+    db.payment.aggregate({ where: { provider: "upi", kind: { not: "refund" }, status: "pending", booking: { status: "pending_payment" } }, _sum: { amount: true }, _count: true }),
   ]);
+  // UPI by day (IST): what guests said they paid, what staff confirmed, what was refused or timed out. Nothing here is matched to a bank statement.
+  const upiByDay = new Map<string, { submitted: number; confirmed: number; refused: number }>();
+  for (const e of upiEvents) {
+    const day = toIstIso(e.at).slice(0, 10);
+    const d = upiByDay.get(day) ?? { submitted: 0, confirmed: 0, refused: 0 };
+    const amount = Number((e.details as { amount?: number } | null)?.amount ?? 0);
+    if (e.action === "payment.upi_proof_submitted") d.submitted += amount;
+    else if (e.action === "payment.upi_verified") d.confirmed += amount;
+    else d.refused += amount;
+    upiByDay.set(day, d);
+  }
   const byMonth = new Map<string, { gross: number; refunds: number }>();
   const byPackage = new Map<string, number>();
   for (const p of pays) {
@@ -82,6 +96,39 @@ export default async function ReportsPage() {
             ))}
             {byPackage.size === 0 && <li className="text-muted">No payments yet.</li>}
           </ul>
+        </Card>
+        <Card title="UPI: submitted by guests vs confirmed by staff (last 30 days)" testId="upi-daily">
+          <p className="mb-2 text-sm text-muted">
+            &ldquo;Submitted&rdquo; is what guests said they paid (a transaction ID was sent). &ldquo;Confirmed&rdquo; is only what a staff member ticked as received. Compare the
+            confirmed figure with your bank or UPI app statement. Waiting now: <strong data-testid="upi-waiting-now">{formatINR(upiWaiting._sum.amount ?? 0)}</strong> ({upiWaiting._count} payments).
+          </p>
+          <table className="w-full text-sm">
+            <thead className="text-faint">
+              <tr>
+                <th className="py-1 text-left">Day</th>
+                <th className="py-1 text-right">Submitted</th>
+                <th className="py-1 text-right">Confirmed</th>
+                <th className="py-1 text-right">Refused or timed out</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...upiByDay.entries()].sort().reverse().map(([day, d]) => (
+                <tr key={day} className="border-t border-line/60" data-testid="upi-daily-row">
+                  <td className="py-1">{day}</td>
+                  <td className="py-1 text-right">{formatINR(d.submitted)}</td>
+                  <td className="py-1 text-right font-semibold">{formatINR(d.confirmed)}</td>
+                  <td className="py-1 text-right">{formatINR(d.refused)}</td>
+                </tr>
+              ))}
+              {upiByDay.size === 0 && (
+                <tr>
+                  <td colSpan={4} className="py-2 text-muted">
+                    No UPI activity yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </Card>
         <Card title="Utilisation, next 7 days">
           <p className="text-sm">Private Theatre: {m.theatreUtil}% · Studio: {m.studioUtil}% of open hours booked.</p>

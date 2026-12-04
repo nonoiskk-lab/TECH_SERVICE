@@ -159,7 +159,7 @@ export default async function BookingDetail({ params }: PageProps<"/admin/bookin
           {b.status === "refund_pending" && can(me.role, "payments") && (
             <ActionForm action={markRefundedAction} submit="Mark refund paid" className="mt-3 flex flex-wrap items-end gap-2" testId="mark-refunded">
               <input type="hidden" name="bookingId" value={b.id} />
-              <p className="w-full text-sm text-danger">Refund due: {formatINR(b.refundAmount ?? b.advancePaid)}. Pay it in Razorpay (or by bank), then record the reference.</p>
+              <p className="w-full text-sm text-danger">Refund due: {formatINR(b.refundAmount ?? b.advancePaid)}. {b.paymentProvider === "upi" ? `Send it by UPI to ${b.guestName} (${b.guestPhone}), then enter your own UPI transaction ID.` : "Pay it in Razorpay (or by bank), then record the reference."}</p>
               <Field label="Refund reference">
                 <input name="reference" className="ts-input w-56" />
               </Field>

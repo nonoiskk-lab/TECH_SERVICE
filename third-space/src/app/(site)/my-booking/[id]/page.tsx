@@ -54,7 +54,7 @@ export default async function ManageBooking({ params, searchParams }: PageProps<
         {typeof sp.cancelled === "string" && (
           <p role="status" className="ts-card mb-5 p-4 text-sm" data-testid="cancel-done">
             {m.cancelDone}{" "}
-            {Number(sp.cancelled) > 0 && m.refundDone.replace("{amount}", formatINR(Number(sp.cancelled)))}
+            {Number(sp.cancelled) > 0 && (b.paymentProvider === "upi" ? m.refundDoneUpi : m.refundDone).replace("{amount}", formatINR(Number(sp.cancelled))).replace("{days}", String(rules.manualRefundDays))}
           </p>
         )}
         <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">

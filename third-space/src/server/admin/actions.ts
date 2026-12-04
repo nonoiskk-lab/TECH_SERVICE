@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { audit } from "@/server/audit";
+import { openManualRefund } from "@/server/manual-refund";
 import { notifyBooking } from "@/server/notify";
 import { checkPassword, endSession, requireStaff, startSession, verifyPassword, type Role } from "./auth";
 import { clientKey, rateLimit } from "@/server/rate-limit";
@@ -104,14 +105,25 @@ export async function cancelAction(_: ActionState, f: FormData): Promise<ActionS
   if (reason.length < 3) return { error: "Write a short reason." };
   if (refund < 0 || refund > b.advancePaid) return { error: `Refund must be between ₹0 and ${formatINR(b.advancePaid)}.` };
   const status = refund > 0 ? "refund_pending" : "cancelled";
-  await db.booking.update({ where: { id }, data: { status, cancelledAt: new Date(), cancelReason: reason, refundAmount: refund, holdId: null } });
-  await db.hold.deleteMany({ where: { id: b.holdId ?? "" } });
+  await db.$transaction(async (tx) => {
+    await tx.booking.update({ where: { id }, data: { status, cancelledAt: new Date(), cancelReason: reason, refundAmount: refund, holdId: null } });
+    await tx.hold.deleteMany({ where: { id: b.holdId ?? "" } });
+    await tx.payment.updateMany({ where: { bookingId: id, provider: "upi", kind: { not: "refund" }, status: { in: ["created", "pending"] } }, data: { status: "failed", note: `Booking cancelled by ${who} before the payment was verified` } });
+    await openManualRefund(tx, b, refund);
+  });
   // Credits spent on this booking go back to the plan (once).
   const restored = await db.$transaction((tx) => restoreForBooking(tx, id, who));
   await audit(null, who, "booking.cancelled", "Booking", id, { reason, refundAmount: refund, suggested: str(f, "suggested"), creditsRestored: restored });
   await notifyBooking(id, "cancelled");
   refresh(id);
-  return { ok: refund > 0 ? `Cancelled. Refund ${formatINR(refund)} is pending: pay it in Razorpay, then mark it refunded.` : "Cancelled." };
+  return {
+    ok:
+      refund > 0
+        ? b.paymentProvider === "upi"
+          ? `Cancelled. Refund ${formatINR(refund)} is listed under Payments > Refunds to pay out. Send it by UPI, then record your transaction ID there.`
+          : `Cancelled. Refund ${formatINR(refund)} is pending: pay it in Razorpay, then mark it refunded.`
+        : "Cancelled.",
+  };
 }
 
 /** Stop a session for a rule breach (policy sections 7 and 8). Always opens an incident. */

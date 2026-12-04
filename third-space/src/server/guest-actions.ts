@@ -7,6 +7,7 @@ import { audit } from "@/server/audit";
 import { notifyBooking } from "@/server/notify";
 import { clientKey, rateLimit } from "@/server/rate-limit";
 import { refundFor } from "@/lib/pricing";
+import { openManualRefund } from "@/server/manual-refund";
 import { ensureCatalog } from "@/server/catalog";
 import { guestRescheduleBlock, moveBooking } from "@/server/reschedule";
 
@@ -35,12 +36,17 @@ export async function guestCancelAction(_: GuestState, f: FormData): Promise<Gue
   if (!b || b.accessToken !== token) return { error: "Not allowed." };
   if (!["confirmed", "pending_payment"].includes(b.status) || b.start <= new Date()) return { error: "This booking can no longer be cancelled online. Message us on WhatsApp." };
   if (f.get("confirm") !== "on") return { error: "Tick the box to confirm." };
+  // UPI: if the guest already sent a transaction ID, staff are checking real money. It must not vanish by an online cancel.
+  const upiChecking = await db.payment.count({ where: { bookingId: id, provider: "upi", kind: { not: "refund" }, status: "pending" } });
+  if (b.status === "pending_payment" && upiChecking > 0) return { error: "We are checking your UPI payment, so this cannot be cancelled online right now. Message us on WhatsApp and we will sort it out." };
   const hoursBefore = (b.start.getTime() - Date.now()) / 3600_000;
   const refund = refundFor(b.advancePaid, hoursBefore);
-  await db.$transaction([
-    db.booking.update({ where: { id }, data: { status: refund > 0 ? "refund_pending" : "cancelled", cancelledAt: new Date(), cancelReason: "Cancelled by guest online", refundAmount: refund, holdId: null } }),
-    db.hold.deleteMany({ where: { id: b.holdId ?? "" } }),
-  ]);
+  await db.$transaction(async (tx) => {
+    await tx.booking.update({ where: { id }, data: { status: refund > 0 ? "refund_pending" : "cancelled", cancelledAt: new Date(), cancelReason: "Cancelled by guest online", refundAmount: refund, holdId: null } });
+    await tx.hold.deleteMany({ where: { id: b.holdId ?? "" } });
+    await tx.payment.updateMany({ where: { bookingId: id, provider: "upi", kind: { not: "refund" }, status: "created" }, data: { status: "failed", note: "Booking cancelled before any payment was sent" } });
+    await openManualRefund(tx, b, refund);
+  });
   // ASSUMPTION (editable later): credits spent on this booking go back when the guest cancels 24h or more before start.
   const restored = hoursBefore >= 24 ? await db.$transaction((tx) => restoreForBooking(tx, id, "guest")) : 0;
   await audit(null, "guest", "booking.cancelled_by_guest", "Booking", id, { hoursBefore: Math.round(hoursBefore), refund, creditsRestored: restored });

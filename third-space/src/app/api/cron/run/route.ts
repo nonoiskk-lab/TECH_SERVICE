@@ -3,7 +3,10 @@ import { reconcilePayments } from "@/server/reconcile";
 import { expireMembership } from "@/server/credits";
 import { db } from "@/server/db";
 import { audit } from "@/server/audit";
-import { deliver, notifyBooking } from "@/server/notify";
+import { deliver, notifyBooking, notifyStaff } from "@/server/notify";
+import { releaseUpiBooking } from "@/server/upi-release";
+import { booking as bookingCfg } from "@/config/site";
+import { paiseToInput as rupees } from "@/lib/money";
 import { ensureCatalog } from "@/server/catalog";
 
 /**
@@ -29,6 +32,28 @@ async function run() {
   for (const b of pending) {
     const hold = b.holdId ? await db.hold.findUnique({ where: { id: b.holdId } }) : null;
     const ageMin = (now.getTime() - b.createdAt.getTime()) / 60_000;
+    // UPI payment the guest says they sent: staff must decide inside upiVerifyHours. Never confirmed here, only released or flagged.
+    const upiChecking = await db.payment.findFirst({ where: { bookingId: b.id, provider: "upi", kind: { not: "refund" }, status: "pending" } });
+    if (upiChecking) {
+      if (!hold || hold.expiresAt <= now) {
+        const r = await releaseUpiBooking(b.id, {
+          actor: "system",
+          paymentNote: `Not verified within ${bookingCfg.upiVerifyHours} hours, released by the scheduled job`,
+          cancelReason: `UPI payment not verified within ${bookingCfg.upiVerifyHours} hours`,
+          auditAction: "payment.upi_expired_unverified",
+        });
+        if (r.released) {
+          await notifyBooking(b.id, "upi_expired", { utr: r.utr, amount: r.amount });
+          await notifyStaff("staff_upi_released", `Booking ${b.id} (${b.guestName}, ${b.guestPhone}) was released because nobody verified its UPI payment of Rs ${rupees(r.amount)} (transaction ID ${r.utr}) within ${bookingCfg.upiVerifyHours} hours. The guest was told to contact us. If the money did arrive, rebook the guest or refund them.`, b.id);
+          report.upiReleased = (report.upiReleased ?? 0) + 1;
+        }
+      } else if (now.getTime() - upiChecking.updatedAt.getTime() > (bookingCfg.upiVerifyHours * 3600_000) / 2 && !(await db.auditLog.findFirst({ where: { entity: "Booking", entityId: b.id, action: "payment.upi_staff_alerted" } }))) {
+        await notifyStaff("staff_upi_alert", `Booking ${b.id} (${b.guestName}, ${b.guestPhone}) has a UPI payment of Rs ${rupees(upiChecking.amount)} waiting to be checked for more than half of the ${bookingCfg.upiVerifyHours}-hour window. The slot is released at ${hold.expiresAt.toISOString()} if nobody decides. Open Admin > Payments > To verify.`, b.id);
+        await audit(null, "system", "payment.upi_staff_alerted", "Booking", b.id, { waitingSince: upiChecking.updatedAt });
+        report.upiAlerts = (report.upiAlerts ?? 0) + 1;
+      }
+      continue;
+    }
     if (hold && hold.expiresAt > now) {
       if (ageMin > 5 && !(await db.notification.findFirst({ where: { bookingId: b.id, kind: "payment_pending" } }))) await notifyBooking(b.id, "payment_pending");
       continue;

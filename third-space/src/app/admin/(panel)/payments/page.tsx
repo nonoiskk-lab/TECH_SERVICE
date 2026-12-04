@@ -4,7 +4,8 @@ import { requireRole } from "@/server/admin/auth";
 import { formatINR } from "@/lib/pricing";
 import { Card, fmtDateTime, H1, minutesAgo, Status } from "@/components/admin/ui";
 import { ActionForm } from "@/components/admin/action-form";
-import { confirmUpiPaymentAction, rejectUpiPaymentAction } from "@/server/admin/manage";
+import { confirmUpiPaymentAction, markRefundedAction, rejectUpiPaymentAction } from "@/server/admin/manage";
+import { TimeLeft } from "@/components/admin/time-left";
 
 export default async function PaymentsPage({ searchParams }: PageProps<"/admin/payments">) {
   await requireRole("payments");
@@ -12,11 +13,13 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
   const status = typeof sp.status === "string" ? sp.status : "";
   const upiQueue = await db.payment.findMany({
     where: { provider: "upi", status: "pending", booking: { status: "pending_payment" } },
-    include: { booking: { select: { id: true, guestName: true, guestPhone: true, start: true, holdId: true } } },
+    include: { booking: { select: { id: true, guestName: true, guestPhone: true, guestEmail: true, start: true, holdId: true } } },
     orderBy: { updatedAt: "asc" },
   });
   const holds = await db.hold.findMany({ where: { id: { in: upiQueue.map((p) => p.booking.holdId ?? "") } }, select: { id: true, expiresAt: true } });
   const holdEnds = new Map(holds.map((h) => [h.id, h.expiresAt]));
+  // Most urgent first: the slot whose hold runs out soonest.
+  upiQueue.sort((a, b) => (holdEnds.get(a.booking.holdId ?? "")?.getTime() ?? Infinity) - (holdEnds.get(b.booking.holdId ?? "")?.getTime() ?? Infinity));
   const [rows, refundsDue, stale] = await Promise.all([
     db.payment.findMany({ where: status ? { status } : {}, orderBy: { createdAt: "desc" }, take: 300 }),
     db.booking.findMany({ where: { status: "refund_pending" }, orderBy: { cancelledAt: "desc" } }),
@@ -33,7 +36,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
       </div>
       {(upiQueue.length > 0 || process.env.PAYMENTS_MODE === "upi") && (
         <div className="mb-4" id="upi">
-          <Card title={`UPI payments to check (${upiQueue.length})`} testId="upi-queue">
+          <Card title={`To verify (${upiQueue.length})`} testId="upi-queue">
             <p className="mb-3 text-sm text-muted">
               The guest says they paid and gave the UPI transaction ID. Open your bank or UPI app, find that transaction, and check the amount. Confirm only
               when the money is in the account. If it is not there, press Not received and the slot is freed.
@@ -50,15 +53,21 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
                       </Link>{" "}
                       · {p.booking.guestName} · {p.booking.guestPhone}
                       <br />
-                      Expected <strong>{formatINR(p.amount)}</strong> · UTR <strong data-testid="upi-row-utr">{(p.paymentId ?? "").replace(/^upi:/, "")}</strong>
+                      Expected <strong data-testid="upi-row-amount">{formatINR(p.amount)}</strong> · UTR <strong data-testid="upi-row-utr">{(p.paymentId ?? "").replace(/^upi:/, "")}</strong>
                       <br />
                       <span className="text-muted">
-                        Sent {fmtDateTime(p.updatedAt)}
-                        {p.booking.holdId && holdEnds.get(p.booking.holdId) ? ` · slot held until ${fmtDateTime(holdEnds.get(p.booking.holdId)!)}` : ""}
+                        Submitted {fmtDateTime(p.updatedAt)}
+                        {p.booking.holdId && holdEnds.get(p.booking.holdId) ? " · " : ""}
                       </span>
+                      {p.booking.holdId && holdEnds.get(p.booking.holdId) && (
+                        <>
+                          <span data-testid="upi-row-deadline"><TimeLeft until={holdEnds.get(p.booking.holdId)!.toISOString()} /></span>
+                          <span className="text-muted"> (slot released at {fmtDateTime(holdEnds.get(p.booking.holdId)!)})</span>
+                        </>
+                      )}
                     </span>
                     <span className="flex flex-wrap gap-2">
-                      <ActionForm action={confirmUpiPaymentAction} submit="Money received: confirm" className="space-y-0" testId="upi-confirm">
+                      <ActionForm action={confirmUpiPaymentAction} submit="Money received" className="space-y-0" testId="upi-confirm">
                         <input type="hidden" name="bookingId" value={p.booking.id} />
                       </ActionForm>
                       <ActionForm action={rejectUpiPaymentAction} submit="Not received" danger className="space-y-0" testId="upi-reject">
@@ -102,23 +111,41 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
           </ul>
         </Card>
         <div className="space-y-4">
-          <Card title="Refunds to pay" testId="refunds-due">
+          <Card title="Refunds to pay out" testId="refunds-due">
             {refundsDue.length === 0 && <p className="text-sm text-muted">None.</p>}
-            <ul className="space-y-1 text-sm">
-              {refundsDue.map((b) => (
-                <li key={b.id}>
-                  <Link href={`/admin/bookings/${b.id}`} className="underline">
-                    {b.id}
-                  </Link>{" "}
-                  · {formatINR(b.refundAmount ?? b.advancePaid)} · {b.cancelReason}
-                </li>
-              ))}
+            <p className="mb-2 text-sm text-muted">UPI refunds are sent by hand. Send the money from your UPI app, then type your own transaction ID for that refund.</p>
+            <ul className="divide-y divide-line/60 text-sm">
+              {refundsDue.map((b) => {
+                const manual = b.paymentProvider === "upi";
+                return (
+                  <li key={b.id} className="space-y-1 py-3" data-testid="refund-row">
+                    <Link href={`/admin/bookings/${b.id}`} className="font-semibold underline">
+                      {b.id}
+                    </Link>{" "}
+                    · <strong data-testid="refund-amount">{formatINR(b.refundAmount ?? b.advancePaid)}</strong> · {b.cancelReason}
+                    <br />
+                    <span data-testid="refund-contact">
+                      {b.guestName} · {b.guestPhone} · {b.guestEmail}
+                    </span>
+                    {manual && (
+                      <ActionForm action={markRefundedAction} submit="Mark refund paid" className="mt-2 flex flex-wrap items-end gap-2" testId="refund-mark-paid">
+                        <input type="hidden" name="bookingId" value={b.id} />
+                        <label className="text-sm">
+                          Your UPI transaction ID for this refund
+                          <input name="reference" className="ts-input mt-1 w-56" autoComplete="off" data-testid="refund-utr" />
+                        </label>
+                      </ActionForm>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </Card>
           <Card title="Reconciliation">
             <p className="text-sm text-muted">
               Orders created more than 30 minutes ago and never paid: <strong>{stale}</strong>. They are released by the scheduled job. Compare captured
-              payments here with the Razorpay settlement report each week (export CSV).
+              payments here with your bank or UPI app statement each week (export CSV). In UPI mode nothing is matched by a gateway: staff confirmation is the
+              only check.
             </p>
           </Card>
         </div>
