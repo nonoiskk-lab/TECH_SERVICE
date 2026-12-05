@@ -94,3 +94,6 @@ The dev-branch preview had `SITE_MODE=booking` (Vercel, Preview, branch `claude/
 
 ## Top strip removed (5 Dec 2026, owner request)
 The strip above the header ("Your Voice. Your Space. Your Story. Dhanbad's Private Experience & Creator Destination. Visit the space free →") is gone from every page: `top-strip.tsx` and its `.ts-strip*` CSS deleted. Nothing else changed; the hero still carries the brand line. `e2e/header-nav.spec.ts` now checks that no strip is rendered and the header starts at the top of the page.
+
+## Production deploy (5 Dec 2026, owner said "haan")
+Commit d98ec73 deployed to production (`dpl_DNrCpPjT4dAxwBNJcRMg64PAQPAU`), alias https://third-space-gamma.vercel.app. Previous production was ae108e9 (`dpl_5AWUj4SZmGy1izrb6eMrbw844KKC`, kept as the rollback). No production environment variable was changed: payments stay pay-at-venue (PAYMENTS_MODE not set), Legal Gate closed, SITE_MODE not set (full site). No new database migrations between the two commits. Checked after deploy: `/`, `/features`, `/book` return 200 with the new header and no top strip; no runtime errors reported.
