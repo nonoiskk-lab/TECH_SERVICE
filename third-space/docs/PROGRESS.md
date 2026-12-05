@@ -1,0 +1,99 @@
+# PROGRESS (live-business brief)
+
+Updated: 4 Dec 2026. Branch `claude/intelligent-ride-aojomq` (PR #11). Production: https://third-space-gamma.vercel.app (still on the older commit `ae108e9`, pay-at-venue). Nothing in this file has been set or switched on production.
+
+## Current phase
+
+**Phase 0, P0-1: collect the advance by UPI only** (P0-5, the Razorpay webhook, is deferred on purpose: `src/app/api/webhooks/razorpay/route.ts` and its tests are untouched). Razorpay code stays in the repository and is off.
+
+## Done (on the preview branch, all gates green)
+
+| Item | Where | Proof |
+|---|---|---|
+| Silent-fallback trap closed | `src/lib/env-check.ts`, `src/instrumentation.ts`, /admin red/green rows | `tests/env-check.test.ts` (9); a real `next start` with `PAYMENTS_MODE=upi` and a bad UPI ID exits at boot naming `THIRD_SPACE_UPI_ID` and the masked value |
+| /admin go-live checklist (P0-6 start) | `/admin` | rows for payments mode, UPI, Razorpay keys, webhook ("Not required in UPI mode"), cron secret, WhatsApp, email, OTP, SITE_URL; red banner if setup would stop the boot; red banner if the site is pay-at-venue while paid packages are bookable |
+| Guest UPI screen | `src/components/upi-pay.tsx` | `e2e/upi.spec.ts` 1-2 |
+| Staff "To verify" queue | /admin/payments | e2e 5-6; unit `upi-flow` |
+| No auto-confirmation path | `tests/upi-flow.test.ts` (static scan of every `confirmPayment()` caller + runtime checks) | e2e 7 |
+| Anti-abuse cap per phone and hashed IP | `src/server/upi-guard.ts` | unit + e2e 4 |
+| Cron release after `upiVerifyHours` + staff alert at half | `src/app/api/cron/run/route.ts` | unit + e2e 8 |
+| Manual refunds (`manual_pending`) and "Refunds to pay out" | `src/server/manual-refund.ts` | unit + e2e 9 |
+| Daily UPI report | /admin/reports | e2e 10 |
+| Phase 2 (podyx family): light header, hero, page banners, bands, stat blocks, accordion FAQ, component library in light and dark, indigo ramp, contrast and typography tests | `docs/DESIGN_MIGRATION_AUDIT.md`, `/admin/design` | `tests/design-ramp.test.ts`, e2e design-system and a11y |
+
+## Not working yet, and why (honest list)
+
+- **Guest WhatsApp and email are not actually sent.** No WhatsApp or Resend credentials exist. Messages are written to the outbox and wait under Admin → Messages. The guest page says so instead of promising them. The exit-criterion "guest gets WhatsApp + email" was demonstrated only as outbox rows (stub), not real delivery.
+- **The scheduled job does not run in production.** `CRON_SECRET` is unset (every call is refused) and `vercel.json` runs once a day. So the 12-hour auto-release and staff alerts are built and tested but will not fire until the owner sets `CRON_SECRET` and a 15-minute scheduler exists (P0-2, not started).
+- Staff alerts are emails to `THIRD_SPACE_EMAIL` (and the /admin banner). They need Resend to leave the outbox.
+- OTP is off in production (no SMS provider): phone numbers are not verified, so the per-phone cap can be sidestepped by typing a different number. The per-IP cap and the staff check still apply (P0-4, not started).
+- Previews and production share one database (no staging DB yet).
+
+## Next
+
+1. Owner sets the variables below on **Preview**, tests with a real small payment, then says "haan" for production.
+2. P0-2 cron heartbeat and a 15-minute scheduler, P0-3 notification retry and provider wiring, P0-4 OTP provider: waiting for the owner's go-ahead and accounts.
+3. Phases 1-4 (logo, design system, images and FAQ, conversion): not started; they wait for "haan".
+
+## TODO(owner): everything I did not invent
+
+1. **UPI ID (VPA)** for `THIRD_SPACE_UPI_ID` (**parked by the owner, 4 Dec 2026**). Do not use a fake one on a Preview: a real person's ID could receive real money. Check the account belongs to Lovebites (or is agreed with the CA) so money and invoices match. Nothing is set on Preview or Production until the owner sends it.
+2. **GST invoice (parked by the owner, 4 Dec 2026):** THIRD SPACE works under Lovebites, so the invoice carries Lovebites' name and GSTIN. Needed: Lovebites' legal name, GSTIN, registered address and state, SAC code and rate (from the CA), and invoice on every booking or on request. The existing receipt stays until then. Also fill `LEGAL_ENTITY_*` and `GRIEVANCE_*` with the same details.
+3. ~~Refund promise~~ **Done:** the owner confirmed 3 days (`booking.manualRefundDays`, 4 Dec 2026).
+4. **Policy text:** the policy pages still say refunds go to the original payment method; for UPI they are manual. Advocate to approve the wording (not edited by me).
+5. **WhatsApp templates** for `upi_not_received`, `upi_expired`, `refund_sent` (and the existing kinds) in the WhatsApp Business account.
+6. `CRON_SECRET` and an external scheduler (cron-job.org every 15 minutes) for `/api/cron/run`.
+7. Resend (`RESEND_API_KEY`, `EMAIL_FROM`) and WhatsApp (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) accounts.
+8. Real venue photos (the site still uses placeholders where none exist), legal entity and grievance fields (`LEGAL_ENTITY_*`, `GRIEVANCE_*`), `POLICY_STATUS=final` after the advocate approves, real domain for `SITE_URL`.
+
+## Decisions owed by the owner
+
+1. **Staging database:** previews write to the production database. Yes or no to a separate staging project?
+2. **Domain:** which domain for `SITE_URL`?
+3. ~~Accent colour~~ **Decided 4 Dec 2026: indigo** (the current colour stays; amber is dropped). Phase 2 itself has not started and waits for "haan".
+4. **One branch/PR per phase** instead of everything on `claude/intelligent-ride-aojomq`?
+5. ~~IP cap~~ **Decided 4 Dec 2026:** per-IP cap raised from 1 to 3 (code default in `src/config/site.ts`, no env needed; per-phone stays 1). It reaches Production only with the next production deploy ("haan"). Watch `payment.upi_hold_refused` in the audit log in the first week and adjust with `THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP`.
+6. **Accent colour reference:** the owner asked about podyx.com's palette (reference only, Phase 2 not started): primary blue `#2449ef` (hover `#1738d0`), navy `#000047`, ink `#16172c`, muted `#474b5e`, soft blue `#6b80fd`, pale `#eff2ff`, page `#ffffff` / `#f6f7fb`, line `#e5e7ee`, font Satoshi. Read from that site's published CSS. Reference only; the owner chose indigo (decision 3).
+
+## Environment variables the owner sets (nothing here has been set by me)
+
+| Name | Target | Value and where it comes from |
+|---|---|---|
+| `PAYMENTS_MODE` | Preview first, then Production | `upi` |
+| `THIRD_SPACE_UPI_ID` | Preview first, then Production | the venue's UPI ID, copied from your UPI or bank app (Profile → UPI ID) |
+| `THIRD_SPACE_UPI_NAME` | Preview first, then Production | `THIRD SPACE` (the name guests see in their UPI app) |
+| `CRON_SECRET` | Production (and Preview if you test the cron) | a long random string you create; the same string goes into the scheduler's `Authorization: Bearer ...` header |
+| `SITE_URL` | Production | the real domain, once you have one (currently the vercel.app address) |
+| `THIRD_SPACE_UPI_MAX_UNVERIFIED`, `THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP` | optional | leave unset (defaults: 1 per phone, 3 per IP) unless real guests are refused |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_*` | Production | from your Resend and WhatsApp Business accounts; needed for guests and staff to actually get messages |
+
+**Not needed now:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (Razorpay KYC is in progress; when the live keys arrive, setting the two keys switches payments over without new code, and the webhook secret is then required). `ENV_CHECK_ENFORCE` stays unset.
+
+Order that avoids a bad boot: set `THIRD_SPACE_UPI_ID` first, then `PAYMENTS_MODE=upi`. Environment variables are bound when a deployment is created, so redeploy after changing them. If you set `PAYMENTS_MODE=upi` with a wrong ID, the deployment still builds, but the server refuses to start and every page fails with an error that names `THIRD_SPACE_UPI_ID` (visible in the Vercel runtime logs). That is deliberate: a broken payment setup is loud instead of silent. Always try it on Preview first, and check /admin before the "haan" for production.
+
+
+## Note on running the e2e suite more than once (4 Dec 2026)
+`npm run test:e2e` never resets the test database. Run it again and again on the same DB and it fails for reasons that are not code: bookings and holds fill the next days (so "available slot" lookups come back empty), repeated "Test G." testimonials make the phone home page taller than the 15,200 px guard, and a hold from the run before still sits on the day the admin block-time test uses. On a clean test DB the whole suite passes (155 passed, 52 skipped by design). Clear the local test DB (`TRUNCATE "Booking","Hold","SlotBlock" CASCADE` and delete the "Test G." testimonials) before a fresh full run. TODO: make the suite clean up after itself.
+
+
+## Header v2 (4 Dec 2026, owner request)
+The top bar no longer has a "Book now" button. Order: **Solutions** (mega-menu: Private Theatre, Podcast Studio, Creative Studio, Creator Plans, plus a Pricing card), **Features** (new page `/features`), **Resources** (mega-menu: Gallery, FAQs, Rules & Policies, Cancellation & Refund, My Booking, Contact, plus a "Visit the room" card), **Pricing**, **About us**, **FAQs**. Every line in the menus reuses copy that already exists on the site, except six short Resources descriptions (en and Hinglish, `menus` in the i18n files), so nothing new is claimed. The phone menu lists the same items in two labelled groups. `/features` is in the sitemap and is redirected to `/book` in booking-only mode (also added to the proxy matcher). Panels are a disclosure pattern (button with `aria-expanded`), open on hover or click, close on Escape, outside click, focus leaving and page change; tests in `e2e/header-nav.spec.ts` (order, no Book link, keyboard, one panel at a time, panel inside the window, axe with each panel open, phone menu, 44 px targets). Phone still has the sticky "From price / Book now" bar at the bottom; the owner asked only about the top bar.
+TODO(owner): the Features page uses the six feature lines from the home page; send any real extra features (with proof) and they go in.
+
+
+## Podyx-style pages and top strip (4 Dec 2026, owner request)
+Structure of podyx.com's Features, Pricing and About pages was read for layout only (no text or imagery copied). **Top strip** on every public page: "Your Voice. Your Space. Your Story." (the live site's own line), the positioning line from 1024 px up and a link to the free visit (hidden on phones). **/features**: header, six numbered jump chips, six sections of three cards each (calendar, no double booking, time and price, self-service, payments, safe venue), how a booking works, FAQ, closing call to action. The hold minutes (admin setting), setup, gap, GST, minimum charge and advance are read from the real settings, so the page cannot drift; every other sentence reuses facts already stated on the site (FAQ, pricing notes, booking steps). **/pricing** keeps its package cards, compare table, add-ons and notes and now ends with the FAQ and a call to action. **/about**: header, who we are, the three spaces, figures from the catalogue, what to expect, call to action. Tests in `e2e/header-nav.spec.ts`; the full suite is 172 passed.
+TODO(owner): podyx's About page also has a founders and team section, a timeline and customer counts. None of that exists in our material, so none is shown. Send real names, photos, dates and numbers (and consent to publish them) and they go in.
+
+
+## Podyx design-system audit applied (4 Dec 2026, owner: "is pdf ka use kro or site ko update kr do")
+The PDF's method was run on our own build (`npm run design-audit`) and its top fixes were applied in its order: one price, governed CTA labels, one H2 size, background alternation, tap targets, radius / shadow / z-index / motion / breakpoint sets. New: `docs/DESIGN_GOVERNANCE.md` (naming, adding and deprecating tokens, 10-item checklist, "done means"), `e2e/design-governance.spec.ts`, `npm run design-audit`. Every visible change and its reason is in `docs/DESIGN_MIGRATION_AUDIT.md`. Honest gaps (calendar cells 38 px wide on a 390 px phone, 20 / 40 px spacing, colour counts) are in section 9 of the governance doc.
+
+## Preview shows the full site again (4 Dec 2026)
+The dev-branch preview had `SITE_MODE=booking` (Vercel, Preview, branch `claude/intelligent-ride-aojomq` only), so `/` redirected to `/book` and the header navigation (Solutions, Features, Resources, Pricing, About us, FAQs) was hidden. The owner could not see it. Value changed to `full` for that branch's preview; production was not touched. Set it back to `booking` to preview booking-only mode.
+
+## Top strip removed (5 Dec 2026, owner request)
+The strip above the header ("Your Voice. Your Space. Your Story. Dhanbad's Private Experience & Creator Destination. Visit the space free →") is gone from every page: `top-strip.tsx` and its `.ts-strip*` CSS deleted. Nothing else changed; the hero still carries the brand line. `e2e/header-nav.spec.ts` now checks that no strip is rendered and the header starts at the top of the page.
+
+## Production deploy (5 Dec 2026, owner said "haan")
+Commit d98ec73 deployed to production (`dpl_DNrCpPjT4dAxwBNJcRMg64PAQPAU`), alias https://third-space-gamma.vercel.app. Previous production was ae108e9 (`dpl_5AWUj4SZmGy1izrb6eMrbw844KKC`, kept as the rollback). No production environment variable was changed: payments stay pay-at-venue (PAYMENTS_MODE not set), Legal Gate closed, SITE_MODE not set (full site). No new database migrations between the two commits. Checked after deploy: `/`, `/features`, `/book` return 200 with the new header and no top strip; no runtime errors reported.
