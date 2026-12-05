@@ -3,7 +3,6 @@ import { fromPrice } from "@/config/packages";
 import { getDict } from "@/lib/locale";
 import { publicBusiness, whatsappHref } from "@/lib/business";
 import { SiteHeader } from "./site-header";
-import { TopStrip } from "./top-strip";
 import { SiteFooter } from "./site-footer";
 import { StickyBookBar, WhatsAppButton } from "./floating";
 import { FirstTouch, HideOn } from "./client-bits";
@@ -18,7 +17,6 @@ export async function SiteChrome({ children }: { children: React.ReactNode }) {
     <>
       <FirstTouch />
       <JsonLd data={localBusinessLd(biz)} />
-      <TopStrip t={t} />
       <SiteHeader t={t} locale={locale} />
       <main id="main">{children}</main>
       <SiteFooter t={t} biz={biz} gateOpen={gateOpen} />

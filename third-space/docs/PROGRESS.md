@@ -91,3 +91,6 @@ The PDF's method was run on our own build (`npm run design-audit`) and its top f
 
 ## Preview shows the full site again (4 Dec 2026)
 The dev-branch preview had `SITE_MODE=booking` (Vercel, Preview, branch `claude/intelligent-ride-aojomq` only), so `/` redirected to `/book` and the header navigation (Solutions, Features, Resources, Pricing, About us, FAQs) was hidden. The owner could not see it. Value changed to `full` for that branch's preview; production was not touched. Set it back to `booking` to preview booking-only mode.
+
+## Top strip removed (5 Dec 2026, owner request)
+The strip above the header ("Your Voice. Your Space. Your Story. Dhanbad's Private Experience & Creator Destination. Visit the space free →") is gone from every page: `top-strip.tsx` and its `.ts-strip*` CSS deleted. Nothing else changed; the hero still carries the brand line. `e2e/header-nav.spec.ts` now checks that no strip is rendered and the header starts at the top of the page.

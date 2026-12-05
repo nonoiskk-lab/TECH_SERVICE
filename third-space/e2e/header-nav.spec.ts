@@ -134,13 +134,19 @@ test.describe("features page", () => {
   });
 });
 
-test.describe("top strip, About and Pricing", () => {
-  test("every public page carries the brand line and a link to the free visit", async ({ page }) => {
+test.describe("no top strip, About and Pricing", () => {
+  // Owner, 5 Dec 2026: the strip above the header ("Your Voice. Your Space. Your Story. ... Visit the space free") is removed.
+  // The header comes first on every page; the hero keeps the brand line.
+  test("there is no strip above the header on any public page", async ({ page }) => {
     for (const path of ["/", "/features", "/pricing", "/about"]) {
       await page.goto(path);
-      const strip = page.getByTestId("top-strip");
-      await expect(strip, path).toContainText("Your Voice. Your Space. Your Story.");
-      await expect(strip.locator('a[href="/visit"]'), path).toHaveCount(1);
+      await expect(page.getByTestId("top-strip"), path).toHaveCount(0);
+      const firstBlock = await page.evaluate(() => {
+        const header = document.querySelector("header");
+        const r = header?.getBoundingClientRect();
+        return r ? Math.round(r.top + window.scrollY) : -1;
+      });
+      expect(firstBlock, `${path}: header starts at the top`).toBe(0);
     }
   });
 

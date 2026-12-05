@@ -366,11 +366,6 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 .ts-menu-feature { align-self: start; padding: 20px; border-radius: var(--ts-radius-card); background: var(--p-lav-50); border: 1px solid var(--ts-line); }
 
 /* ===== Top strip, feature jump chips, numbered feature sections ===== */
-.ts-strip { background: var(--p-lav-100); border-bottom: 1px solid var(--ts-line); color: var(--ts-text); font-size: 14px; line-height: 1.4; }
-.ts-strip p { white-space: nowrap; margin: 0 auto; max-width: var(--ts-maxw); padding: 8px 16px; text-align: center; }
-.ts-strip strong { font-weight: 600; }
-.ts-strip-link { margin-left: 14px; font-weight: 600; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
-.ts-strip-link:hover { color: var(--ts-accent); }
 .ts-chip-link {
   display: inline-flex; flex-shrink: 0; white-space: nowrap; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px 8px 10px; border-radius: var(--ts-radius-pill);
   background: var(--p-white); border: 1px solid var(--ts-line); font-size: 15px; font-weight: 500; transition: border-color var(--ts-dur-fast) ease, background-color var(--ts-dur-fast) ease;
