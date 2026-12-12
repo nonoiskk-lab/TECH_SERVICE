@@ -115,6 +115,10 @@ test("server refuses a booking without the mandatory declaration", async ({ requ
   expect((await request.post("/api/checkout", { data: body })).status()).toBe(400);
   expect((await request.post("/api/checkout", { data: { ...body, consent: { venue: true, recording: true } } })).status()).toBe(400);
   expect((await request.post("/api/checkout", { data: { ...body, guestCount: 9, consent: { ...body.consent, declaration: true } } })).status()).toBe(400);
+  // Cash at the venue is a choice only in UPI mode; with an online gateway the advance stays required.
+  const cash = await request.post("/api/checkout", { data: { ...body, payPlan: "venue", consent: { ...body.consent, declaration: true } } });
+  expect(cash.status()).toBe(400);
+  expect((await cash.json()).error).toBe("PAY_PLAN_NOT_AVAILABLE");
   const ok = await request.post("/api/checkout", { data: { ...body, consent: { ...body.consent, declaration: true } } });
   expect(ok.status()).toBe(200);
 });

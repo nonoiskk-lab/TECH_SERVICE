@@ -95,6 +95,38 @@ test("the booking page says UPI only before payment; the pay screen shows QR, ex
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test("the guest can choose cash at the venue instead of UPI: booking confirmed at once, no UPI screen, the full amount due at the venue", async ({ page }) => {
+  // Owner, 12 Dec 2026: the only two ways to pay are UPI and cash.
+  await toPay(page, 34, phone(12));
+  const plan = page.getByTestId("pay-plan");
+  await expect(plan).toContainText("How do you want to pay?");
+  await expect(page.getByTestId("pay-advance")).toBeChecked();
+  await expect(plan).toContainText("UPI: pay 50% now, rest at the venue");
+  await expect(plan).toContainText("UPI: pay the full amount now");
+  await expect(plan).toContainText("Cash at the venue: pay the full amount on the day");
+  await page.getByTestId("pay-venue").check();
+  await expect(page.getByTestId("pay-upi-only")).toHaveCount(0);
+  await expect(page.getByTestId("venue-note")).toBeVisible();
+  await expect(page.getByTestId("pay-at-venue")).toBeVisible();
+  const total = (await page.getByTestId("quote-total").textContent())!.trim();
+  await expect(page.getByTestId("pay-button")).toContainText(`pay ${total} at venue`);
+  // switching back to UPI brings the UPI notice and the UPI button back
+  await page.getByTestId("pay-advance").check();
+  await expect(page.getByTestId("pay-upi-only")).toBeVisible();
+  await expect(page.getByTestId("pay-button")).toContainText("Continue to UPI payment");
+  await page.getByTestId("pay-venue").check();
+  await page.getByTestId("pay-button").click();
+  await expect(page).toHaveURL(/\/book\/confirmation\/TS-/);
+  await expect(page.getByTestId("upi-pay")).toHaveCount(0);
+  const id = (await page.getByTestId("booking-id").textContent())!.trim();
+  const b = await db.booking.findUniqueOrThrow({ where: { id }, include: { payments: true } });
+  expect(b.status).toBe("confirmed");
+  expect(b.payments.some((p) => p.provider === "upi")).toBe(false);
+  const venue = b.payments.find((p) => p.provider === "venue")!;
+  expect(venue.status).toBe("pending");
+  expect(venue.amount).toBe(b.total);
+});
+
 test("the transaction ID is validated as you type, recorded once, and the page says pending confirmation, never paid or confirmed", async ({ page }) => {
   const { id, payment } = await bookToUpiScreen(page, 12, phone(2));
   const submit = page.getByTestId("upi-submit");

@@ -36,8 +36,11 @@ const Body = z.object({
   locale: z.enum(["en", "hi"]),
   couponCode: z.string().trim().max(40).optional(),
   specialRequests: z.string().trim().max(1000).default(""),
-  /** "advance" pays the configured advance online; "full" pays everything online. */
-  payPlan: z.enum(["advance", "full"]).default("advance"),
+  /**
+   * "advance" pays the configured advance online; "full" pays everything online; "venue" pays everything in cash at the venue.
+   * "venue" is offered only in UPI mode (owner, 12 Dec 2026: guests choose UPI or cash).
+   */
+  payPlan: z.enum(["advance", "full", "venue"]).default("advance"),
   guest: z.object({
     name: z.string().trim().min(2).max(80),
     phone: z.string().regex(/^[6-9]\d{9}$/),
@@ -87,7 +90,8 @@ export async function POST(req: Request) {
   if (b.couponCode && !coupon) return json({ error: "COUPON_INVALID" }, 400);
   const { advancePercent } = flowEnv();
   const online = advancePercent > 0;
-  const pct = online && b.payPlan === "full" ? 100 : advancePercent;
+  if (b.payPlan === "venue" && online && paymentMode() !== "upi") return json({ error: "PAY_PLAN_NOT_AVAILABLE" }, 400);
+  const pct = !online || b.payPlan === "venue" ? 0 : b.payPlan === "full" ? 100 : advancePercent;
   const quote = buildQuote(pkg, addOnIds, mode, resolved.session, pct, { coupon })!;
   const title = titles.find((x) => x.id === b.session.titleId);
 
@@ -133,7 +137,7 @@ export async function POST(req: Request) {
 
   try {
     if (quote.advance === 0) {
-      // Free visit, or pay-at-venue mode: confirmed now, nothing charged online.
+      // Free visit, pay-at-venue mode, or the guest chose cash at the venue (UPI mode): confirmed now, nothing charged online.
       const booking = await createBooking(draft, hold.id, {
         status: "confirmed",
         couponCode: coupon?.code,

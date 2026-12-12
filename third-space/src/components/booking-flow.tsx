@@ -65,6 +65,12 @@ function dateLabel(date: string, locale: Locale) {
   });
 }
 
+/** Share of the total paid online for the chosen plan: the advance, everything, or nothing (cash at the venue, UPI mode only). */
+function payPct(advancePercent: number, plan: "advance" | "full" | "venue") {
+  if (advancePercent <= 0 || plan === "venue") return 0;
+  return plan === "full" ? 100 : advancePercent;
+}
+
 function StepTitle({ n, title, done }: { n: number; title: string; done?: boolean }) {
   return (
     <h3 className="t-h3 flex items-center gap-3">
@@ -95,7 +101,7 @@ export function BookingFlow(props: BookingFlowProps) {
   const [coupon, setCoupon] = useState<CouponRule | null>(null);
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
   const [specialRequests, setSpecialRequests] = useState("");
-  const [payPlan, setPayPlan] = useState<"advance" | "full">("advance");
+  const [payPlan, setPayPlan] = useState<"advance" | "full" | "venue">("advance");
   const otpIsMock = otpMode === "mock";
   const otpRequired = otpMode !== "off";
   const router = useRouter();
@@ -145,7 +151,7 @@ export function BookingFlow(props: BookingFlowProps) {
   const resolved = useMemo(() => (pkg ? resolveSession(pkg, sessionInput, titles) : null), [pkg, sessionInput, titles]);
   const session = resolved?.ok ? resolved.session : null;
   const duration = session?.durationMinutes ?? 0;
-  const quote = useMemo(() => (pkg ? buildQuote(pkg, addOnIds, flowMode, session, advancePercent > 0 && payPlan === "full" ? 100 : advancePercent, { addOns: catalog.addOns, taxPercent: catalog.taxPercent, coupon }) : null),
+  const quote = useMemo(() => (pkg ? buildQuote(pkg, addOnIds, flowMode, session, payPct(advancePercent, payPlan), { addOns: catalog.addOns, taxPercent: catalog.taxPercent, coupon }) : null),
     [pkg, addOnIds, flowMode, session, advancePercent, payPlan, catalog.addOns, catalog.taxPercent, coupon],
   );
   const needsRecordingConsent = pkg?.service === "podcast" || pkg?.service === "creator";
@@ -817,11 +823,19 @@ export function BookingFlow(props: BookingFlowProps) {
           )}
           {!isFree && advancePercent > 0 && (
             <fieldset className="space-y-1" data-testid="pay-plan">
-              <legend className="mb-1 text-sm font-semibold text-muted">{t.book.payPlanTitle}</legend>
-              {(["advance", "full"] as const).map((plan) => (
+              <legend className="mb-1 text-sm font-semibold text-muted">{props.upi ? t.book.payMethodTitle : t.book.payPlanTitle}</legend>
+              {(props.upi ? (["advance", "full", "venue"] as const) : (["advance", "full"] as const)).map((plan) => (
                 <label key={plan} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-4 ${payPlan === plan ? "border-brand bg-raised" : "border-line"}`}>
                   <input type="radio" name="payplan" checked={payPlan === plan} onChange={() => setPayPlan(plan)} className="h-5 w-5 accent-[var(--ts-accent)]" data-testid={`pay-${plan}`} />
-                  <span className="text-sm">{plan === "advance" ? t.book.payAdvance.replace("{pct}", String(advancePercent)) : t.book.payFull}</span>
+                  <span className="text-sm">
+                    {plan === "advance"
+                      ? (props.upi ? t.book.payUpiAdvance : t.book.payAdvance).replace("{pct}", String(advancePercent))
+                      : plan === "full"
+                        ? props.upi
+                          ? t.book.payUpiFull
+                          : t.book.payFull
+                        : t.book.payCash}
+                  </span>
                 </label>
               ))}
             </fieldset>
@@ -940,7 +954,7 @@ export function BookingFlow(props: BookingFlowProps) {
             </label>
           </fieldset>
           {!hold && <p className="text-sm text-faint">{t.book.needSlot}</p>}
-          {props.upi && !isFree && advancePercent > 0 && (
+          {props.upi && !isFree && advancePercent > 0 && payPlan !== "venue" && (
             <p className="rounded-xl border border-line bg-raised p-3 text-center text-sm" data-testid="pay-upi-only">
               <strong>{t.book.payUpiOnly}</strong> {t.book.payUpiNote}
             </p>

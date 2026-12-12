@@ -63,3 +63,15 @@ Admin → Reports: "UPI: submitted by guests vs confirmed by staff", per day for
 ## Files
 
 `src/lib/env-check.ts`, `src/instrumentation.ts`, `src/lib/upi.ts`, `src/server/payments.ts`, `src/server/upi-guard.ts`, `src/server/upi-release.ts`, `src/server/manual-refund.ts`, `src/server/notify.ts`, `src/app/api/checkout/route.ts`, `src/app/api/checkout/upi-proof/route.ts`, `src/app/api/cron/run/route.ts`, `src/components/upi-pay.tsx`, `src/components/admin/time-left.tsx`, `src/app/(site)/book/confirmation/[id]/page.tsx`, `src/server/admin/manage.ts`, `src/app/admin/(panel)/payments/page.tsx`, `src/app/admin/(panel)/reports/page.tsx`, tests `tests/env-check.test.ts`, `tests/upi.test.ts`, `tests/upi-flow.test.ts`, `e2e/upi.spec.ts`.
+
+## UPI or cash: the guest chooses (owner, 12 Dec 2026)
+In UPI mode (`PAYMENTS_MODE=upi` with a valid `THIRD_SPACE_UPI_ID`) the booking page asks **"How do you want to pay?"** with three options:
+1. **UPI: pay {advance}% now, rest at the venue** (default),
+2. **UPI: pay the full amount now**,
+3. **Cash at the venue: pay the full amount on the day.**
+
+Choosing cash confirms the booking at once (no UPI screen, no transaction ID), and records a `venue` payment of the full total as `pending`, exactly like pay-at-venue mode. Cards, net banking and wallets are not offered. The server accepts `payPlan: "venue"` only in UPI mode; with an online gateway (Razorpay or the mock) it answers `400 PAY_PLAN_NOT_AVAILABLE`, so the advance stays required there.
+
+Without a UPI ID (today's production) the site stays in pay-at-venue mode: every booking is cash at the venue and no choice is shown.
+
+Trade-off to know: a cash booking holds a slot with no money paid. The per-phone and per-IP limits apply only to unverified UPI payments, not to cash bookings.

@@ -97,3 +97,7 @@ The strip above the header ("Your Voice. Your Space. Your Story. Dhanbad's Priva
 
 ## Production deploy (5 Dec 2026, owner said "haan")
 Commit d98ec73 deployed to production (`dpl_DNrCpPjT4dAxwBNJcRMg64PAQPAU`), alias https://third-space-gamma.vercel.app. Previous production was ae108e9 (`dpl_5AWUj4SZmGy1izrb6eMrbw844KKC`, kept as the rollback). No production environment variable was changed: payments stay pay-at-venue (PAYMENTS_MODE not set), Legal Gate closed, SITE_MODE not set (full site). No new database migrations between the two commits. Checked after deploy: `/`, `/features`, `/book` return 200 with the new header and no top strip; no runtime errors reported.
+
+## Payment choice: UPI or cash (12 Dec 2026, owner request)
+Booking page in UPI mode now offers UPI advance, UPI full, or cash at the venue (`payPlan: "venue"`); cash confirms the booking with a pending venue payment of the full total. Server refuses the cash plan outside UPI mode. Tests: new UPI-mode e2e (choice, switching, confirmed booking, no UPI payment row) and an API check in `booking.spec.ts`. Details in `docs/UPI_PAYMENTS.md`.
+TODO(owner): UPI goes live only once the venue's UPI ID (VPA) is set on production (`PAYMENTS_MODE=upi`, `THIRD_SPACE_UPI_ID`, optional `THIRD_SPACE_UPI_NAME`, plus `CRON_SECRET` for the auto-release job). Until then production stays cash-only (pay at venue).
