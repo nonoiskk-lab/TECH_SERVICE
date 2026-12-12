@@ -131,3 +131,15 @@ The two optional boxes (promotion use of photos/voice, offers on WhatsApp or ema
 **Clearer booking form.**
 - When the confirm button cannot be used yet, a short list shows what is missing (pick a slot / fill in details and verify the phone / tick the terms). Each item jumps to that step. Tapping the button itself jumps to the first missing step instead of doing nothing (it is `aria-disabled`, not `disabled`).
 - If slots fail to load, the page now says "Slots could not load. Please try again." with a retry button, instead of the misleading "No slots left on this date."
+
+## The venue's own bank QR on the UPI pay screen, thank-you popup, guest message (12 Dec 2026, owner request)
+
+**QR.** The owner sent a photo of the venue's Axis Bank BharatQR standee (merchant "LOVBITES HOSPITALITY GR", Dhanbad). It was decoded and its CRC checksum (`94E7`) matches, so the payload is exact. It is stored in `CONTACT_DEFAULTS.upiQr` (`src/config/site.ts`; `THIRD_SPACE_UPI_QR` overrides it) together with its UPI ID `MAB.037136050340007@AXISBANK` and the bank name "LovBites Hospitality Group". In UPI mode the pay screen now shows this QR exactly as printed (a QR saved from the page decodes to the same payload, checked). It is shown only if the checksum is valid and its UPI ID equals the UPI ID the page names; otherwise the page falls back to the generated UPI QR with the amount filled in. A static bank QR has no amount in it, so the screen says "enter the amount above exactly". It also offers "Save QR to gallery" (for paying from the same phone) and a big "Pay ₹… in a UPI app" button, which still carries the exact amount and the booking ID.
+
+**Thank-you popup.** After the guest sends the transaction ID, a popup shows 😊 "Thank you, {first name}!", the booking ID and amount, "we will confirm within 12 hours", and a line about the message to the guest's number. It never says paid or confirmed (only staff confirm a UPI payment).
+
+**Message to the guest's number.** New message `payment_submitted` ("thank you! We got your UPI payment details for booking … (transaction ID …). We will confirm … within 12 hours"), queued for WhatsApp and email the moment the transaction ID is sent. Honest limit: it goes out by itself only when WhatsApp (or email) keys are connected. Today none are, so the popup says "Our team will send a WhatsApp message to {phone}" and staff send it with one tap from Admin → Notifications. TODO(owner): WhatsApp Business API keys (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, approved template) make it automatic.
+
+**Going live.** Because the UPI ID now comes from the owner's QR, turning UPI on needs only `PAYMENTS_MODE=upi` on production (plus `CRON_SECRET` for the auto-release job). I have not set it (owner's switch). `/admin` and the boot check now read the same default, so they show "UPI configured" with the masked Axis ID.
+
+Also fixed: the native popup (`.ts-modal`) now sits in the centre of the screen (Tailwind's reset had set its margin to 0).

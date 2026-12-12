@@ -13,7 +13,7 @@ import { db } from "@/server/db";
 import { contact, siteUrl } from "@/config/site";
 import { UpiPay } from "@/components/upi-pay";
 import { paymentMode } from "@/server/payments";
-import { upiAppLinks, upiUri } from "@/lib/upi";
+import { bharatQrUpiId, upiAppLinks, upiUri } from "@/lib/upi";
 import { providerStatus } from "@/server/notify";
 import { booking as bookingCfg } from "@/config/site";
 
@@ -53,6 +53,12 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
   const upiHoldLabel = upiHold ? upiHold.expiresAt.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }) : "";
   const prov = providerStatus();
   const u = t.confirmation.upi;
+  // The owner's printed bank QR is shown exactly as issued, but only if it really pays the same UPI ID this page names.
+  const qrVpa = contact.upiQr ? bharatQrUpiId(contact.upiQr) : null;
+  const merchantQr = qrVpa && qrVpa.toLowerCase() === contact.upiId.toLowerCase() ? contact.upiQr : null;
+  const payeeName = contact.upiName;
+  const guestFirstName = b.guestName.trim().split(/\s+/)[0] ?? "";
+  const guestPhoneLabel = b.guestPhone.replace(/^\+?91(?=\d{10}$)/, "+91 ");
   // Promise only the messages that can really go out.
   const upiDelivery = prov.whatsapp && prov.email ? u.deliveryBoth : prov.whatsapp ? u.deliveryWhatsApp : prov.email ? u.deliveryEmail : u.deliveryNone;
   const day = new Date(b.start).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
@@ -80,6 +86,11 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
               uri={upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id })}
               appLinks={upiAppLinks(upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id }))}
               vpa={contact.upiId}
+              merchantQr={merchantQr}
+              payeeName={payeeName}
+              guestFirstName={guestFirstName}
+              guestPhone={guestPhoneLabel}
+              messageAuto={prov.whatsapp}
               amountLabel={formatINR(upiPayment.amount)}
               amountPaise={upiPayment.amount}
               note={b.id}

@@ -8,6 +8,9 @@ import { defineConfig } from "@playwright/test";
  */
 export const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgresql://thirdspace:thirdspace@localhost:5432/thirdspace_test";
 
+/** A BharatQR payload (valid checksum) for the test UPI ID, so the UPI server shows a "printed bank QR" like the venue's. */
+export const UPI_TEST_QR = "00020101021126400010A0000005240122thirdspace.test@okaxis5802IN5911THIRD SPACE6007DHANBAD6304F2AC";
+
 const contactEnv = {
   DATABASE_URL: TEST_DATABASE_URL,
   ADMIN_PASSWORD: "test-staff-password",
@@ -54,7 +57,7 @@ export default defineConfig({
     {
       command: "npx next start -p 3104",
       url: "http://localhost:3104/api/public-config",
-      env: { ...contactEnv, THIRD_SPACE_LEGAL_GATE: "closed", PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "thirdspace.test@okaxis", THIRD_SPACE_UPI_NAME: "THIRD SPACE", CRON_SECRET: "e2e-cron-secret", THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP: "50" },
+      env: { ...contactEnv, THIRD_SPACE_LEGAL_GATE: "closed", PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "thirdspace.test@okaxis", THIRD_SPACE_UPI_NAME: "THIRD SPACE", THIRD_SPACE_UPI_QR: UPI_TEST_QR, CRON_SECRET: "e2e-cron-secret", THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP: "50" },
       reuseExistingServer: !process.env.CI,
     },
     {

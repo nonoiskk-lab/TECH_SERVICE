@@ -328,6 +328,8 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 
   /* Modal: native <dialog>, card radius, elevation 3, dimmed night backdrop */
   .ts-modal { width: min(32rem, calc(100vw - var(--space-2xl))); padding: var(--space-2xl); border: 1px solid var(--ts-line); border-radius: var(--ts-radius-card); background: var(--p-white); color: var(--p-ink); box-shadow: var(--elev-3); }
+  /* Tailwind's reset sets margin: 0 on every element; a native dialog needs margin: auto to sit in the centre. */
+  .ts-modal:not([data-static="true"]) { margin: auto; max-height: calc(100dvh - var(--space-2xl)); overflow-y: auto; }
   .ts-modal::backdrop { background: color-mix(in srgb, var(--p-night-900) 60%, transparent); }
   .ts-modal[data-static="true"] { position: static; margin: 0; }
 
@@ -376,3 +378,16 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
   background: var(--p-lav-100); color: var(--ts-accent); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .ts-feature { scroll-margin-top: 112px; }
+
+/* UPI pay: scan frame around the QR, and the thank-you burst after payment. Motion only when the guest allows it. */
+.ts-scan-frame { position: relative; padding: 10px; border-radius: 20px; background: var(--p-white);
+  box-shadow: 0 0 0 2px var(--ts-accent), var(--elev-2); }
+.ts-thanks-burst { position: relative; display: grid; place-items: center; width: 96px; height: 96px; margin-inline: auto;
+  border-radius: 50%; background: color-mix(in srgb, var(--p-spark-400) 22%, var(--p-white)); }
+.ts-thanks-emoji { font-size: 56px; line-height: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .ts-thanks-burst::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--p-spark-400); animation: ts-ring 900ms ease-out both; }
+  .ts-thanks-emoji { animation: ts-pop 700ms cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes ts-pop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes ts-ring { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+}

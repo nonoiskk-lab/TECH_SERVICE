@@ -1,6 +1,6 @@
 # UPI and QR payments (no payment gateway)
 
-Status: built and tested on the preview branch. **Production stays pay-at-venue until the owner sets `PAYMENTS_MODE=upi` and the UPI ID** (the owner flips it; the code never does). Razorpay is kept in the repository, untouched and off.
+Status: built and tested on the preview branch. **Production stays pay-at-venue until the owner sets `PAYMENTS_MODE=upi`** (the owner flips it; the code never does). The UPI ID defaults to the one inside the venue's own Axis Bank QR (`MAB.037136050340007@AXISBANK`), so no UPI ID variable is needed. Razorpay is kept in the repository, untouched and off.
 
 ## What the guest sees
 
@@ -41,10 +41,11 @@ Admin → Reports: "UPI: submitted by guests vs confirmed by staff", per day for
 | Variable | Where | Value |
 |---|---|---|
 | `PAYMENTS_MODE` | Preview, then Production | `upi` |
-| `THIRD_SPACE_UPI_ID` | Preview, then Production | the venue's real UPI ID (public, shown to guests) |
-| `THIRD_SPACE_UPI_NAME` | Preview, then Production | `THIRD SPACE` |
+| `THIRD_SPACE_UPI_ID` | optional | only to use a different UPI ID (default: the one in the venue's QR) |
+| `THIRD_SPACE_UPI_NAME` | optional | default `LovBites Hospitality Group` (the bank account name) |
+| `THIRD_SPACE_UPI_QR` | optional | a different printed BharatQR payload (default: the venue's Axis Bank QR) |
 
-**Safety:** `src/lib/env-check.ts` runs when the server starts. With `PAYMENTS_MODE=upi` and a missing or invalid UPI ID, a production server **refuses to start** with a message naming `THIRD_SPACE_UPI_ID` and a masked value, and /admin shows the red row "UPI NOT configured". (The old behaviour, a silent fall back to pay-at-venue, still exists inside `paymentMode()` as a last resort, but boot can no longer reach it.) A typo in `PAYMENTS_MODE`, or half a Razorpay key pair, stops a production boot the same way. Kill switch: `ENV_CHECK_ENFORCE=off` (logs instead of stopping). A real UPI ID on a Preview means real guests could pay a real person: use the real venue ID only when you intend to test with real money.
+**Safety:** `src/lib/env-check.ts` runs when the server starts. With `PAYMENTS_MODE=upi` and an invalid `THIRD_SPACE_UPI_ID`, a production server **refuses to start** with a message naming `THIRD_SPACE_UPI_ID` and a masked value, and /admin shows the red row "UPI NOT configured". (The old behaviour, a silent fall back to pay-at-venue, still exists inside `paymentMode()` as a last resort, but boot can no longer reach it.) A typo in `PAYMENTS_MODE`, or half a Razorpay key pair, stops a production boot the same way. Kill switch: `ENV_CHECK_ENFORCE=off` (logs instead of stopping). A real UPI ID on a Preview means real guests could pay a real person: use the real venue ID only when you intend to test with real money.
 
 ## Rules for staff
 
@@ -65,13 +66,18 @@ Admin → Reports: "UPI: submitted by guests vs confirmed by staff", per day for
 `src/lib/env-check.ts`, `src/instrumentation.ts`, `src/lib/upi.ts`, `src/server/payments.ts`, `src/server/upi-guard.ts`, `src/server/upi-release.ts`, `src/server/manual-refund.ts`, `src/server/notify.ts`, `src/app/api/checkout/route.ts`, `src/app/api/checkout/upi-proof/route.ts`, `src/app/api/cron/run/route.ts`, `src/components/upi-pay.tsx`, `src/components/admin/time-left.tsx`, `src/app/(site)/book/confirmation/[id]/page.tsx`, `src/server/admin/manage.ts`, `src/app/admin/(panel)/payments/page.tsx`, `src/app/admin/(panel)/reports/page.tsx`, tests `tests/env-check.test.ts`, `tests/upi.test.ts`, `tests/upi-flow.test.ts`, `e2e/upi.spec.ts`.
 
 ## UPI or cash: the guest chooses (owner, 12 Dec 2026)
-In UPI mode (`PAYMENTS_MODE=upi` with a valid `THIRD_SPACE_UPI_ID`) the booking page asks **"How do you want to pay?"** with three options:
+In UPI mode (`PAYMENTS_MODE=upi`; the UPI ID defaults to the venue QR's) the booking page asks **"How do you want to pay?"** with three options:
 1. **UPI: pay {advance}% now, rest at the venue** (default),
 2. **UPI: pay the full amount now**,
 3. **Cash at the venue: pay the full amount on the day.**
 
 Choosing cash confirms the booking at once (no UPI screen, no transaction ID), and records a `venue` payment of the full total as `pending`, exactly like pay-at-venue mode. Cards, net banking and wallets are not offered. The server accepts `payPlan: "venue"` only in UPI mode; with an online gateway (Razorpay or the mock) it answers `400 PAY_PLAN_NOT_AVAILABLE`, so the advance stays required there.
 
-Without a UPI ID (today's production) the site stays in pay-at-venue mode: every booking is cash at the venue and no choice is shown.
+Without `PAYMENTS_MODE=upi` (today's production) the site stays in pay-at-venue mode: every booking is cash at the venue and no choice is shown.
 
 Trade-off to know: a cash booking holds a slot with no money paid. The per-phone and per-IP limits apply only to unverified UPI payments, not to cash bookings.
+
+## The venue's printed QR, thank-you popup and guest message (owner, 12 Dec 2026)
+- **QR:** the pay screen shows the venue's own Axis Bank BharatQR exactly as printed (`contact.upiQr`), after checking its CRC and that its UPI ID equals `contact.upiId` (`bharatQrUpiId` in `src/lib/upi.ts`). If either check fails, the generated UPI QR (amount filled in) is shown instead. The static QR carries no amount, so the screen asks the guest to type the exact amount; the "Pay ₹… in a UPI app" button and the app buttons still fill it in. "Save QR to gallery" downloads the same QR as a PNG.
+- **Popup:** after a transaction ID is accepted, a 😊 thank-you dialog (`data-testid="upi-thanks"`) names the guest, the booking and the amount, says staff confirm within `booking.upiVerifyHours`, and states honestly whether the WhatsApp message goes out now (provider connected) or is sent by our team.
+- **Message:** `/api/checkout/upi-proof` queues `payment_submitted` for the guest (WhatsApp and email). Delivered at once only when a provider is connected; otherwise staff send it from Admin → Notifications.

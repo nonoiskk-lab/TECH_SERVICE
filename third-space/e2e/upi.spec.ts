@@ -58,6 +58,12 @@ test("the booking page says UPI only before payment; the pay screen shows QR, ex
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Pay by UPI");
   await expect(page.getByTestId("upi-only-notice")).toContainText("UPI only");
   await expect(page.getByTestId("upi-qr")).toBeVisible();
+  // the venue's own printed bank QR is shown as issued (its UPI ID matches), with the payee named and a way to save it
+  await expect(page.getByTestId("upi-qr")).toHaveAttribute("data-qr-source", "merchant");
+  await expect(page.getByTestId("upi-payee")).toContainText("THIRD SPACE");
+  await expect(page.getByTestId("upi-open")).toContainText("Pay ₹");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("upi-save-qr").click()]);
+  expect(download.suggestedFilename()).toMatch(/^third-space-upi-TS-.+\.png$/);
   await expect(page.getByTestId("upi-vpa")).toHaveText("thirdspace.test@okaxis");
   const id = (await page.getByTestId("booking-id").textContent())!.trim();
   const b = await db.booking.findUniqueOrThrow({ where: { id }, include: { payments: true } });
@@ -143,6 +149,22 @@ test("the transaction ID is validated as you type, recorded once, and the page s
   await expect(page.getByTestId("upi-utr-invalid")).toHaveCount(0);
   await expect(submit).toBeEnabled();
   await submit.click();
+  // a thank-you popup with a happy face, the booking, and an honest line about the message to the guest's number
+  const thanks = page.getByTestId("upi-thanks");
+  await expect(thanks).toBeVisible();
+  await expect(page.getByTestId("upi-thanks-emoji")).toHaveText("😊");
+  await expect(thanks).toContainText("Thank you, Test!");
+  await expect(page.getByTestId("upi-thanks-text")).toContainText(id);
+  await expect(page.getByTestId("upi-thanks-text")).not.toContainText(/confirmed|successful/i);
+  // no WhatsApp provider on the test server: the popup must say our team sends it, not that it was sent
+  await expect(page.getByTestId("upi-thanks-message")).toContainText("Our team will send a WhatsApp message");
+  await expect(page.getByTestId("upi-thanks-message")).toContainText(phone(2));
+  await expect.poll(async () => db.notification.count({ where: { bookingId: id, kind: "payment_submitted", channel: "whatsapp" } })).toBe(1);
+  const msg = await db.notification.findFirstOrThrow({ where: { bookingId: id, kind: "payment_submitted", channel: "whatsapp" } });
+  expect(msg.body).toContain(utr(1));
+  expect(msg.body).not.toMatch(/is confirmed|booking confirmed|payment successful/i);
+  await page.getByTestId("upi-thanks-close").click();
+  await expect(thanks).toHaveCount(0);
   const pending = page.getByTestId("upi-pending");
   await expect(pending).toBeVisible();
   await expect(pending).toContainText("Payment submitted, pending confirmation");
