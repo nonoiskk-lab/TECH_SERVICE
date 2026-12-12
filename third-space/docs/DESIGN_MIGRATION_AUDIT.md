@@ -1,6 +1,6 @@
 # Phase 2 design migration audit (podyx family), 4 Dec 2026
 
-Reference: https://www.podyx.com/ was read for its colour strategy, type hierarchy and section order only. No copy and no brand device was reused; the mark stays the microphone-as-"I" logo (unchanged by owner decision: no logo work).
+Reference: https://www.podyx.com/ was read for its colour strategy, type hierarchy and section order only. No copy and no brand device was reused; the mark stays the microphone-as-"I" logo. On 2026-12-12 the owner supplied a colour version (orange artwork on a black badge), which replaced the black one-colour version everywhere.
 
 Premise corrected (R1): the brief said the site was dark. It was not: v7 was a saturated indigo hero with glossy 3D shapes on a white page. Phase 2 moved the header, hero and page banners to a light canvas.
 

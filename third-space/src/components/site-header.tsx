@@ -9,7 +9,8 @@ import { DesktopNav, type NavEntry, type NavGroup } from "./nav-menu";
 /**
  * The official THIRD SPACE logo (owner-supplied, traced to vector: public/brand/third-space-logo*.svg).
  * It already contains the name, so it is used on its own; the surrounding link carries the accessible name.
- * "white" is the one-colour version for dark or orange bands.
+ * The logo is a black badge with orange artwork, so it reads on light and dark bands alike; "ink" and
+ * "white" currently point at the same badge (both file names are kept for existing references).
  */
 export function BrandLogo({ className = "h-12 w-12", tone = "ink" }: { className?: string; tone?: "ink" | "white" }) {
   return (
