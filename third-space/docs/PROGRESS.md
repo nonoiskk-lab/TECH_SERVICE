@@ -117,3 +117,17 @@ The two optional boxes (promotion use of photos/voice, offers on WhatsApp or ema
 - Fix: the countdown and the mobile sticky bar are now small components of their own, so only they update.
 - Fix: the fixed bars on phones (the "From ₹799 · Book now" bar, the account tab bar, the staff top bar) and the admin header used a background blur. A blur has to be redrawn on every scroll frame, which is heavy on budget phones, so they now use a solid surface. The hero's decorative glass slab lost its 2 px blur as well.
 - After: no long frame over 60 ms while scrolling `/book`, and none while it sits idle for 6 s. Home, Features and Pricing were already smooth and stay so.
+
+## Booking was blocked: database paused (12 Dec 2026)
+
+**What happened.** The owner reported that "Confirm booking" did nothing. The runtime logs showed every database call failing since about 09:10 UTC with `tenant/user thirdspace_app.mvhwsvmbllvmpypbexyr not found`. The Supabase project was `INACTIVE` (the free plan pauses a project after a stretch without activity). With the database down, no slots loaded, no slot could be held, and the button stayed disabled with only "Pick a slot to continue." This hit the live site too, not just the preview.
+
+**Fixed now.** The Supabase project was restored (status `ACTIVE_HEALTHY`). No setting or data was changed.
+
+**So it does not happen again.**
+- New daily Vercel cron `/api/cron/keepalive` (`vercel.json`, 09:17 UTC) runs one read-only `SELECT 1`. The existing daily cron `/api/cron/run` never reached the database, because `CRON_SECRET` is not set on production, so it gave no activity. The keep-alive needs no secret: it reads no data and returns none, and it is throttled to one query a minute per server instance. It takes effect on the next production deploy.
+- TODO(owner): the free plan can still pause; a paid Supabase plan never pauses.
+
+**Clearer booking form.**
+- When the confirm button cannot be used yet, a short list shows what is missing (pick a slot / fill in details and verify the phone / tick the terms). Each item jumps to that step. Tapping the button itself jumps to the first missing step instead of doing nothing (it is `aria-disabled`, not `disabled`).
+- If slots fail to load, the page now says "Slots could not load. Please try again." with a retry button, instead of the misleading "No slots left on this date."

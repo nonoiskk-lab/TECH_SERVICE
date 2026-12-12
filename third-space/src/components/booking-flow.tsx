@@ -112,7 +112,7 @@ export function BookingFlow(props: BookingFlowProps) {
   const [themeId, setThemeId] = useState(themes?.[0]?.id ?? "");
   const [addOnIds, setAddOnIds] = useState<string[]>([]);
   const [date, setDate] = useState(props.defaultDate);
-  const [slotData, setSlotData] = useState<{ key: string; slots: Slot[] } | null>(null);
+  const [slotData, setSlotData] = useState<{ key: string; slots: Slot[]; failed?: boolean } | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
   const [hold, setHold] = useState<Hold | null>(null);
   /** Wall clock, updated by a 1-second interval (0 until the first tick). */
@@ -167,15 +167,20 @@ export function BookingFlow(props: BookingFlowProps) {
   const slotKey = `${packageId}|${date}|${duration}|${refreshTick}`;
   const slots = slotData?.key === slotKey ? slotData.slots : null;
   const slotsLoading = slots === null;
+  const slotsFailed = slotData?.key === slotKey && !!slotData.failed;
   const loadSlots = useCallback(() => setRefreshTick((n) => n + 1), []);
 
   useEffect(() => {
     if (!packageId || !date || !duration) return;
     let cancelled = false;
     fetch(`/api/availability?date=${date}&packageId=${encodeURIComponent(packageId)}&duration=${duration}`, { cache: "no-store" })
-      .then((r) => r.json() as Promise<{ slots?: Slot[] }>)
+      .then((r) => {
+        if (!r.ok) throw new Error(`availability ${r.status}`);
+        return r.json() as Promise<{ slots?: Slot[] }>;
+      })
       .then((j) => !cancelled && setSlotData({ key: slotKey, slots: j.slots ?? [] }))
-      .catch(() => !cancelled && setSlotData({ key: slotKey, slots: [] }));
+      // A failed load is not "no slots": say so and offer a retry, so the guest is not told the day is full.
+      .catch(() => !cancelled && setSlotData({ key: slotKey, slots: [], failed: true }));
     return () => {
       cancelled = true;
     };
@@ -287,6 +292,21 @@ export function BookingFlow(props: BookingFlowProps) {
   const detailsOk = name.trim().length >= 2 && /^[6-9]\d{9}$/.test(phone.replace(/\D/g, "").slice(-10)) && /.+@.+\..+/.test(email) && (otpOk || !otpRequired);
   const consentOk = agreeTerms;
   const canPay = !!hold && detailsOk && consentOk && !paying;
+  // What still blocks the confirm button, in page order. Tapping the button (or an item) jumps to the first one.
+  const missing = [
+    !hold && { key: "slot" as const, label: t.book.missingSlot },
+    !detailsOk && { key: "details" as const, label: t.book.missingDetails },
+    !consentOk && { key: "terms" as const, label: t.book.missingTerms },
+  ].filter((m): m is { key: "slot" | "details" | "terms"; label: string } => !!m);
+  function goTo(key: "slot" | "details" | "terms") {
+    if (key === "terms") {
+      const box = document.querySelector<HTMLInputElement>('[data-testid="consent-terms"]');
+      box?.scrollIntoView({ behavior: "smooth", block: "center" });
+      box?.focus({ preventScroll: true });
+      return;
+    }
+    document.getElementById(key === "slot" ? "step-slot" : "step-details")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   async function applyCoupon() {
     if (!pkg) return;
@@ -639,7 +659,7 @@ export function BookingFlow(props: BookingFlowProps) {
         )}
 
         {/* 3. Date and slot */}
-        <section className="ts-card space-y-4 p-5">
+        <section className="ts-card scroll-mt-24 space-y-4 p-5" id="step-slot">
           <StepTitle n={3 + stepOffset} title={t.book.stepSlot} done={!!hold} />
           {/* Price and cancellation rules are visible BEFORE a time is chosen (same numbers as the review step). */}
           {!isFree && quote && (
@@ -679,7 +699,15 @@ export function BookingFlow(props: BookingFlowProps) {
             />
           </label>
           {duration > 0 && slotsLoading && !slots && <p className="text-sm text-muted">{t.book.loadingSlots}</p>}
-          {slots && visibleSlots.length === 0 && <p className="text-sm text-muted">{t.book.noSlots}</p>}
+          {slotsFailed && (
+            <p role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger" data-testid="slots-failed">
+              {t.book.slotsFailed}
+              <button type="button" className="ts-btn ts-btn-ghost text-sm" onClick={loadSlots} data-testid="slots-retry">
+                {t.book.slotsRetry}
+              </button>
+            </p>
+          )}
+          {slots && !slotsFailed && visibleSlots.length === 0 && <p className="text-sm text-muted">{t.book.noSlots}</p>}
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="group" aria-label={t.book.stepSlot}>
             {visibleSlots.map((s) => {
               const mine = hold?.start === s.start;
@@ -706,7 +734,7 @@ export function BookingFlow(props: BookingFlowProps) {
         </section>
 
         {/* 4. Details */}
-        <section className="ts-card space-y-4 p-5">
+        <section className="ts-card scroll-mt-24 space-y-4 p-5" id="step-details">
           <StepTitle n={4 + stepOffset} title={t.book.stepDetails} done={detailsOk} />
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
@@ -850,13 +878,33 @@ export function BookingFlow(props: BookingFlowProps) {
             addendum={addendum}
             refunds={!isFree && (quote?.advance ?? 0) > 0 ? catalog.refundTiers.map((r, i) => ({ label: refundTiers[i] ? tl(refundTiers[i].label, locale) : `${r.minHoursBefore}h+`, percent: r.refundPercentOfAdvance })) : null}
           />
-          {!hold && <p className="text-sm text-faint">{t.book.needSlot}</p>}
+          {!canPay && !paying && (
+            // Why the button does not work yet, each item a jump to the step that is missing.
+            <div className="rounded-xl border border-line bg-raised p-3 text-sm" data-testid="pay-missing">
+              <p className="font-semibold">{t.book.missingTitle}</p>
+              <ul className="mt-1 space-y-1">
+                {missing.map((m) => (
+                  <li key={m.key}>
+                    <button type="button" className="inline-flex min-h-11 items-center gap-2 text-left text-accent underline underline-offset-4" onClick={() => goTo(m.key)} data-testid={`missing-${m.key}`}>
+                      <span aria-hidden="true">→</span> {m.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {props.upi && !isFree && advancePercent > 0 && payPlan !== "venue" && (
             <p className="rounded-xl border border-line bg-raised p-3 text-center text-sm" data-testid="pay-upi-only">
               <strong>{t.book.payUpiOnly}</strong> {t.book.payUpiNote}
             </p>
           )}
-          <button type="button" className="ts-btn ts-btn-primary w-full text-base" disabled={!canPay} onClick={pay} data-testid="pay-button">
+          <button
+            type="button"
+            className="ts-btn ts-btn-primary w-full text-base aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+            aria-disabled={!canPay}
+            onClick={() => (canPay ? pay() : missing[0] && goTo(missing[0].key))}
+            data-testid="pay-button"
+          >
             {paying
               ? t.book.paying
               : isFree

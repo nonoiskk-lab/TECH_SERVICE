@@ -148,3 +148,35 @@ test("birthday/anniversary experience books in the room with a theme and add-ons
   await page.getByTestId("pay-button").click();
   await expect(page.getByTestId("booking-id")).toHaveText(/^TS-/);
 });
+
+test("confirm button says what is missing and jumps there; a failed slot load is not shown as 'no slots'", async ({ page }, info) => {
+  test.skip(info.project.name !== "gate-closed", "UI-only check, one project is enough");
+  // Slots fail to load (database down): the guest sees an error with a retry, never "No slots left".
+  let fail = true;
+  await page.route("**/api/availability**", (r) => (fail ? r.fulfill({ status: 500, body: "Internal Server Error" }) : r.fallback()));
+  await page.goto("/book?package=podcast");
+  const dateInput = page.getByTestId("date-input");
+  await dateInput.fill((await dateInput.getAttribute("min"))!);
+  await expect(page.getByTestId("slots-failed")).toContainText("Slots could not load");
+  await expect(page.getByText("No slots left")).toHaveCount(0);
+  fail = false;
+  await page.getByTestId("slots-retry").click();
+  await expect(page.getByTestId("slots-failed")).toHaveCount(0);
+  await expect(page.locator('[data-testid="slot"]').first().or(page.getByText("No slots left"))).toBeVisible();
+
+  // Nothing done yet: the checklist names all three steps; the button is marked disabled but still answers a tap.
+  const pay = page.getByTestId("pay-button");
+  await expect(pay).toHaveAttribute("aria-disabled", "true");
+  const missing = page.getByTestId("pay-missing");
+  await expect(missing).toContainText("To confirm, please:");
+  await expect(page.getByTestId("missing-slot")).toHaveText(/Pick a date and a time slot/);
+  await expect(page.getByTestId("missing-details")).toBeVisible();
+  await expect(page.getByTestId("missing-terms")).toBeVisible();
+  await pay.dispatchEvent("click");
+  await expect(page.locator("#step-slot")).toBeInViewport();
+  await page.getByTestId("missing-terms").click();
+  await expect(page.getByTestId("consent-terms")).toBeFocused();
+  await page.getByTestId("consent-terms").check();
+  await expect(page.getByTestId("missing-terms")).toHaveCount(0);
+  await expect(page.getByTestId("missing-slot")).toBeVisible();
+});
