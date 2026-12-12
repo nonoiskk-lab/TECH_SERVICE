@@ -22,6 +22,54 @@ export function upiUri({ vpa, name, amountPaise, note }: { vpa: string; name: st
 }
 
 /**
+ * BharatQR / EMVCo merchant QR (the printed "Scan here to pay" standee from the bank). The payload is a chain of
+ * tag-length-value fields ending in a CRC-16/CCITT checksum (tag 63). We show the owner's own QR exactly as issued,
+ * so the checksum and the UPI ID inside it are checked before it is ever displayed.
+ */
+export function emvCrc(payloadWithoutCrcValue: string) {
+  let crc = 0xffff;
+  for (const ch of payloadWithoutCrcValue) {
+    crc ^= ch.charCodeAt(0) << 8;
+    for (let i = 0; i < 8; i++) crc = (crc & 0x8000 ? (crc << 1) ^ 0x1021 : crc << 1) & 0xffff;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+/** Top-level EMVCo fields as tag -> value, or null if the payload is not well formed. */
+export function parseEmv(payload: string): Record<string, string> | null {
+  const out: Record<string, string> = {};
+  let i = 0;
+  while (i < payload.length) {
+    const tag = payload.slice(i, i + 2);
+    const len = Number(payload.slice(i + 2, i + 4));
+    if (!/^\d{2}$/.test(tag) || !Number.isInteger(len) || i + 4 + len > payload.length) return null;
+    out[tag] = payload.slice(i + 4, i + 4 + len);
+    i += 4 + len;
+  }
+  return out;
+}
+
+/** The UPI ID inside a BharatQR payload (template 26, field 01), if the payload is valid and carries one. */
+export function bharatQrUpiId(payload: string): string | null {
+  const p = payload.trim();
+  if (!/^000201/.test(p) || !/6304[0-9A-F]{4}$/.test(p)) return null;
+  if (emvCrc(p.slice(0, -4)) !== p.slice(-4)) return null;
+  const top = parseEmv(p);
+  if (!top) return null;
+  for (const t of ["26", "27", "28", "29", "30", "31"]) {
+    const sub = top[t] ? parseEmv(top[t]) : null;
+    const vpa = sub?.["01"];
+    if (vpa && isValidVpa(vpa)) return vpa;
+  }
+  return null;
+}
+
+/** The merchant name printed in a BharatQR payload (field 59). */
+export function bharatQrName(payload: string): string | null {
+  return parseEmv(payload.trim())?.["59"] ?? null;
+}
+
+/**
  * Links that open one specific UPI app with the same payment filled in. They take the query part of `upiUri()`.
  * Not every phone has every app; the generic `upi://` link (any UPI app) is always shown beside these.
  */

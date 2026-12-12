@@ -6,8 +6,8 @@ const prod = { NODE_ENV: "production" };
 const row = (env: Record<string, string>, id: string) => checkEnv(env).find((r) => r.id === id)!;
 
 describe("env-check: the UPI silent-fallback trap", () => {
-  it("PAYMENTS_MODE=upi with an invalid or missing VPA raises the check instead of silently becoming pay-at-venue", () => {
-    for (const bad of ["", "nobank", "a@b", "two@@bank", "name@123", "has space@ybl"]) {
+  it("PAYMENTS_MODE=upi with an invalid VPA raises the check instead of silently becoming pay-at-venue", () => {
+    for (const bad of ["nobank", "a@b", "two@@bank", "name@123", "has space@ybl"]) {
       const env = { ...prod, PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: bad };
       expect(isValidVpa(bad), bad).toBe(false);
       const r = row(env, "upi");
@@ -17,6 +17,13 @@ describe("env-check: the UPI silent-fallback trap", () => {
       expect(fatalProblems(checkEnv(env)).map((p) => p.id)).toContain("upi");
       expect(() => assertEnv(env), bad).toThrow(/THIRD_SPACE_UPI_ID/);
     }
+  });
+
+  it("with no THIRD_SPACE_UPI_ID set, UPI uses the UPI ID from the owner's Axis Bank QR", () => {
+    const r = row({ ...prod, PAYMENTS_MODE: "upi" }, "upi");
+    expect(r.ok).toBe(true);
+    expect(r.note).toContain("MA***@AXISBANK");
+    expect(r.note).toContain("LovBites Hospitality Group");
   });
 
   it("the failure message names the variable and shows only a masked value", () => {
@@ -59,8 +66,8 @@ describe("env-check: the UPI silent-fallback trap", () => {
   it("outside production the problem is only logged, and ENV_CHECK_ENFORCE=off is the kill switch", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const err = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(() => assertEnv({ NODE_ENV: "development", PAYMENTS_MODE: "upi" })).not.toThrow();
-    expect(() => assertEnv({ ...prod, PAYMENTS_MODE: "upi", ENV_CHECK_ENFORCE: "off" })).not.toThrow();
+    expect(() => assertEnv({ NODE_ENV: "development", PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "nobank" })).not.toThrow();
+    expect(() => assertEnv({ ...prod, PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "nobank", ENV_CHECK_ENFORCE: "off" })).not.toThrow();
     expect(warn).toHaveBeenCalled();
     expect(err).toHaveBeenCalled();
     warn.mockRestore();

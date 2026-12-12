@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 import { isValidVpa } from "./upi";
+import { CONTACT_DEFAULTS } from "@/config/site";
 
 export type EnvRow = {
   id: string;
@@ -38,7 +39,7 @@ export function maskValue(v: string): string {
 
 /** The VPA the site would actually use (what contact.upiId reads), masked for display. */
 export function maskedVpa(env: Env): string {
-  return maskValue(get(env, "THIRD_SPACE_UPI_ID"));
+  return maskValue(get(env, "THIRD_SPACE_UPI_ID") || CONTACT_DEFAULTS.upiId);
 }
 
 export function checkEnv(env: Env = process.env): EnvRow[] {
@@ -46,7 +47,8 @@ export function checkEnv(env: Env = process.env): EnvRow[] {
   const production = get(env, "NODE_ENV") === "production";
   const rawMode = get(env, "PAYMENTS_MODE");
   const parsedMode = rawMode ? PaymentsModeSchema.safeParse(rawMode) : null;
-  const vpa = get(env, "THIRD_SPACE_UPI_ID");
+  // Same rule as contact.upiId: the env var wins, otherwise the UPI ID from the owner's own bank QR.
+  const vpa = get(env, "THIRD_SPACE_UPI_ID") || CONTACT_DEFAULTS.upiId;
   const keyId = get(env, "RAZORPAY_KEY_ID");
   const keySecret = get(env, "RAZORPAY_KEY_SECRET");
   const haveKeys = !!(keyId && keySecret);
@@ -76,8 +78,8 @@ export function checkEnv(env: Env = process.env): EnvRow[] {
       ok: valid,
       fatal: true,
       note: valid
-        ? `Guests pay ${maskValue(vpa)} (name shown in their app: ${get(env, "THIRD_SPACE_UPI_NAME") || "THIRD SPACE"}).`
-        : `PAYMENTS_MODE=upi but THIRD_SPACE_UPI_ID is missing or not a valid UPI ID. Value seen: ${maskValue(vpa)}. Until it is fixed the site falls back to pay at venue and collects no money.`,
+        ? `Guests pay ${maskValue(vpa)} (name shown in their app: ${get(env, "THIRD_SPACE_UPI_NAME") || CONTACT_DEFAULTS.upiName}).`
+        : `PAYMENTS_MODE=upi but THIRD_SPACE_UPI_ID is not a valid UPI ID. Value seen: ${maskValue(vpa)}. Until it is fixed the site falls back to pay at venue and collects no money.`,
     });
   } else {
     rows.push({ id: "upi", label: "UPI", ok: rawMode !== "upi", fatal: false, note: `Not enabled (PAYMENTS_MODE=${rawMode || "not set"}).` });

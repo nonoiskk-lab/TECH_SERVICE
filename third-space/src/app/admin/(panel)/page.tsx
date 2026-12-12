@@ -61,8 +61,8 @@ export default async function AdminHome({ searchParams }: PageProps<"/admin">) {
       )}
       {venueWithPaidPackages && (
         <p className="mb-4 rounded-xl border-2 border-danger bg-raised p-3 text-sm font-bold text-danger" role="alert" data-testid="venue-mode-banner">
-          No advance is being collected online. The site is in pay-at-venue mode while paid packages can be booked (from {formatINR(fromPrice())}). Set PAYMENTS_MODE=upi and
-          THIRD_SPACE_UPI_ID to start collecting.
+          No advance is being collected online. The site is in pay-at-venue mode while paid packages can be booked (from {formatINR(fromPrice())}). Set PAYMENTS_MODE=upi to start
+          collecting through the venue&apos;s Axis Bank UPI QR.
         </p>
       )}
       {upiToVerify > 0 && (

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { cleanUtr, isValidUtr, isValidVpa, upiUri } from "@/lib/upi";
+import { bharatQrName, bharatQrUpiId, cleanUtr, emvCrc, isValidUtr, isValidVpa, upiUri } from "@/lib/upi";
+import { contact } from "@/config/site";
 
 describe("UPI helpers", () => {
   it("accepts real-looking UPI IDs and rejects the rest", () => {
@@ -43,11 +44,31 @@ describe("payment mode with UPI", () => {
   it("is on only when PAYMENTS_MODE=upi and a valid UPI ID is set", async () => {
     expect(await mode({ PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "thirdspace@okaxis" })).toBe("upi");
   });
-  it("falls back to pay-at-venue when the UPI ID is missing or invalid, so the site never shows a payment that cannot work", async () => {
-    expect(await mode({ PAYMENTS_MODE: "upi" })).toBe("venue");
+  it("uses the owner's bank-QR UPI ID when none is set, and falls back to pay-at-venue when the one set is invalid", async () => {
+    expect(await mode({ PAYMENTS_MODE: "upi" })).toBe("upi");
     expect(await mode({ PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "not-a-upi-id" })).toBe("venue");
   });
   it("Razorpay keys win over UPI", async () => {
     expect(await mode({ PAYMENTS_MODE: "upi", THIRD_SPACE_UPI_ID: "thirdspace@okaxis", RAZORPAY_KEY_ID: "rzp_test_x", RAZORPAY_KEY_SECRET: "s" })).toBe("razorpay");
+  });
+});
+
+describe("BharatQR (the venue's printed bank QR)", () => {
+  const real = contact.upiQr;
+  it("reads the UPI ID out of the owner's Axis Bank QR and checks its checksum", () => {
+    expect(emvCrc(real.slice(0, -4))).toBe(real.slice(-4));
+    expect(bharatQrUpiId(real)).toBe("MAB.037136050340007@AXISBANK");
+    expect(bharatQrName(real)).toBe("LOVBITES HOSPITALITY GR");
+  });
+  it("rejects a QR that was changed, cut short or is not a payment QR", () => {
+    expect(bharatQrUpiId(real.replace("MAB.037136050340007", "MAB.037136050340008"))).toBeNull();
+    expect(bharatQrUpiId(real.slice(0, -10))).toBeNull();
+    expect(bharatQrUpiId("upi://pay?pa=x@okaxis")).toBeNull();
+    expect(bharatQrUpiId("")).toBeNull();
+  });
+  it("builds a valid QR for a test UPI ID", () => {
+    const tlv = (tag: string, v: string) => tag + String(v.length).padStart(2, "0") + v;
+    const body = "000201010211" + tlv("26", tlv("00", "A000000524") + tlv("01", "thirdspace.test@okaxis")) + "5802IN5911THIRD SPACE6304";
+    expect(bharatQrUpiId(body + emvCrc(body))).toBe("thirdspace.test@okaxis");
   });
 });
