@@ -32,6 +32,8 @@ export type NotifyKind =
   | "cancelled"
   | "recording_ready"
   | "feedback_request"
+  /** UPI: the guest says they paid and sent the transaction ID; staff still have to see the money. */
+  | "payment_submitted"
   /** UPI: staff looked and the money is not in the account; slot released. */
   | "upi_not_received"
   /** UPI: nobody could verify the payment inside the window; slot released. */
@@ -71,6 +73,12 @@ export function messageFor(kind: NotifyKind, b: Booking, extra: MessageExtra = {
       contact.addressLine ? `Address: ${contact.fullAddress}` : "",
     ],
     payment_received: [head, `we received Rs ${rupees(b.advancePaid)} for booking ${b.id} (${pkg}, ${when(b)}).`, `Balance at venue: Rs ${rupees(b.balanceDue)}.`, `Details: ${link}`],
+    payment_submitted: [
+      head,
+      `thank you! We got your UPI payment details for booking ${b.id}${extra.amount ? `: Rs ${rupees(extra.amount)}` : ""}${extra.utr ? ` (transaction ID ${extra.utr})` : ""}.`,
+      `We will confirm your booking as soon as we see the money in our account, within ${bookingCfg.upiVerifyHours} hours. Your slot (${pkg}, ${when(b)}) is held for you until then.`,
+      `Details: ${link}`,
+    ],
     payment_pending: [head, `your booking ${b.id} is waiting for payment. Finish paying to keep the slot, or it will be released.`, `Details: ${link}`],
     payment_issue: [head, `we received your payment for ${b.id}, but the slot was taken before it completed. We will refund you in full or move you to another slot. We will call you shortly.`],
     reminder_24h: [head, `reminder: ${pkg} tomorrow, ${when(b)}. Please arrive 10 minutes early with a photo ID for every guest.`, `Details: ${link}`],
@@ -139,6 +147,7 @@ const SUBJECTS: Record<string, string> = {
   enquiry_received: "We got your enquiry",
   booking_confirmed: "Booking confirmed",
   payment_received: "Payment received",
+  payment_submitted: "We got your payment details",
   payment_pending: "Finish your payment",
   payment_issue: "About your payment",
   reminder_24h: "See you tomorrow",

@@ -7,6 +7,7 @@ import { json } from "@/lib/api";
 import { cleanUtr, isValidUtr } from "@/lib/upi";
 import { paymentMode } from "@/server/payments";
 import { checkUpiLimit, ipHashOf } from "@/server/upi-guard";
+import { notifyBooking } from "@/server/notify";
 
 const Body = z.object({ bookingId: z.string().min(3).max(40), token: z.string().min(8).max(80), utr: z.string().max(60) });
 
@@ -51,5 +52,8 @@ export async function POST(req: Request) {
     throw e;
   }
   await audit(null, "guest", "payment.upi_proof_submitted", "Booking", b.id, { utr: clean, amount: pay.amount });
+  // Message to the number the guest gave: "we got your payment details, confirming soon". Sent now if WhatsApp/email are
+  // connected; otherwise it waits in /admin/notifications for staff to send with one tap. A failure here never blocks the guest.
+  await notifyBooking(b.id, "payment_submitted", { utr: clean, amount: pay.amount }).catch(() => undefined);
   return json({ ok: true, verifyHours: bookingCfg.upiVerifyHours });
 }
