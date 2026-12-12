@@ -165,3 +165,12 @@ The owner paid ₹1 on the preview and the money did not show in the receiving a
 - **Fix:** the main QR is now the venue's own bank QR, unchanged except for the amount (field 54) and a recomputed checksum (`bharatQrWithAmount`). A unit test proves every other field is identical. The "Pay" link now also carries `tr` (the bank reference) and `mc`. The decoded on-screen QR was checked: same UPI ID and bank reference, amount 1.00, checksum valid.
 - Also possible: Axis merchant-QR payments may settle to the bank account in a batch (often the next working day), not instantly, even for standee scans. TODO(owner): check the payment in the Axis merchant app/portal and the payer app (status + UTR); if the payer app shows success and nothing arrives, raise a dispute with the UTR in the payer app or with Axis. A debit that failed is reversed automatically.
 - Production stays as it is until a real test with the new QR reaches the account.
+
+## UPI live on production (12 Dec 2026, owner said "haan")
+
+Owner's words: "UPI ko live site par chalu karne ke liye aapka haan chahiye. haan kr do".
+- Production env set: `PAYMENTS_MODE=upi` and `CRON_SECRET` (random, sensitive; Vercel Cron sends it to `/api/cron/run`, so UPI auto-release, holds and reminders now run).
+- Deployed commit a34a031 to production (`dpl_JEDupUapMVADurFpjaK6AzkmqFwf`), alias https://third-space-gamma.vercel.app. Rollback: the previous production `dpl_DNrCpPjT4dAxwBNJcRMg64PAQPAU` (d98ec73); to turn UPI off without a rollback, delete the production `PAYMENTS_MODE` variable and redeploy (back to pay at venue).
+- No database migrations between d98ec73 and a34a031.
+- Checked after deploy: `/book` shows "How do you want to pay" and "UPI only…"; the ₹1 demo package is absent on production; no runtime errors in the first minutes.
+- Open: the owner's first ₹1 test (before the bank-reference fix) had not shown in the account; a real payment through the new QR still needs to be confirmed in the Axis account. TODO(owner).
