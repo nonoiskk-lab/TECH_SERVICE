@@ -38,7 +38,15 @@ async function bookToUpiScreen(page: Page, offset: number, guestPhone: string) {
   return { id, token: b.accessToken, booking: b, payment: b.payments.find((p) => p.provider === "upi")! };
 }
 
+/** The transaction-ID step opens with "I have paid" (it also opens by itself when the guest comes back from their UPI app). */
+async function openProof(page: Page) {
+  const paid = page.getByTestId("upi-paid");
+  if (await paid.isVisible()) await paid.click();
+  await expect(page.getByTestId("upi-utr")).toBeVisible();
+}
+
 async function submitUtr(page: Page, value: string) {
+  await openProof(page);
   await page.getByTestId("upi-utr").fill(value);
   await page.getByTestId("upi-submit").click();
 }
@@ -56,12 +64,18 @@ test("the booking page says UPI only before payment; the pay screen shows QR, ex
   await page.getByTestId("pay-button").click();
   await expect(page).toHaveURL(/\/book\/confirmation\/TS-/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Pay by UPI");
-  await expect(page.getByTestId("upi-only-notice")).toContainText("UPI only");
+  // one simple card: who is paid, the amount, the timer, one QR that carries the amount, one pay button
   await expect(page.getByTestId("upi-qr")).toBeVisible();
-  // the venue's own printed bank QR is shown as issued (its UPI ID matches), with the payee named and a way to save it
-  await expect(page.getByTestId("upi-qr")).toHaveAttribute("data-qr-source", "merchant");
+  await expect(page.getByTestId("upi-qr")).toHaveAttribute("data-qr-source", "amount");
   await expect(page.getByTestId("upi-payee")).toContainText("THIRD SPACE");
   await expect(page.getByTestId("upi-open")).toContainText("Pay ₹");
+  // the transaction-ID step and the extra options stay out of the way until asked for
+  await expect(page.getByTestId("upi-utr")).toHaveCount(0);
+  await expect(page.getByTestId("upi-paid")).toBeVisible();
+  await expect(page.getByTestId("upi-copy")).toBeHidden();
+  await page.getByTestId("upi-more").locator("summary").click();
+  // the venue's printed bank QR is offered there (its UPI ID matches), plus saving the amount QR
+  await expect(page.getByTestId("upi-venue-qr")).toBeVisible();
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("upi-save-qr").click()]);
   expect(download.suggestedFilename()).toMatch(/^third-space-upi-TS-.+\.png$/);
   await expect(page.getByTestId("upi-vpa")).toHaveText("thirdspace.test@okaxis");
@@ -84,6 +98,8 @@ test("the booking page says UPI only before payment; the pay screen shows QR, ex
   expect(q.get("am")).toBe((pay.amount / 100).toFixed(2));
   expect(q.get("cu")).toBe("INR");
   expect(q.get("tn")).toBe(id);
+  // tapping the QR opens the same payment as the button
+  expect(await page.getByTestId("upi-qr-link").getAttribute("href")).toBe(generic);
   const query = generic.replace("upi://pay?", "");
   expect(await page.getByTestId("upi-open-gpay").getAttribute("href")).toBe(`tez://upi/pay?${query}`);
   expect(await page.getByTestId("upi-open-phonepe").getAttribute("href")).toBe(`phonepe://pay?${query}`);
@@ -92,11 +108,12 @@ test("the booking page says UPI only before payment; the pay screen shows QR, ex
   await expect(page.getByTestId("upi-time-left")).toHaveText(/^(19|20):\d\d$/);
   const t1 = await page.getByTestId("upi-time-left").textContent();
   await expect.poll(async () => page.getByTestId("upi-time-left").textContent(), { timeout: 5000 }).not.toBe(t1);
-  await expect(page.getByTestId("upi-expiry-rule")).toContainText("slot is released and the booking is cancelled");
+  await expect(page.getByTestId("upi-expiry-rule")).toContainText("slot is released");
   const hold = await db.hold.findUniqueOrThrow({ where: { id: b.holdId! } });
   const minutes = (hold.expiresAt.getTime() - Date.now()) / 60_000;
   expect(minutes).toBeGreaterThan(15);
   expect(minutes).toBeLessThan(25);
+  await page.getByTestId("upi-paid").click();
   await expect(page.getByTestId("upi-hints")).toContainText("Google Pay");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
@@ -135,6 +152,7 @@ test("the guest can choose cash at the venue instead of UPI: booking confirmed a
 
 test("the transaction ID is validated as you type, recorded once, and the page says pending confirmation, never paid or confirmed", async ({ page }) => {
   const { id, payment } = await bookToUpiScreen(page, 12, phone(2));
+  await openProof(page);
   const submit = page.getByTestId("upi-submit");
   await expect(submit).toBeDisabled(); // nothing typed yet
   await page.getByTestId("upi-utr").fill("12345");

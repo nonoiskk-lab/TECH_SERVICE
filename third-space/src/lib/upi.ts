@@ -14,11 +14,14 @@ export const isValidUtr = (v: string) => /^[A-Z0-9]{8,30}$/.test(cleanUtr(v));
  * The standard UPI payment link. It is also what the QR code carries: any UPI app that scans it opens a payment to `vpa`
  * with the amount and note already filled in.
  */
-export function upiUri({ vpa, name, amountPaise, note }: { vpa: string; name: string; amountPaise: number; note: string }) {
+export function upiUri({ vpa, name, amountPaise, note, mc }: { vpa: string; name: string; amountPaise: number; note: string; mc?: string | null }) {
   const rupees = (amountPaise / 100).toFixed(2);
   const q = new URLSearchParams({ pa: vpa.trim(), pn: name, am: rupees, cu: "INR", tn: note });
+  // A merchant UPI ID (like the venue's Axis Bank one) carries its merchant category code, as the bank's own QR does.
+  if (mc && /^\d{4}$/.test(mc)) q.set("mc", mc);
   // URLSearchParams writes spaces as "+"; UPI apps expect %20.
-  return `upi://pay?${q.toString().replace(/\+/g, "%20")}`;
+  // URLSearchParams also writes "@" as "%40"; some UPI apps read the payee only with a plain "@".
+  return `upi://pay?${q.toString().replace(/\+/g, "%20").replace(/%40/g, "@")}`;
 }
 
 /**
@@ -62,6 +65,12 @@ export function bharatQrUpiId(payload: string): string | null {
     if (vpa && isValidVpa(vpa)) return vpa;
   }
   return null;
+}
+
+/** The merchant category code in a BharatQR payload (field 52), e.g. "5812". */
+export function bharatQrMcc(payload: string): string | null {
+  const v = parseEmv(payload.trim())?.["52"];
+  return v && /^\d{4}$/.test(v) && v !== "0000" ? v : null;
 }
 
 /** The merchant name printed in a BharatQR payload (field 59). */

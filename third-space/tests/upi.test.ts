@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { bharatQrName, bharatQrUpiId, cleanUtr, emvCrc, isValidUtr, isValidVpa, upiUri } from "@/lib/upi";
+import { bharatQrMcc, bharatQrName, bharatQrUpiId, cleanUtr, emvCrc, isValidUtr, isValidVpa, upiUri } from "@/lib/upi";
 import { contact } from "@/config/site";
 
 describe("UPI helpers", () => {
@@ -59,6 +59,14 @@ describe("BharatQR (the venue's printed bank QR)", () => {
     expect(emvCrc(real.slice(0, -4))).toBe(real.slice(-4));
     expect(bharatQrUpiId(real)).toBe("MAB.037136050340007@AXISBANK");
     expect(bharatQrName(real)).toBe("LOVBITES HOSPITALITY GR");
+    expect(bharatQrMcc(real)).toBe("5812");
+  });
+  it("the pay link carries the venue's UPI ID, the exact amount and its merchant code, so apps fill the amount in", () => {
+    const u = new URLSearchParams(upiUri({ vpa: "MAB.037136050340007@AXISBANK", name: "LovBites Hospitality Group", amountPaise: 112041, note: "TS-ABC123", mc: "5812" }).replace("upi://pay?", ""));
+    expect(u.get("pa")).toBe("MAB.037136050340007@AXISBANK");
+    expect(u.get("am")).toBe("1120.41");
+    expect(u.get("mc")).toBe("5812");
+    expect(u.get("tn")).toBe("TS-ABC123");
   });
   it("rejects a QR that was changed, cut short or is not a payment QR", () => {
     expect(bharatQrUpiId(real.replace("MAB.037136050340007", "MAB.037136050340008"))).toBeNull();

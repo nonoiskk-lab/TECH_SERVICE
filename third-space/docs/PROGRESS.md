@@ -143,3 +143,12 @@ The two optional boxes (promotion use of photos/voice, offers on WhatsApp or ema
 **Going live.** Because the UPI ID now comes from the owner's QR, turning UPI on needs only `PAYMENTS_MODE=upi` on production (plus `CRON_SECRET` for the auto-release job). I have not set it (owner's switch). `/admin` and the boot check now read the same default, so they show "UPI configured" with the masked Axis ID.
 
 Also fixed: the native popup (`.ts-modal`) now sits in the centre of the screen (Tailwind's reset had set its margin to 0).
+
+## Simpler UPI pay screen: the amount fills in by itself (12 Dec 2026, owner request)
+
+The owner asked for less text and a QR where the amount comes up automatically (like paying for an Instagram boost).
+- The pay screen is now one card: "Pay to LovBites Hospitality Group", the amount in large type, a timer pill, ONE QR, a "Pay ₹…" button, and three small app buttons (Google Pay, PhonePe, Paytm). No big page banner; the booking ID is one line above it.
+- The main QR is now a UPI payment QR for the venue's own Axis UPI ID (`MAB.037136050340007@AXISBANK`, taken from the bank QR) **with the exact amount, the booking ID as note and the merchant code 5812** (also from the bank QR). Scanning it fills the amount in; tapping it on a phone opens the UPI app with the amount filled in. A decoded saved copy reads `upi://pay?pa=MAB.037136050340007@AXISBANK&pn=LovBites%20Hospitality%20Group&am=…&cu=INR&tn=TS-…&mc=5812`.
+- The printed bank QR (no amount in it) is still offered under "Other ways to pay", with the UPI ID, copy buttons and "Save QR", for any app that refuses the payment link.
+- The transaction-ID step is hidden behind "I have paid". It also opens by itself when the guest comes back to the page from their UPI app. After it is sent, the 😊 thank-you popup shows as before.
+- Honest limit: without a payment gateway the site cannot see the payment by itself, so the guest still gives the transaction ID and staff confirm. Some UPI apps can show a warning or refuse a payment link to a merchant UPI ID that is not signed by the bank. If that happens, the venue QR under "Other ways to pay" always works; a gateway (Razorpay) removes both the warning and the transaction-ID step. Real-money test on a phone: TODO(owner).

@@ -6,22 +6,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cleanUtr, isValidUtr, UTR_HINTS } from "@/lib/upi";
 
 export type UpiLabels = {
-  onlyUpi: string;
-  step1: string;
-  amountTitle: string;
   copyAmount: string;
-  scan: string;
-  openApp: string;
-  openWith: string;
   upiId: string;
   copy: string;
   copied: string;
   noteHint: string;
-  timeLeft: string;
-  expiryRule: string;
   expired: string;
-  step2: string;
-  help: string;
   hintsTitle: string;
   inputLabel: string;
   utrFormat: string;
@@ -39,18 +29,32 @@ export type UpiLabels = {
   pendingHold: string;
   resend: string;
   payTo: string;
-  payToNote: string;
-  scanMerchant: string;
-  payInApp: string;
-  payInAppNote: string;
+  leftShort: string;
+  scanShort: string;
+  payNow: string;
+  orApp: string;
+  expiryShort: string;
+  paidBtn: string;
+  proofTitle: string;
+  moreWays: string;
+  venueQr: string;
   saveQr: string;
-  saveQrHint: string;
   thanksTitle: string;
   thanksText: string;
   thanksMsgSent: string;
   thanksMsgManual: string;
   thanksClose: string;
 };
+
+/** A QR code as one SVG path (crisp at any size, no canvas). */
+function qrPath(value: string) {
+  const m = QRCode.create(value, { errorCorrectionLevel: "M" });
+  const n = m.modules.size;
+  const quiet = 2;
+  const cells: string[] = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m.modules.get(x, y)) cells.push(`M${x + quiet} ${y + quiet}h1v1h-1z`);
+  return { d: cells.join(""), size: n + quiet * 2 };
+}
 
 /** Seconds as mm:ss (or h:mm:ss when over an hour). */
 export function clock(totalSeconds: number) {
@@ -105,6 +109,16 @@ export function UpiPay(props: {
   const [editing, setEditing] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
   const [thanks, setThanks] = useState(false);
+  // The transaction-ID step stays out of the way until the guest says they paid (or comes back from their UPI app).
+  const [proof, setProof] = useState(false);
+  const launched = useRef(false);
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState === "visible" && launched.current) setProof(true);
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, []);
   const thanksRef = useRef<HTMLDialogElement | null>(null);
   useEffect(() => {
     const d = thanksRef.current;
@@ -123,16 +137,11 @@ export function UpiPay(props: {
   }, [props.holdUntilIso]);
   const expired = left !== null && left <= 0;
 
-  // The owner's own bank QR when available (static: the guest types the amount), else a UPI QR with the amount filled in.
-  const qrValue = props.merchantQr ?? props.uri;
-  const qr = useMemo(() => {
-    const m = QRCode.create(qrValue, { errorCorrectionLevel: "M" });
-    const n = m.modules.size;
-    const quiet = 2;
-    const cells: string[] = [];
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m.modules.get(x, y)) cells.push(`M${x + quiet} ${y + quiet}h1v1h-1z`);
-    return { d: cells.join(""), size: n + quiet * 2 };
-  }, [qrValue]);
+  // The main QR carries the venue's UPI ID AND the exact amount, so any UPI app fills the amount in by itself.
+  const qrValue = props.uri;
+  const qr = useMemo(() => qrPath(qrValue), [qrValue]);
+  // The venue's printed bank QR (no amount in it), kept under "Other ways to pay" for apps that refuse the link.
+  const venueQr = useMemo(() => (props.merchantQr ? qrPath(props.merchantQr) : null), [props.merchantQr]);
 
   async function saveQr() {
     try {
@@ -305,104 +314,121 @@ export function UpiPay(props: {
     );
   }
 
-  const appBtn = "ts-btn ts-btn-ghost text-sm";
+  const launch = () => {
+    launched.current = true;
+  };
+  const appBtn = "flex items-center justify-center whitespace-nowrap rounded-full border-2 border-brand px-1 py-2 text-sm font-semibold text-brand";
   return (
     <>
       {thanksDialog}
-      <div className="mt-6 space-y-5" data-testid="upi-pay">
-        <p className="rounded-xl border border-line bg-raised p-3 text-sm font-semibold" data-testid="upi-only-notice">
-          {l.onlyUpi}
-        </p>
-        <div className="rounded-2xl border border-line bg-raised p-5">
-          <h3 className="t-h3">{l.step1.replace("{amount}", props.amountLabel)}</h3>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white p-3">
-            <div>
-              <p className="text-sm text-muted">{l.amountTitle}</p>
-              <p className="text-3xl font-extrabold" data-testid="upi-amount">
-                {props.amountLabel}
-              </p>
-            </div>
-            <button type="button" className="ts-btn ts-btn-ghost text-sm" onClick={() => copy("amount")} data-testid="upi-copy-amount">
-              {copied === "amount" ? l.copied : l.copyAmount}
-            </button>
-          </div>
-          <p className="mt-3 text-sm" data-testid="upi-payee">
-            {l.payTo}: <strong>{props.payeeName}</strong>
-            <span className="block text-muted">{l.payToNote}</span>
+      <div className="mt-4 space-y-4" data-testid="upi-pay">
+        <div className="ts-paycard text-center">
+          <p className="text-sm text-muted" data-testid="upi-payee">
+            {l.payTo.replace("{name}", props.payeeName)}
           </p>
-          <div className="mt-4 flex flex-col items-center gap-3 text-center sm:flex-row sm:items-start sm:text-left">
-            <div className="ts-scan-frame shrink-0">
-              <svg
-                role="img"
-                aria-label={props.merchantQr ? l.scanMerchant : l.scan}
-                viewBox={`0 0 ${qr.size} ${qr.size}`}
-                className="h-56 w-56 rounded-xl bg-white"
-                shapeRendering="crispEdges"
-                data-testid="upi-qr"
-                data-qr-source={props.merchantQr ? "merchant" : "generated"}
-              >
-                <path d={qr.d} fill="#000" />
-              </svg>
-              <button type="button" className="ts-btn ts-btn-ghost mt-2 w-full text-sm" onClick={saveQr} data-testid="upi-save-qr">
+          <p className="mt-1 font-heading text-5xl font-extrabold tracking-tight" data-testid="upi-amount">
+            {props.amountLabel}
+          </p>
+          <p className={`ts-timer-pill mt-3 ${left !== null && left < 300 ? "is-low" : ""}`} role="timer" aria-live="off" data-testid="upi-countdown">
+            <span className="font-bold tabular-nums" data-testid="upi-time-left">
+              {left === null ? "--:--" : clock(left)}
+            </span>{" "}
+            {l.leftShort}
+          </p>
+          <a
+            href={props.uri}
+            onClick={launch}
+            className="ts-scan-frame mx-auto mt-5 block w-fit"
+            aria-label={l.payNow.replace("{amount}", props.amountLabel)}
+            data-testid="upi-qr-link"
+          >
+            <svg
+              role="img"
+              aria-label={l.scanShort.replace("{amount}", props.amountLabel)}
+              viewBox={`0 0 ${qr.size} ${qr.size}`}
+              className="h-60 w-60 rounded-xl bg-white"
+              shapeRendering="crispEdges"
+              data-testid="upi-qr"
+              data-qr-source="amount"
+            >
+              <path d={qr.d} fill="#000" />
+            </svg>
+          </a>
+          <p className="mt-3 text-sm font-semibold">{l.scanShort.replace("{amount}", props.amountLabel)}</p>
+          <a href={props.uri} onClick={launch} className="ts-btn ts-btn-primary mt-4 w-full text-lg" data-testid="upi-open">
+            {l.payNow.replace("{amount}", props.amountLabel)}
+          </a>
+          <p className="mt-3 text-xs text-muted">{l.orApp}</p>
+          <div className="mt-2 grid grid-cols-3 gap-2" data-testid="upi-apps">
+            <a href={props.appLinks.gpay} onClick={launch} className={appBtn} data-testid="upi-open-gpay">
+              Google Pay
+            </a>
+            <a href={props.appLinks.phonepe} onClick={launch} className={appBtn} data-testid="upi-open-phonepe">
+              PhonePe
+            </a>
+            <a href={props.appLinks.paytm} onClick={launch} className={appBtn} data-testid="upi-open-paytm">
+              Paytm
+            </a>
+          </div>
+          <p className="mt-3 text-xs text-muted" data-testid="upi-expiry-rule">
+            {l.expiryShort}
+          </p>
+          {expired && (
+            <p role="alert" className="mt-2 text-sm font-semibold text-danger" data-testid="upi-expired">
+              {l.expired.replace("{phone}", props.supportPhone)}
+            </p>
+          )}
+        </div>
+
+        {proof ? (
+          <div className="ts-paycard" data-testid="upi-proof">
+            <h3 className="t-h3">{l.proofTitle}</h3>
+            {form}
+          </div>
+        ) : (
+          <button type="button" className="ts-btn ts-btn-ghost w-full" onClick={() => setProof(true)} disabled={expired} data-testid="upi-paid">
+            {l.paidBtn}
+          </button>
+        )}
+
+        <details className="rounded-2xl border border-line p-4 text-sm" data-testid="upi-more">
+          <summary className="cursor-pointer font-semibold">{l.moreWays}</summary>
+          <div className="mt-3 space-y-3">
+            <p>
+              {l.upiId}:{" "}
+              <strong className="block break-all" data-testid="upi-vpa">
+                {props.vpa}
+              </strong>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="ts-btn ts-btn-ghost text-sm" onClick={() => copy("vpa")} data-testid="upi-copy">
+                {copied === "vpa" ? l.copied : l.copy}
+              </button>
+              <button type="button" className="ts-btn ts-btn-ghost text-sm" onClick={() => copy("amount")} data-testid="upi-copy-amount">
+                {copied === "amount" ? l.copied : l.copyAmount}
+              </button>
+              <button type="button" className="ts-btn ts-btn-ghost text-sm" onClick={saveQr} data-testid="upi-save-qr">
                 {l.saveQr}
               </button>
             </div>
-            <div className="space-y-2 text-sm">
-              <p>{props.merchantQr ? l.scanMerchant : l.scan}</p>
-              <p className="text-muted">{l.saveQrHint}</p>
-              <p>
-                {l.upiId}:{" "}
-                <strong className="block break-all" data-testid="upi-vpa">
-                  {props.vpa}
-                </strong>
-              </p>
-              <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-                <button type="button" className="ts-btn ts-btn-ghost" onClick={() => copy("vpa")} data-testid="upi-copy">
-                  {copied === "vpa" ? l.copied : l.copy}
-                </button>
-                <a href={props.uri} className="ts-btn ts-btn-primary" data-testid="upi-open">
-                  {props.merchantQr ? l.payInApp.replace("{amount}", props.amountLabel) : l.openApp}
-                </a>
-              </div>
-              <p className="text-muted">{l.openWith}</p>
-              <div className="flex flex-wrap justify-center gap-2 sm:justify-start" data-testid="upi-apps">
-                <a href={props.appLinks.gpay} className={appBtn} data-testid="upi-open-gpay">
-                  Google Pay
-                </a>
-                <a href={props.appLinks.phonepe} className={appBtn} data-testid="upi-open-phonepe">
-                  PhonePe
-                </a>
-                <a href={props.appLinks.paytm} className={appBtn} data-testid="upi-open-paytm">
-                  Paytm
-                </a>
-              </div>
-              {props.merchantQr && <p className="text-muted">{l.payInAppNote}</p>}
-              <p className="text-muted">{l.noteHint.replace("{note}", props.note)}</p>
-            </div>
-          </div>
-          <div className="mt-4 rounded-xl border border-line bg-white p-3 text-sm" role="timer" aria-live="off" data-testid="upi-countdown">
-            <p>
-              {l.timeLeft}:{" "}
-              <strong className={left !== null && left < 300 ? "text-danger" : ""} data-testid="upi-time-left">
-                {left === null ? "--:--" : clock(left)}
-              </strong>{" "}
-              <span className="text-muted">({props.holdUntilLabel})</span>
-            </p>
-            <p className="mt-1 text-muted" data-testid="upi-expiry-rule">
-              {l.expiryRule}
-            </p>
-            {expired && (
-              <p role="alert" className="mt-2 font-semibold text-danger" data-testid="upi-expired">
-                {l.expired.replace("{phone}", props.supportPhone)}
-              </p>
+            <p className="text-muted">{l.noteHint.replace("{note}", props.note)}</p>
+            {venueQr && (
+              <figure className="text-center">
+                <svg
+                  role="img"
+                  aria-label={l.venueQr}
+                  viewBox={`0 0 ${venueQr.size} ${venueQr.size}`}
+                  className="mx-auto h-44 w-44 rounded-xl bg-white"
+                  shapeRendering="crispEdges"
+                  data-testid="upi-venue-qr"
+                >
+                  <path d={venueQr.d} fill="#000" />
+                </svg>
+                <figcaption className="mt-1 text-muted">{l.venueQr}</figcaption>
+              </figure>
             )}
           </div>
-        </div>
-        <div className="rounded-2xl border border-line p-5">
-          <h3 className="t-h3">{l.step2}</h3>
-          <p className="mt-1 text-sm text-muted">{l.help}</p>
-          {form}
-        </div>
+        </details>
       </div>
     </>
   );

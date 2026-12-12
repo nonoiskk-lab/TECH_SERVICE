@@ -13,7 +13,7 @@ import { db } from "@/server/db";
 import { contact, siteUrl } from "@/config/site";
 import { UpiPay } from "@/components/upi-pay";
 import { paymentMode } from "@/server/payments";
-import { bharatQrUpiId, upiAppLinks, upiUri } from "@/lib/upi";
+import { bharatQrMcc, bharatQrUpiId, upiAppLinks, upiUri } from "@/lib/upi";
 import { providerStatus } from "@/server/notify";
 import { booking as bookingCfg } from "@/config/site";
 
@@ -42,7 +42,14 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
   }
   const pkg = getPackage(b.packageId);
   // Say only what is true: which confirmation messages were actually delivered.
-  const delivered = new Set((await db.notification.findMany({ where: { bookingId: b.id, status: "sent", kind: { in: ["booking_confirmed", "payment_received"] } }, select: { channel: true } })).map((n) => n.channel));
+  const delivered = new Set(
+    (
+      await db.notification.findMany({
+        where: { bookingId: b.id, status: "sent", kind: { in: ["booking_confirmed", "payment_received"] } },
+        select: { channel: true },
+      })
+    ).map((n) => n.channel),
+  );
   const showTicket = ["confirmed", "checked_in", "in_progress"].includes(b.status);
   // UPI mode: a booking still waiting for payment shows the QR code, the UPI ID and the transaction-ID form.
   const upiPayment =
@@ -50,13 +57,16 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
       ? await db.payment.findFirst({ where: { bookingId: b.id, provider: "upi", kind: { not: "refund" }, status: { in: ["created", "pending"] } } })
       : null;
   const upiHold = upiPayment && b.holdId ? await db.hold.findUnique({ where: { id: b.holdId } }) : null;
-  const upiHoldLabel = upiHold ? upiHold.expiresAt.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }) : "";
+  const upiHoldLabel = upiHold
+    ? upiHold.expiresAt.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" })
+    : "";
   const prov = providerStatus();
   const u = t.confirmation.upi;
   // The owner's printed bank QR is shown exactly as issued, but only if it really pays the same UPI ID this page names.
   const qrVpa = contact.upiQr ? bharatQrUpiId(contact.upiQr) : null;
   const merchantQr = qrVpa && qrVpa.toLowerCase() === contact.upiId.toLowerCase() ? contact.upiQr : null;
   const payeeName = contact.upiName;
+  const mc = merchantQr ? bharatQrMcc(merchantQr) : null;
   const guestFirstName = b.guestName.trim().split(/\s+/)[0] ?? "";
   const guestPhoneLabel = b.guestPhone.replace(/^\+?91(?=\d{10}$)/, "+91 ");
   // Promise only the messages that can really go out.
@@ -64,16 +74,34 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
   const day = new Date(b.start).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
   return (
     <>
-      <PageHeader title={upiPayment ? t.confirmation.upi.title : t.confirmation.title} />
+      {/* Paying by UPI: no big banner, so the amount and the QR are on the first screen. */}
+      {!upiPayment && <PageHeader title={t.confirmation.title} />}
       <Section>
-        <div className="ts-card ts-glow max-w-xl p-6">
-          <p className="text-sm text-muted">{t.confirmation.idLabel}</p>
-          <p className="font-heading text-3xl font-extrabold tracking-wider text-accent" data-testid="booking-id">
-            {b.id}
-          </p>
-          <p className="mt-2">
-            <StatusBadge status={b.status} label={t.myBooking.statusLabels[b.status as keyof typeof t.myBooking.statusLabels] ?? b.status} />
-          </p>
+        <div className={`ts-card ts-glow max-w-xl ${upiPayment ? "p-4" : "p-6"}`}>
+          {upiPayment ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h1 className="t-h3">{t.confirmation.upi.title}</h1>
+                <p className="text-sm text-muted">
+                  {t.confirmation.idLabel}:{" "}
+                  <span className="font-bold text-accent" data-testid="booking-id">
+                    {b.id}
+                  </span>
+                </p>
+              </div>
+              <StatusBadge status={b.status} label={t.myBooking.statusLabels[b.status as keyof typeof t.myBooking.statusLabels] ?? b.status} />
+            </div>
+          ) : (
+            <>
+              <p className="text-sm text-muted">{t.confirmation.idLabel}</p>
+              <p className="font-heading text-3xl font-extrabold tracking-wider text-accent" data-testid="booking-id">
+                {b.id}
+              </p>
+              <p className="mt-2">
+                <StatusBadge status={b.status} label={t.myBooking.statusLabels[b.status as keyof typeof t.myBooking.statusLabels] ?? b.status} />
+              </p>
+            </>
+          )}
           {!upiPayment && (
             <p className="mt-2 text-sm text-muted" data-testid="delivery-note">
               {delivered.has("whatsapp") ? t.confirmation.sentWhatsApp : delivered.has("email") ? t.confirmation.sentEmail : t.confirmation.notSentYet}
@@ -83,8 +111,8 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
             <UpiPay
               bookingId={b.id}
               token={token}
-              uri={upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id })}
-              appLinks={upiAppLinks(upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id }))}
+              uri={upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id, mc })}
+              appLinks={upiAppLinks(upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id, mc }))}
               vpa={contact.upiId}
               merchantQr={merchantQr}
               payeeName={payeeName}
@@ -141,9 +169,7 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
           {b.acceptance && (
             <div className="mt-6 rounded-xl border border-line p-4 text-sm" data-testid="acceptance-summary">
               <p className="font-semibold">{t.confirmation.acceptedTitle}</p>
-              <p className="mt-1 text-muted">
-                {t.confirmation.acceptedText.replace("{version}", b.acceptance.policyPackVersion)}
-              </p>
+              <p className="mt-1 text-muted">{t.confirmation.acceptedText.replace("{version}", b.acceptance.policyPackVersion)}</p>
               <a
                 href={`/book/confirmation/${b.id}/declaration?t=${token}`}
                 className="ts-btn ts-btn-ghost mt-3 text-sm"
