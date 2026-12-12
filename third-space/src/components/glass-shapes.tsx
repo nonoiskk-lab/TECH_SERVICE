@@ -23,7 +23,7 @@ export function GlassShapes({ variant = "hero" }: { variant?: "hero" | "band" })
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden" data-testid="glass-shapes">
       {/* glass slab behind the picture */}
-      <span className="absolute right-[2%] top-[14%] hidden h-[46%] w-[34%] rotate-[24deg] rounded-[72px] border-2 border-white/45 backdrop-blur-[2px] lg:block" style={{ background: glass }} />
+      <span className="absolute right-[2%] top-[14%] hidden h-[46%] w-[34%] rotate-[24deg] rounded-[72px] border-2 border-white/45 lg:block" style={{ background: glass }} />
       {/* top sphere */}
       <span className="absolute -right-6 top-6 h-28 w-28 rounded-full sm:right-[16%] sm:top-[7%] sm:h-44 sm:w-44 lg:h-56 lg:w-56" style={{ background: sphere, boxShadow: sphereShadow }} />
       {/* bottom-right sphere */}

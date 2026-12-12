@@ -78,7 +78,7 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 
 .ts-footer-title { margin-bottom: 12px; font-family: var(--font-sans, inherit); font-size: var(--text-label-m); line-height: var(--lh-label-m); font-weight: 700; letter-spacing: 0; }
 .ts-glow { box-shadow: var(--ts-glow); }
-.ts-glass { background: var(--ts-glass-bg); -webkit-backdrop-filter: var(--ts-glass-blur); backdrop-filter: var(--ts-glass-blur); }
+.ts-glass { background: var(--ts-glass-bg); }
 .ts-hero-bg { background: var(--ts-bg); }
 
 /* ---- Button: Style (Primary, Ghost) x Size (Large 56, default 44) x State (default, hover, pressed, disabled) ---- */

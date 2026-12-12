@@ -161,7 +161,7 @@ From Stage 1 and not re-measured: Lighthouse mobile (local) Home 93/100, Create 
    - Choose the guest count.
    - Verify OTP `123456`.
    - Read the terms summary and open the full policy links.
-   - Tick the declaration, venue rules and recording boxes.
+   - Tick the single terms box (it covers the declaration, venue rules and, for studios, recording consent).
    - Pay the advance (mock).
    - Download your declaration copy.
 3. Open `/admin/login` with your name and `ADMIN_PASSWORD`:

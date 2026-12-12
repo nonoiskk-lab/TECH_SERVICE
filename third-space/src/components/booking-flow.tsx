@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { contact, hours as hoursCfg, sessionRules, booking as bookingCfg, recordingConsent, refundTiers, venueRules, type Locale, type Mode, type Package, type Theme } from "@/config/site";
+import { contact, hours as hoursCfg, sessionRules, booking as bookingCfg, refundTiers, type Locale, type Mode, type Package, type Theme } from "@/config/site";
 import { tl, type Dict } from "@/i18n";
 import { buildQuote, formatINR } from "@/lib/pricing";
 import { defaultInput, durationText, priceLabel, resolveSession, type SessionInput, type TitleInfo } from "@/lib/session";
@@ -10,7 +10,8 @@ import { getFirstTouch, track } from "@/lib/analytics";
 import type { ClientCatalog } from "@/server/catalog";
 import type { CouponRule } from "@/lib/pricing";
 import { BookingCalendar } from "./booking-calendar";
-import { DECLARATION_CLOSING, DECLARATION_INTRO, DECLARATION_POINTS, DECLARATION_TITLE, EASY_SUMMARY, POLICY_DOCS, POLICY_PACK_VERSION } from "@/config/policies";
+import { POLICY_DOCS } from "@/config/policies";
+import { TermsConsent } from "./terms-consent";
 
 type Slot = { start: string; end: string; status: "available" | "held" | "booked" | "past" };
 type Hold = { id: string; packageId?: string; start: string; end: string; expiresAt: string; durationMinutes?: number };
@@ -115,7 +116,6 @@ export function BookingFlow(props: BookingFlowProps) {
   const [refreshTick, setRefreshTick] = useState(0);
   const [hold, setHold] = useState<Hold | null>(null);
   /** Wall clock, updated by a 1-second interval (0 until the first tick). */
-  const [now, setNow] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState(props.prefill?.name ?? "");
   const [phone, setPhone] = useState(props.prefill?.phone ?? "");
@@ -124,11 +124,8 @@ export function BookingFlow(props: BookingFlowProps) {
   const [otp, setOtp] = useState("");
   const [otpOk, setOtpOk] = useState(false);
   const [otpMsg, setOtpMsg] = useState<string | null>(null);
-  const [agreeVenue, setAgreeVenue] = useState(false);
-  const [agreeRecording, setAgreeRecording] = useState(false);
-  const [agreeDeclaration, setAgreeDeclaration] = useState(false);
-  const [agreePromo, setAgreePromo] = useState(false);
-  const [agreeMarketing, setAgreeMarketing] = useState(false);
+  /** One box accepts the declaration, venue rules, cancellation policy and (studio services) recording consent. */
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const [guestCount, setGuestCount] = useState(1);
   const [paying, setPaying] = useState(false);
   const holdRef = useRef<Hold | null>(null);
@@ -188,12 +185,12 @@ export function BookingFlow(props: BookingFlowProps) {
     if (pkg) track("view_package", { packageId: pkg.id, mode: flowMode });
   }, [pkg, flowMode]);
 
-  // Countdown. Reads the wall clock every second so it stays correct if the
-  // tab sleeps; expiry is handled in the timer callback.
+  // Hold expiry. Reads the wall clock every second so it stays correct if the tab sleeps. It sets no state while
+  // the hold is live: the visible countdown is its own small component, so the whole flow does not re-render
+  // every second (that made scrolling this page stutter on phones).
   useEffect(() => {
     const tick = () => {
       const n = Date.now();
-      setNow(n);
       const h = holdRef.current;
       if (h && Date.parse(h.expiresAt) <= n) {
         holdRef.current = null;
@@ -207,7 +204,6 @@ export function BookingFlow(props: BookingFlowProps) {
     return () => clearInterval(id);
   }, [releaseHold, loadSlots, t.book.holdExpired]);
 
-  const remainingMs = hold ? (now === 0 ? catalog.holdMinutes * 60_000 : Date.parse(hold.expiresAt) - now) : 0;
 
   // Release the hold if the guest leaves the page.
   useEffect(() => {
@@ -289,8 +285,8 @@ export function BookingFlow(props: BookingFlowProps) {
   }
 
   const detailsOk = name.trim().length >= 2 && /^[6-9]\d{9}$/.test(phone.replace(/\D/g, "").slice(-10)) && /.+@.+\..+/.test(email) && (otpOk || !otpRequired);
-  const consentOk = agreeDeclaration && agreeVenue && (!needsRecordingConsent || agreeRecording);
-  const canPay = !!hold && remainingMs > 0 && detailsOk && consentOk && !paying;
+  const consentOk = agreeTerms;
+  const canPay = !!hold && detailsOk && consentOk && !paying;
 
   async function applyCoupon() {
     if (!pkg) return;
@@ -333,11 +329,12 @@ export function BookingFlow(props: BookingFlowProps) {
           specialRequests,
           payPlan,
           consent: {
-            declaration: agreeDeclaration,
-            venue: agreeVenue,
-            recording: needsRecordingConsent ? agreeRecording : undefined,
-            promotional: agreePromo,
-            marketing: agreeMarketing,
+            declaration: agreeTerms,
+            venue: agreeTerms,
+            recording: needsRecordingConsent ? agreeTerms : undefined,
+            // Optional consents are never bundled with the terms; the booking form does not ask for them.
+            promotional: false,
+            marketing: false,
           },
           utm: getFirstTouch(),
         }),
@@ -399,18 +396,6 @@ export function BookingFlow(props: BookingFlowProps) {
     }
   }
 
-  const mm = Math.max(0, Math.floor(remainingMs / 60000));
-  const ss = Math.max(0, Math.floor((remainingMs % 60000) / 1000));
-  // Mobile sticky action: one primary button on screen. It hides while the review/pay section is visible.
-  const checkoutRef = useRef<HTMLElement | null>(null);
-  const [checkoutVisible, setCheckoutVisible] = useState(false);
-  useEffect(() => {
-    const el = checkoutRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setCheckoutVisible(e.isIntersecting), { threshold: 0.15 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [hold]);
   const showAddOns = availableAddOns.length > 0 && !isFree;
   const stepOffset = showAddOns ? 0 : -1;
   const visibleSlots = (slots ?? []).filter((s) => s.status !== "past");
@@ -430,9 +415,7 @@ export function BookingFlow(props: BookingFlowProps) {
                 {dateLabel(hold.start.slice(0, 10), locale)}, {timeLabel(hold.start)} – {timeLabel(hold.end)}
               </strong>
             </span>
-            <span className="font-heading text-xl font-extrabold tabular-nums text-accent" data-testid="hold-countdown" aria-label={`${mm}:${String(ss).padStart(2, "0")}`}>
-              {mm}:{String(ss).padStart(2, "0")}
-            </span>
+            <HoldCountdown expiresAt={hold.expiresAt} fallbackMs={catalog.holdMinutes * 60_000} />
           </div>
         )}
 
@@ -802,7 +785,7 @@ export function BookingFlow(props: BookingFlowProps) {
         </section>
 
         {/* 5. Review: rules and refund tiers BEFORE the pay button */}
-        <section className="ts-card space-y-4 p-5" id="checkout" ref={checkoutRef}>
+        <section className="ts-card space-y-4 p-5" id="checkout">
           <StepTitle n={5 + stepOffset} title={t.book.stepReview} done={consentOk} />
           <h3 className="font-semibold">{t.book.beforePay}</h3>
           {!isFree && (
@@ -858,101 +841,15 @@ export function BookingFlow(props: BookingFlowProps) {
               </ul>
             </div>
           )}
-          {/* Terms and Conditions: collapsed by default; the acceptance checkboxes below stay visible. */}
-          <details className="group rounded-xl border border-line bg-raised" data-testid="terms">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3" data-testid="terms-toggle">
-              <span>
-                <span className="block font-bold">{t.book.termsTitle}</span>
-                <span className="block text-sm text-muted">{t.book.termsHint}</span>
-              </span>
-              <span aria-hidden="true" className="text-xl leading-none transition-transform group-open:rotate-180">
-                ⌄
-              </span>
-            </summary>
-            <div className="space-y-4 border-t border-line p-4">
-          <div>
-            <h4 className="text-sm font-semibold text-muted">{t.book.rulesTitle}</h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm" data-testid="venue-rules">
-              {venueRules.map((r) => (
-                <li key={r.en}>{tl(r, locale)}</li>
-              ))}
-            </ul>
-          </div>
-          {needsRecordingConsent && (
-            <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
-              {recordingConsent.points.map((p) => (
-                <li key={p.en}>{tl(p, locale)}</li>
-              ))}
-            </ul>
-          )}
-          <div data-testid="policy-summary">
-            <h4 className="text-sm font-semibold text-muted">{t.book.summaryTitle}</h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-              {EASY_SUMMARY.map((p) => (
-                <li key={p.en}>{tl(p, locale)}</li>
-              ))}
-            </ul>
-            <p className="mt-2 text-sm">
-              {t.book.readFull}{" "}
-              <a href={POLICY_DOCS.safety.path} target="_blank" rel="noopener" className="font-semibold text-accent underline underline-offset-4" data-testid="link-safety">
-                {POLICY_DOCS.safety.title}
-              </a>
-              {addendum && (
-                <>
-                  {" · "}
-                  <a href={addendum.path} target="_blank" rel="noopener" className="font-semibold text-accent underline underline-offset-4" data-testid="link-addendum">
-                    {addendum.title}
-                  </a>
-                </>
-              )}{" "}
-              <span className="text-faint">(v{POLICY_PACK_VERSION})</span>
-            </p>
-          </div>
-          <div className="rounded-xl border border-accent bg-raised p-4" data-testid="declaration">
-            <h4 className="font-bold">{DECLARATION_TITLE}</h4>
-            <p className="mt-2 text-sm">{DECLARATION_INTRO}</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
-              {DECLARATION_POINTS.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ol>
-            <p className="mt-2 text-sm font-semibold">{DECLARATION_CLOSING}</p>
-            {locale === "hi" && <p className="mt-2 text-xs text-faint">{t.book.declarationHi}</p>}
-          </div>
-            </div>
-          </details>
-          <label className="flex min-h-11 cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              className="mt-1 h-5 w-5 accent-[var(--ts-accent)]"
-              checked={agreeDeclaration}
-              onChange={(e) => setAgreeDeclaration(e.target.checked)}
-              data-testid="consent-declaration"
-              required
-            />
-            <span className="text-sm font-semibold">{t.book.consentDeclaration}</span>
-          </label>
-          <label className="flex min-h-11 cursor-pointer items-start gap-3">
-            <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-accent)]" checked={agreeVenue} onChange={(e) => setAgreeVenue(e.target.checked)} data-testid="consent-venue" />
-            <span className="text-sm">{t.book.consentVenue}</span>
-          </label>
-          {needsRecordingConsent && (
-            <label className="flex min-h-11 cursor-pointer items-start gap-3">
-              <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-accent)]" checked={agreeRecording} onChange={(e) => setAgreeRecording(e.target.checked)} data-testid="consent-recording" />
-              <span className="text-sm">{t.book.consentRecording}</span>
-            </label>
-          )}
-          <fieldset className="space-y-1 border-t border-line pt-3">
-            <legend className="text-xs font-semibold uppercase tracking-widest text-faint">{t.book.optionalTitle}</legend>
-            <label className="flex min-h-11 cursor-pointer items-start gap-3">
-              <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-accent)]" checked={agreePromo} onChange={(e) => setAgreePromo(e.target.checked)} data-testid="consent-promotional" />
-              <span className="text-sm text-muted">{t.book.consentPromotional}</span>
-            </label>
-            <label className="flex min-h-11 cursor-pointer items-start gap-3">
-              <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--ts-accent)]" checked={agreeMarketing} onChange={(e) => setAgreeMarketing(e.target.checked)} data-testid="consent-marketing" />
-              <span className="text-sm text-muted">{t.book.consentMarketing}</span>
-            </label>
-          </fieldset>
+          <TermsConsent
+            t={t}
+            locale={locale}
+            checked={agreeTerms}
+            onChange={setAgreeTerms}
+            needsRecording={needsRecordingConsent}
+            addendum={addendum}
+            refunds={!isFree && (quote?.advance ?? 0) > 0 ? catalog.refundTiers.map((r, i) => ({ label: refundTiers[i] ? tl(refundTiers[i].label, locale) : `${r.minHoursBefore}h+`, percent: r.refundPercentOfAdvance })) : null}
+          />
           {!hold && <p className="text-sm text-faint">{t.book.needSlot}</p>}
           {props.upi && !isFree && advancePercent > 0 && payPlan !== "venue" && (
             <p className="rounded-xl border border-line bg-raised p-3 text-center text-sm" data-testid="pay-upi-only">
@@ -1038,19 +935,55 @@ export function BookingFlow(props: BookingFlowProps) {
         </div>
       </aside>
 
-      {hold && !checkoutVisible && quote && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line ts-glass px-4 py-3 shadow-[var(--ts-shadow-cover)] lg:hidden" data-testid="sticky-cta">
-          <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
-            <span className="text-sm">
-              <span className="block text-muted">{t.book.stickyTotal}</span>
-              <strong className="text-lg">{formatINR(quote.total)}</strong>
-            </span>
-            <button type="button" className="ts-btn ts-btn-primary" onClick={() => document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth", block: "start" })} data-testid="sticky-cta-button">
-              {t.book.stickyReview}
-            </button>
-          </div>
-        </div>
-      )}
+      {hold && quote && <StickyCheckoutBar total={formatINR(quote.total)} totalLabel={t.book.stickyTotal} cta={t.book.stickyReview} />}
+    </div>
+  );
+}
+
+/** Hold countdown. Ticks on its own so only this number re-renders each second, not the booking flow. */
+function HoldCountdown({ expiresAt, fallbackMs }: { expiresAt: string; fallbackMs: number }) {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  const remainingMs = now === 0 ? fallbackMs : Date.parse(expiresAt) - now;
+  const mm = Math.max(0, Math.floor(remainingMs / 60000));
+  const ss = String(Math.max(0, Math.floor((remainingMs % 60000) / 1000))).padStart(2, "0");
+  return (
+    <span className="font-heading text-xl font-extrabold tabular-nums text-accent" data-testid="hold-countdown" aria-label={`${mm}:${ss}`}>
+      {mm}:{ss}
+    </span>
+  );
+}
+
+/**
+ * Mobile sticky action: one primary button on screen. It hides while the review/pay section (#checkout) is visible.
+ * It watches that section itself, so scrolling past it re-renders only this bar, never the booking flow.
+ */
+function StickyCheckoutBar({ total, totalLabel, cta }: { total: string; totalLabel: string; cta: string }) {
+  const [checkoutVisible, setCheckoutVisible] = useState(false);
+  useEffect(() => {
+    const el = document.getElementById("checkout");
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setCheckoutVisible(e.isIntersecting), { threshold: 0.15 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  if (checkoutVisible) return null;
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg px-4 py-3 shadow-[var(--ts-shadow-cover)] lg:hidden" data-testid="sticky-cta">
+      <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+        <span className="text-sm">
+          <span className="block text-muted">{totalLabel}</span>
+          <strong className="text-lg">{total}</strong>
+        </span>
+        <button type="button" className="ts-btn ts-btn-primary" onClick={() => document.getElementById("checkout")?.scrollIntoView({ behavior: "smooth", block: "start" })} data-testid="sticky-cta-button">
+          {cta}
+        </button>
+      </div>
     </div>
   );
 }

@@ -25,7 +25,7 @@ async function toPay(page: Page, offset: number, guestPhone: string) {
   await expect(page.getByTestId("hold-banner")).toBeVisible();
   await setGuests(page, 2);
   await fillDetailsAndVerify(page, guestPhone);
-  await acceptTerms(page, { recording: true });
+  await acceptTerms(page);
 }
 
 /** Books and lands on the UPI screen. Returns the booking id and the guest's link token. */

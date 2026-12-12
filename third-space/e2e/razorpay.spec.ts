@@ -47,7 +47,7 @@ async function toPayButton(page: Page, offset: number) {
   await expect(page.getByTestId("hold-banner")).toBeVisible();
   await setGuests(page, 2);
   await fillDetailsAndVerify(page);
-  await acceptTerms(page, { recording: true });
+  await acceptTerms(page);
 }
 
 const latest = async () => {

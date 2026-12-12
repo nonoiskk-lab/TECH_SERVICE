@@ -314,7 +314,7 @@ test.describe("Feedback → reviews, equipment lists and the staff schedule", ()
     await (await firstAvailableSlot(page)).click();
     await expect(page.getByTestId("hold-banner")).toBeVisible();
     await fillDetailsAndVerify(page);
-    await acceptTerms(page, { recording: true });
+    await acceptTerms(page);
     await page.getByTestId("pay-button").click();
     const id = (await page.getByTestId("booking-id").textContent())!.trim();
     await page.goto(`/admin/slots?date=${day}`);

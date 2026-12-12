@@ -47,11 +47,16 @@ export async function fillDetailsAndVerify(page: Page, phone = "9876543210") {
   await expect(page.getByTestId("otp-status")).toHaveText(/verified|verify ho gaya/i);
 }
 
-/** Tick the mandatory boxes: declaration, venue rules and (studio services) recording consent. */
-export async function acceptTerms(page: Page, { recording = false } = {}) {
-  await page.getByTestId("consent-declaration").check();
-  await page.getByTestId("consent-venue").check();
-  if (recording) await page.getByTestId("consent-recording").check();
+/** Tick the single terms box (declaration, venue rules, cancellation policy and, for studio services, recording consent). */
+export async function acceptTerms(page: Page) {
+  await page.getByTestId("consent-terms").check();
+}
+
+/** Open the "Read more" panel under the terms box. */
+export async function openTerms(page: Page) {
+  const btn = page.getByTestId("terms-read-more");
+  if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
+  await expect(page.getByTestId("terms-panel")).toBeVisible();
 }
 
 export async function adminLogin(page: Page) {
@@ -70,7 +75,7 @@ export async function bookPodcast(page: Page, offset: number) {
   await expect(page.getByTestId("hold-banner")).toBeVisible();
   await setGuests(page, 2);
   await fillDetailsAndVerify(page);
-  await acceptTerms(page, { recording: true });
+  await acceptTerms(page);
   await page.getByTestId("pay-button").click();
   await expect(page.getByTestId("booking-id")).toHaveText(/^TS-/);
   return (await page.getByTestId("booking-id").textContent())!.trim();

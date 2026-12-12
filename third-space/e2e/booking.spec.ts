@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { acceptTerms, chooseDate, fillDetailsAndVerify, firstAvailableSlot, isOpen, freeApiSlot } from "./helpers";
+import { acceptTerms, openTerms, chooseDate, fillDetailsAndVerify, firstAvailableSlot, isOpen, freeApiSlot } from "./helpers";
 
 test("booking happy path: podcast, advance paid, booking ID shown", async ({ page }, info) => {
   await page.goto("/book?package=podcast");
@@ -16,30 +16,37 @@ test("booking happy path: podcast, advance paid, booking ID shown", async ({ pag
   await fillDetailsAndVerify(page);
   // Refund tiers and venue rules are visible before the pay button.
   await expect(page.getByTestId("refund-tiers")).toBeVisible();
-  // The rules, summary and declaration text sit under a collapsed "Terms and Conditions" title; the checkboxes stay visible.
-  await expect(page.getByTestId("terms-toggle")).toContainText("Terms and Conditions");
-  await expect(page.getByTestId("terms")).not.toHaveAttribute("open", "");
-  await expect(page.getByTestId("consent-declaration")).toBeVisible();
-  await expect(page.getByTestId("venue-rules")).toBeHidden();
-  await page.getByTestId("terms-toggle").click();
-  await expect(page.getByTestId("venue-rules")).toBeVisible();
-  // Plain-language summary, links to the full terms and the declaration are shown before paying.
-  await expect(page.getByTestId("policy-summary")).toContainText("Strict 18+ venue");
+  // One box accepts all the terms; "Read more" opens them in simple words. Nothing else to tick.
+  const terms = page.getByTestId("consent-terms");
+  await expect(terms).toBeVisible();
+  await expect(page.getByTestId("terms")).toContainText("I am 18+ and I agree to the THIRD SPACE terms");
+  await expect(page.getByTestId("terms")).toContainText("Everyone on mic agrees to be recorded."); // podcast: recording is part of the box
+  await expect(page.getByTestId("terms").locator('input[type="checkbox"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid^="consent-"]')).toHaveCount(1); // no declaration/venue/recording/promotional/marketing boxes
+  await expect(page.getByTestId("terms-panel")).toHaveCount(0); // collapsed by default
+  await expect(page.getByTestId("terms-read-more")).toHaveText(/Read more/);
+  await openTerms(page);
+  await expect(page.getByTestId("terms-read-more")).toHaveAttribute("aria-expanded", "true");
+  const panel = page.getByTestId("terms-panel");
+  for (const heading of ["Who can come", "Not allowed at the venue", "Your time", "What you create", "If the rules are broken", "If you cancel", "Recording"]) {
+    await expect(panel.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+  }
+  await expect(panel).toContainText("Adults only (18+)");
+  await expect(panel).toContainText("3 days or more before your slot");
   await expect(page.getByTestId("link-safety")).toHaveAttribute("href", "/policies/safety");
   await expect(page.getByTestId("link-addendum")).toHaveAttribute("href", "/policies/podcast");
+  // The exact legal declaration is one more tap away, unchanged.
+  await expect(page.getByTestId("declaration")).not.toHaveAttribute("open", "");
+  await page.getByTestId("declaration").locator("summary").click();
   await expect(page.getByTestId("declaration")).toContainText("I am 18 years of age or older");
-  const declaration = page.getByTestId("consent-declaration");
-  await expect(declaration).not.toBeChecked(); // initially unchecked
+  await expect(terms).not.toBeChecked(); // initially unchecked
   const pay = page.getByTestId("pay-button");
   await expect(pay).toBeDisabled();
-  await page.getByTestId("consent-venue").check();
-  await page.getByTestId("consent-recording").check();
-  await expect(pay).toBeDisabled(); // declaration still missing
-  await declaration.check();
-  // Optional consents are separate boxes and stay off by default.
-  await expect(page.getByTestId("consent-promotional")).not.toBeChecked();
-  await expect(page.getByTestId("consent-marketing")).not.toBeChecked();
+  await terms.check();
   await expect(pay).toBeEnabled();
+  await terms.uncheck();
+  await expect(pay).toBeDisabled();
+  await terms.check();
   await pay.click();
   await expect(page).toHaveURL(/\/book\/confirmation\/TS-[A-Z0-9]{6}\?t=[a-f0-9]{32}/);
   await expect(page.getByTestId("booking-id")).toHaveText(/^TS-[A-Z0-9]{6}$/);
@@ -90,6 +97,8 @@ test("free visit books without payment", async ({ page }, info) => {
   await (await firstAvailableSlot(page)).click();
   await fillDetailsAndVerify(page);
   await acceptTerms(page);
+  await openTerms(page);
+  await expect(page.getByTestId("link-safety")).toBeVisible();
   await expect(page.getByTestId("link-addendum")).toHaveCount(0); // visit accepts the master policy only
   await expect(page.getByTestId("pay-button")).toHaveText(/free visit|Free visit/i);
   await page.getByTestId("pay-button").click();
@@ -132,6 +141,8 @@ test("birthday/anniversary experience books in the room with a theme and add-ons
   await expect(page.getByTestId("quote-total")).toHaveText("₹3,537.64");
   await (await firstAvailableSlot(page)).click();
   await fillDetailsAndVerify(page);
+  await openTerms(page);
+  await expect(page.getByTestId("link-safety")).toBeVisible();
   await expect(page.getByTestId("link-addendum")).toHaveCount(0); // master policy only
   await acceptTerms(page);
   await page.getByTestId("pay-button").click();

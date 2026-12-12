@@ -55,6 +55,52 @@ export const EASY_SUMMARY: L[] = [
   { en: "Incident responsibility is based on the person's own conduct and evidence; no automatic liability for another person's independent acts.", hi: "Kisi incident ki zimmedari us vyakti ke apne conduct aur evidence par hai; doosre ke alag kaam ki automatic zimmedari nahi." },
 ];
 
+/**
+ * The same terms in simple words, for the "Read more" panel next to the single acceptance box.
+ * Every point restates something already in the policy pack, the venue rules or the declaration;
+ * nothing new is promised here. The legal text below stays the binding wording.
+ */
+export const SIMPLE_TERMS: { title: L; points: L[] }[] = [
+  {
+    title: { en: "Who can come", hi: "Kaun aa sakta hai" },
+    points: [
+      { en: "Adults only (18+). Everyone in your group must be 18 or older, even with a parent.", hi: "Sirf adults (18+). Aapke group me har koi 18 ya usse bada ho, parent ke saath bhi." },
+      { en: "Everyone shows a government photo ID at entry. We note only \"18+ verified\", not your ID number.", hi: "Entry par sab government photo ID dikhayenge. Hum sirf \"18+ verified\" likhte hain, ID number nahi." },
+    ],
+  },
+  {
+    title: { en: "Not allowed at the venue", hi: "Venue par mana hai" },
+    points: [
+      { en: "Smoking, vaping, hookah, tobacco, alcohol or drugs.", hi: "Smoking, vaping, hookah, tobacco, alcohol ya drugs." },
+      { en: "Nudity, sexual content or sexual activity.", hi: "Nudity, sexual content ya sexual activity." },
+      { en: "Violence, threats, weapons or harassment.", hi: "Violence, dhamki, hathiyar ya harassment." },
+      { en: "Outside food and drinks. A celebration cake is fine.", hi: "Bahar ka khana aur drinks. Celebration cake la sakte hain." },
+      { en: "Religious or political mobilisation events, unless we approve them in writing.", hi: "Religious ya political mobilisation event, jab tak hum likh kar approve na karein." },
+    ],
+  },
+  {
+    title: { en: "Your time", hi: "Aapka time" },
+    points: [
+      { en: "Please arrive 10 minutes early. Time lost by arriving late is not added.", hi: "10 minute pehle aaiye. Late aane ka time alag se nahi juda jata." },
+      { en: "If a power cut stops your session, we add the lost time at the end, or you can move the slot.", hi: "Power cut se session ruka to jitna time gaya utna end me jod denge, ya slot badal sakte hain." },
+    ],
+  },
+  {
+    title: { en: "What you create", hi: "Aap jo banate hain" },
+    points: [
+      { en: "Follow Indian law and the rules of the platforms you post on. You are responsible for what you make and publish.", hi: "Indian law aur jis platform par post karte hain uske rules maaniye. Aap jo banate aur publish karte hain, uske zimmedar aap hain." },
+    ],
+  },
+  {
+    title: { en: "If the rules are broken", hi: "Rules tootne par" },
+    points: [
+      { en: "We can refuse entry, stop the session and cancel future bookings.", hi: "Hum entry mana kar sakte hain, session rok sakte hain aur aage ki booking cancel kar sakte hain." },
+      { en: "We can keep evidence and take legal action where the law allows.", hi: "Hum evidence rakh sakte hain aur jahan kanoon ijazat de, legal action le sakte hain." },
+      { en: "You are responsible for your own conduct and for telling your guests these rules.", hi: "Apne vyavhaar ke zimmedar aap hain, aur apne guests ko ye rules batana aapka kaam hai." },
+    ],
+  },
+];
+
 export const DECLARATION_VERSION = "2.0";
 export const DECLARATION_TITLE = "THIRD SPACE — Mandatory Customer Declaration";
 export const DECLARATION_INTRO = "I confirm that:";

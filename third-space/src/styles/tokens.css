@@ -98,8 +98,9 @@
   --ts-spark: var(--p-spark-400);
   --ts-shadow-nav: 0 1px 0 var(--p-lav-300);
   --ts-glow: var(--ts-shadow-card);
-  --ts-glass-bg: rgba(255, 255, 255, 0.86);
-  --ts-glass-blur: blur(16px);
+  /* Fixed bars use a solid surface: a backdrop blur has to be redrawn on every scroll frame, which made
+     scrolling stutter on budget phones. */
+  --ts-glass-bg: var(--p-white);
 
   /* ---- Spacing --------------------------------------------------------------------------------------------- */
   --space-xxs: 4px;

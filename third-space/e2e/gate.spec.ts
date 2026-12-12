@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { acceptTerms, addTitle, chooseDate, fillDetailsAndVerify, firstAvailableSlot, isOpen } from "./helpers";
+import { acceptTerms, addTitle, chooseDate, fillDetailsAndVerify, firstAvailableSlot, isOpen, openTerms } from "./helpers";
 
 test.describe("Legal Gate closed", () => {
   test.beforeEach(({}, info) => test.skip(isOpen(info), "closed-gate only"));
@@ -89,6 +89,7 @@ test.describe("Legal Gate open", () => {
     await page.getByTestId("addon-cake").check();
     await (await firstAvailableSlot(page)).click();
     await fillDetailsAndVerify(page);
+    await openTerms(page);
     await expect(page.getByTestId("link-addendum")).toHaveAttribute("href", "/policies/theatre");
     await acceptTerms(page);
     await page.getByTestId("pay-button").click();

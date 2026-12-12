@@ -20,7 +20,7 @@ test("live site without payment keys: no fake payment, no test OTP, pay at venue
   await expect(page.getByTestId("send-otp")).toHaveCount(0);
   await expect(page.getByTestId("venue-note")).toBeVisible();
   await expect(page.getByTestId("refund-tiers")).toHaveCount(0);
-  await acceptTerms(page, { recording: true });
+  await acceptTerms(page);
   await expect(page.getByTestId("pay-button")).toHaveText("Confirm booking · pay ₹2,240.82 at venue");
   await page.getByTestId("pay-button").click();
   await expect(page.getByTestId("booking-id")).toHaveText(/^TS-/);
