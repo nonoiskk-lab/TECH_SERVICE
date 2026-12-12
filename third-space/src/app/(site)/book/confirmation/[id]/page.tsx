@@ -13,7 +13,7 @@ import { db } from "@/server/db";
 import { contact, siteUrl } from "@/config/site";
 import { UpiPay } from "@/components/upi-pay";
 import { paymentMode } from "@/server/payments";
-import { bharatQrMcc, bharatQrUpiId, upiAppLinks, upiUri } from "@/lib/upi";
+import { bharatQrMcc, bharatQrTxnRef, bharatQrUpiId, bharatQrWithAmount, upiAppLinks, upiUri } from "@/lib/upi";
 import { providerStatus } from "@/server/notify";
 import { booking as bookingCfg } from "@/config/site";
 
@@ -67,6 +67,7 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
   const merchantQr = qrVpa && qrVpa.toLowerCase() === contact.upiId.toLowerCase() ? contact.upiQr : null;
   const payeeName = contact.upiName;
   const mc = merchantQr ? bharatQrMcc(merchantQr) : null;
+  const tr = merchantQr ? bharatQrTxnRef(merchantQr) : null;
   const guestFirstName = b.guestName.trim().split(/\s+/)[0] ?? "";
   const guestPhoneLabel = b.guestPhone.replace(/^\+?91(?=\d{10}$)/, "+91 ");
   // Promise only the messages that can really go out.
@@ -111,10 +112,11 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
             <UpiPay
               bookingId={b.id}
               token={token}
-              uri={upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id, mc })}
-              appLinks={upiAppLinks(upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id, mc }))}
+              uri={upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id, mc, tr })}
+              appLinks={upiAppLinks(upiUri({ vpa: contact.upiId, name: contact.upiName, amountPaise: upiPayment.amount, note: b.id, mc, tr }))}
               vpa={contact.upiId}
               merchantQr={merchantQr}
+              amountQr={merchantQr ? bharatQrWithAmount(merchantQr, upiPayment.amount) : null}
               payeeName={payeeName}
               guestFirstName={guestFirstName}
               guestPhone={guestPhoneLabel}

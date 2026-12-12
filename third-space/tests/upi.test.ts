@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { bharatQrMcc, bharatQrName, bharatQrUpiId, cleanUtr, emvCrc, isValidUtr, isValidVpa, upiUri } from "@/lib/upi";
+import { bharatQrMcc, bharatQrName, bharatQrTxnRef, bharatQrUpiId, bharatQrWithAmount, parseEmv, cleanUtr, emvCrc, isValidUtr, isValidVpa, upiUri } from "@/lib/upi";
 import { contact } from "@/config/site";
 
 describe("UPI helpers", () => {
@@ -67,6 +67,19 @@ describe("BharatQR (the venue's printed bank QR)", () => {
     expect(u.get("am")).toBe("1120.41");
     expect(u.get("mc")).toBe("5812");
     expect(u.get("tn")).toBe("TS-ABC123");
+  });
+  it("adds the amount to the bank QR and keeps every bank field exactly as issued", () => {
+    const withAmt = bharatQrWithAmount(real, 100)!;
+    expect(emvCrc(withAmt.slice(0, -4))).toBe(withAmt.slice(-4));
+    expect(bharatQrUpiId(withAmt)).toBe("MAB.037136050340007@AXISBANK");
+    const a = parseEmv(real)!;
+    const b = parseEmv(withAmt)!;
+    expect(b["54"]).toBe("1.00");
+    for (const k of Object.keys(a)) if (k !== "63") expect(b[k], k).toBe(a[k]);
+    expect(Object.keys(b).length).toBe(Object.keys(a).length + 1);
+    expect(bharatQrTxnRef(real)).toBe("00632411130896686120261120111308285");
+    expect(bharatQrWithAmount(real, 0)).toBeNull();
+    expect(bharatQrWithAmount("not a qr", 100)).toBeNull();
   });
   it("rejects a QR that was changed, cut short or is not a payment QR", () => {
     expect(bharatQrUpiId(real.replace("MAB.037136050340007", "MAB.037136050340008"))).toBeNull();

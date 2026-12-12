@@ -80,6 +80,8 @@ export function UpiPay(props: {
   vpa: string;
   /** The owner's printed BharatQR payload, shown exactly as issued (already checked on the server), or null to use `uri`. */
   merchantQr: string | null;
+  /** The bank QR with the amount added (all bank fields kept), or null to fall back to the UPI link. */
+  amountQr: string | null;
   /** Name the guest's UPI app shows for the payee. */
   payeeName: string;
   guestFirstName: string;
@@ -137,8 +139,9 @@ export function UpiPay(props: {
   }, [props.holdUntilIso]);
   const expired = left !== null && left <= 0;
 
-  // The main QR carries the venue's UPI ID AND the exact amount, so any UPI app fills the amount in by itself.
-  const qrValue = props.uri;
+  // The main QR is the venue's own bank QR with the exact amount added, so it routes like the printed standee and any
+  // UPI app fills the amount in by itself. Without a valid bank QR it is the UPI link (UPI ID + amount).
+  const qrValue = props.amountQr ?? props.uri;
   const qr = useMemo(() => qrPath(qrValue), [qrValue]);
   // The venue's printed bank QR (no amount in it), kept under "Other ways to pay" for apps that refuse the link.
   const venueQr = useMemo(() => (props.merchantQr ? qrPath(props.merchantQr) : null), [props.merchantQr]);
@@ -349,7 +352,7 @@ export function UpiPay(props: {
               className="h-60 w-60 rounded-xl bg-white"
               shapeRendering="crispEdges"
               data-testid="upi-qr"
-              data-qr-source="amount"
+              data-qr-source={props.amountQr ? "bank-amount" : "amount"}
             >
               <path d={qr.d} fill="#000" />
             </svg>

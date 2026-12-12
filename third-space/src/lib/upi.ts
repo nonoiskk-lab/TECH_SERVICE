@@ -14,11 +14,13 @@ export const isValidUtr = (v: string) => /^[A-Z0-9]{8,30}$/.test(cleanUtr(v));
  * The standard UPI payment link. It is also what the QR code carries: any UPI app that scans it opens a payment to `vpa`
  * with the amount and note already filled in.
  */
-export function upiUri({ vpa, name, amountPaise, note, mc }: { vpa: string; name: string; amountPaise: number; note: string; mc?: string | null }) {
+export function upiUri({ vpa, name, amountPaise, note, mc, tr }: { vpa: string; name: string; amountPaise: number; note: string; mc?: string | null; tr?: string | null }) {
   const rupees = (amountPaise / 100).toFixed(2);
   const q = new URLSearchParams({ pa: vpa.trim(), pn: name, am: rupees, cu: "INR", tn: note });
   // A merchant UPI ID (like the venue's Axis Bank one) carries its merchant category code, as the bank's own QR does.
   if (mc && /^\d{4}$/.test(mc)) q.set("mc", mc);
+  // ...and the bank's transaction reference, which ties the payment to the venue's merchant terminal.
+  if (tr && /^[A-Za-z0-9]{1,35}$/.test(tr)) q.set("tr", tr);
   // URLSearchParams writes spaces as "+"; UPI apps expect %20.
   // URLSearchParams also writes "@" as "%40"; some UPI apps read the payee only with a plain "@".
   return `upi://pay?${q.toString().replace(/\+/g, "%20").replace(/%40/g, "@")}`;
@@ -71,6 +73,28 @@ export function bharatQrUpiId(payload: string): string | null {
 export function bharatQrMcc(payload: string): string | null {
   const v = parseEmv(payload.trim())?.["52"];
   return v && /^\d{4}$/.test(v) && v !== "0000" ? v : null;
+}
+
+/** The bank's transaction reference in a BharatQR payload (template 27, field 01): it maps a payment to the merchant terminal. */
+export function bharatQrTxnRef(payload: string): string | null {
+  const t = parseEmv(payload.trim())?.["27"];
+  const v = t ? parseEmv(t)?.["01"] : undefined;
+  return v && /^[A-Za-z0-9]{1,35}$/.test(v) ? v : null;
+}
+
+/**
+ * The venue's own bank QR with the amount added (field 54) and the checksum recomputed. Every other field (UPI ID,
+ * merchant and terminal IDs, the bank reference, name, city) stays exactly as the bank issued it, so the payment is routed
+ * the same way as a scan of the printed standee; the guest's app just fills the amount in.
+ */
+export function bharatQrWithAmount(payload: string, amountPaise: number): string | null {
+  const p = payload.trim();
+  if (!bharatQrUpiId(p) || !Number.isInteger(amountPaise) || amountPaise <= 0) return null;
+  const fields = Object.entries(parseEmv(p) ?? {}).filter(([t]) => t !== "54" && t !== "63");
+  fields.push(["54", (amountPaise / 100).toFixed(2)]);
+  fields.sort(([a], [b]) => Number(a) - Number(b));
+  const body = fields.map(([t, v]) => t + String(v.length).padStart(2, "0") + v).join("") + "6304";
+  return body + emvCrc(body);
 }
 
 /** The merchant name printed in a BharatQR payload (field 59). */

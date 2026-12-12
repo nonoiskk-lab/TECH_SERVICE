@@ -66,7 +66,7 @@ test("the booking page says UPI only before payment; the pay screen shows QR, ex
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Pay by UPI");
   // one simple card: who is paid, the amount, the timer, one QR that carries the amount, one pay button
   await expect(page.getByTestId("upi-qr")).toBeVisible();
-  await expect(page.getByTestId("upi-qr")).toHaveAttribute("data-qr-source", "amount");
+  await expect(page.getByTestId("upi-qr")).toHaveAttribute("data-qr-source", "bank-amount");
   await expect(page.getByTestId("upi-payee")).toContainText("THIRD SPACE");
   await expect(page.getByTestId("upi-open")).toContainText("Pay ₹");
   // the transaction-ID step and the extra options stay out of the way until asked for
