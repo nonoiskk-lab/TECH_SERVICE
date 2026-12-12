@@ -224,6 +224,41 @@ export const packages: Package[] = [
   },
 ];
 
+/**
+ * ₹1 demo booking, so the owner can test the real UPI payment end to end on a PREVIEW.
+ * It never exists on production: it needs THIRD_SPACE_DEMO_PACKAGE=1 and Vercel's environment must not be "production".
+ * It is added in code only (never written to the shared database), so production cannot pick it up from there either.
+ * Price 169 paise + 18% GST (30 paise) = ₹1.99; the default 50% advance rounds to exactly ₹1.00.
+ */
+export const DEMO_PACKAGE_ID = "demo-upi-test";
+export function demoPackageEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.THIRD_SPACE_DEMO_PACKAGE === "1" && env.VERCEL_ENV !== "production";
+}
+export const demoPackage: Package = {
+  id: DEMO_PACKAGE_ID,
+  service: "podcast",
+  mode: "create",
+  name: { en: "Demo: ₹1 UPI test (preview only)", hi: "Demo: ₹1 UPI test (sirf preview)" },
+  summary: {
+    en: "Owner's test booking: pay ₹1 by UPI to check the whole payment flow. Not shown on the live site.",
+    hi: "Owner ki test booking: poora payment flow check karne ke liye ₹1 UPI se pay kijiye. Live site par nahi dikhti.",
+  },
+  pricing: { kind: "fixed" },
+  price: 169,
+  durationMinutes: 30,
+  capacity: 2,
+  includes: [{ en: "Test only: pays ₹1 now (50% advance)", hi: "Sirf test: abhi ₹1 (50% advance)" }],
+  requiresLegalGate: false,
+  excludeFromFromPrice: true,
+};
+/** Adds the demo package to a list when it is enabled, removes it otherwise (in place). */
+export function syncDemoPackage(list: Package[], on = demoPackageEnabled()) {
+  const i = list.findIndex((p) => p.id === DEMO_PACKAGE_ID);
+  if (on && i < 0) list.push(demoPackage);
+  if (!on && i >= 0) list.splice(i, 1);
+}
+syncDemoPackage(packages);
+
 /** Packages a guest can actually book right now, given the Legal Gate. */
 export function bookablePackages(gateOpen = isLegalGateOpen()): Package[] {
   return packages.filter((p) => gateOpen || !p.requiresLegalGate);

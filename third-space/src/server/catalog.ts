@@ -1,6 +1,6 @@
 import "server-only";
 import { addOns as addOnsList, booking as bookingRules, hours, refundTiers as refundTierList, sessionRules, type AddOn, type L, type Package, type Pricing } from "@/config/site";
-import { packages as packageList } from "@/config/packages";
+import { packages as packageList, syncDemoPackage } from "@/config/packages";
 import { db } from "@/server/db";
 
 /**
@@ -117,6 +117,7 @@ async function load() {
   for (const l of links) byAsset.set(l.assetId, [...(byAsset.get(l.assetId) ?? []), l.packageId]);
   for (const ids of byAsset.values()) for (const id of ids) assetPeers.set(id, [...new Set([...(assetPeers.get(id) ?? []), ...ids.filter((x) => x !== id)])]);
   if (pkgs.length > 0) packageList.splice(0, packageList.length, ...pkgs.map(rowToPackage));
+  syncDemoPackage(packageList);
   if (adds.length > 0 || (await db.addOn.count()) > 0) {
     addOnsList.splice(0, addOnsList.length, ...adds.map((a): AddOn => ({ id: a.id, name: { en: a.nameEn, hi: a.nameHi }, price: a.price, modes: a.modes as AddOn["modes"] })));
   }
