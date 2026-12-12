@@ -57,6 +57,8 @@ export type Package = {
   priceList?: { label: L; includes: L; plus?: boolean };
   /** Zero-price tour etc. are excluded from the "From ₹" price. */
   excludeFromFromPrice?: boolean;
+  /** Not listed anywhere on the public site; only its direct link (/book?package=<id>) opens it. */
+  unlisted?: boolean;
 };
 
 export type AddOn = {

@@ -17,7 +17,8 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
   const { t, locale } = await getDict();
   const sp = await searchParams;
   const requested = typeof sp.package === "string" ? sp.package : undefined;
-  const pkgs = bookablePackages().filter((p) => p.mode !== "visit");
+  // An unlisted package (the owner's ₹1 test) appears only when its own link is opened.
+  const pkgs = bookablePackages(undefined, requested).filter((p) => p.mode !== "visit");
   const me = await currentCustomer();
   const initial = requested && pkgs.some((p) => p.id === requested) ? requested : undefined;
   return (

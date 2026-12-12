@@ -1,14 +1,22 @@
 import { describe, it, expect, vi } from "vitest";
 vi.mock("server-only", () => ({}));
-import { DEMO_PACKAGE_ID, demoPackage, demoPackageEnabled, syncDemoPackage } from "@/config/packages";
+import { DEMO_PACKAGE_ID, bookablePackages, demoPackage, demoPackageEnabled, fromPrice, packages, syncDemoPackage } from "@/config/packages";
 import { buildQuote } from "@/lib/pricing";
 import type { Package } from "@/config/site";
 
 describe("₹1 demo package (preview only)", () => {
-  it("is never on in production, and only on when the flag is set", () => {
-    expect(demoPackageEnabled({ THIRD_SPACE_DEMO_PACKAGE: "1", VERCEL_ENV: "production" })).toBe(false);
-    expect(demoPackageEnabled({ VERCEL_ENV: "preview" })).toBe(false);
-    expect(demoPackageEnabled({ THIRD_SPACE_DEMO_PACKAGE: "1", VERCEL_ENV: "preview" })).toBe(true);
+  it("is on only while THIRD_SPACE_DEMO_PACKAGE=1 is set", () => {
+    expect(demoPackageEnabled({ VERCEL_ENV: "production" })).toBe(false);
+    expect(demoPackageEnabled({ THIRD_SPACE_DEMO_PACKAGE: "0" })).toBe(false);
+    expect(demoPackageEnabled({ THIRD_SPACE_DEMO_PACKAGE: "1", VERCEL_ENV: "production" })).toBe(true);
+  });
+  it("is unlisted: only its own direct link shows it", () => {
+    syncDemoPackage(packages, true);
+    expect(bookablePackages(false).some((p) => p.id === DEMO_PACKAGE_ID)).toBe(false);
+    expect(bookablePackages(true).some((p) => p.id === DEMO_PACKAGE_ID)).toBe(false);
+    expect(bookablePackages(false, DEMO_PACKAGE_ID).some((p) => p.id === DEMO_PACKAGE_ID)).toBe(true);
+    expect(fromPrice(false)).toBeGreaterThan(100);
+    syncDemoPackage(packages, false);
   });
   it("is added or removed in place", () => {
     const list: Package[] = [];

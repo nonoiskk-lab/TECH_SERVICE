@@ -174,3 +174,7 @@ Owner's words: "UPI ko live site par chalu karne ke liye aapka haan chahiye. haa
 - No database migrations between d98ec73 and a34a031.
 - Checked after deploy: `/book` shows "How do you want to pay" and "UPI only…"; the ₹1 demo package is absent on production; no runtime errors in the first minutes.
 - Open: the owner's first ₹1 test (before the bank-reference fix) had not shown in the account; a real payment through the new QR still needs to be confirmed in the Axis account. TODO(owner).
+
+## ₹1 demo on the live site, unlisted (12 Dec 2026, owner request)
+
+Owner: "isme test k liye demo amount 1 rupee ko ad kr do payment kr k check krunga. baki sb same". The demo package (`demo-upi-test`, ₹1.00 advance) now works on production too while `THIRD_SPACE_DEMO_PACKAGE=1` is set there. It is **unlisted** (`Package.unlisted`): no card, list, category, price or "From ₹" shows it; only https://third-space-gamma.vercel.app/book?package=demo-upi-test opens it, so the site looks the same for customers. Checked on a production-like server: `/`, `/book`, `/pricing`, `/podcast` show no demo; the direct link books it and the pay screen asks ₹1.00. To remove: delete the production `THIRD_SPACE_DEMO_PACKAGE` variable and redeploy.
