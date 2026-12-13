@@ -13,7 +13,18 @@ import { BookingCalendar } from "./booking-calendar";
 import { POLICY_DOCS } from "@/config/policies";
 import { TermsConsent } from "./terms-consent";
 
-type Slot = { start: string; end: string; status: "available" | "held" | "booked" | "past" };
+type Slot = { start: string; end: string; status: "available" | "held" | "booked" | "blocked" | "past" };
+/** How often an open booking page re-reads the slots, so a slot someone else just took turns red without a reload. */
+const LIVE_REFRESH_MS = 12_000;
+
+/** POST JSON; when the server says it is busy (503, a rush), wait a moment and try once more. */
+async function postJson(url: string, body: unknown): Promise<Response> {
+  const send = () => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const r = await send();
+  if (r.status !== 503) return r;
+  await new Promise((ok) => setTimeout(ok, 700 + Math.random() * 600));
+  return send();
+}
 type Hold = { id: string; packageId?: string; start: string; end: string; expiresAt: string; durationMinutes?: number };
 
 export type BookingFlowProps = {
@@ -112,7 +123,9 @@ export function BookingFlow(props: BookingFlowProps) {
   const [themeId, setThemeId] = useState(themes?.[0]?.id ?? "");
   const [addOnIds, setAddOnIds] = useState<string[]>([]);
   const [date, setDate] = useState(props.defaultDate);
-  const [slotData, setSlotData] = useState<{ key: string; slots: Slot[]; failed?: boolean } | null>(null);
+  const [slotData, setSlotData] = useState<{ base: string; slots: Slot[]; failed?: boolean } | null>(null);
+  /** Set just before a reload that must skip the server's 2-second read cache (after "slot taken"). */
+  const freshRef = useRef(false);
   const [refreshTick, setRefreshTick] = useState(0);
   const [hold, setHold] = useState<Hold | null>(null);
   /** Wall clock, updated by a 1-second interval (0 until the first tick). */
@@ -164,27 +177,50 @@ export function BookingFlow(props: BookingFlowProps) {
     } catch {}
   }, []);
 
-  const slotKey = `${packageId}|${date}|${duration}|${refreshTick}`;
-  const slots = slotData?.key === slotKey ? slotData.slots : null;
+  // The list on screen is kept while it refreshes (live refresh must not flash "Loading"); it is dropped only
+  // when the package, date or session length changes.
+  const slotBase = `${packageId}|${date}|${duration}`;
+  const slots = slotData?.base === slotBase ? slotData.slots : null;
   const slotsLoading = slots === null;
-  const slotsFailed = slotData?.key === slotKey && !!slotData.failed;
-  const loadSlots = useCallback(() => setRefreshTick((n) => n + 1), []);
+  const slotsFailed = slotData?.base === slotBase && !!slotData.failed;
+  const loadSlots = useCallback((fresh = false) => {
+    if (fresh) freshRef.current = true;
+    setRefreshTick((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     if (!packageId || !date || !duration) return;
     let cancelled = false;
-    fetch(`/api/availability?date=${date}&packageId=${encodeURIComponent(packageId)}&duration=${duration}`, { cache: "no-store" })
+    const fresh = freshRef.current ? "&fresh=1" : "";
+    freshRef.current = false;
+    fetch(`/api/availability?date=${date}&packageId=${encodeURIComponent(packageId)}&duration=${duration}${fresh}`, { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw new Error(`availability ${r.status}`);
         return r.json() as Promise<{ slots?: Slot[] }>;
       })
-      .then((j) => !cancelled && setSlotData({ key: slotKey, slots: j.slots ?? [] }))
+      .then((j) => !cancelled && setSlotData({ base: slotBase, slots: j.slots ?? [] }))
       // A failed load is not "no slots": say so and offer a retry, so the guest is not told the day is full.
-      .catch(() => !cancelled && setSlotData({ key: slotKey, slots: [], failed: true }));
+      // A failed background refresh keeps the list already on screen.
+      .catch(() => !cancelled && setSlotData((prev) => (prev?.base === slotBase && !prev.failed && refreshTick > 0 ? prev : { base: slotBase, slots: [], failed: true })));
     return () => {
       cancelled = true;
     };
-  }, [packageId, date, duration, slotKey]);
+  }, [packageId, date, duration, slotBase, refreshTick]);
+
+  // Live slots: re-read every few seconds while the page is on screen, and at once when the guest comes back to the
+  // tab. Paused in a hidden tab, so phones in a pocket do not keep asking.
+  useEffect(() => {
+    if (!packageId || !date || !duration) return;
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") setRefreshTick((n) => n + 1);
+    }, LIVE_REFRESH_MS);
+    const onShow = () => document.visibilityState === "visible" && setRefreshTick((n) => n + 1);
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [packageId, date, duration]);
 
   useEffect(() => {
     if (pkg) track("view_package", { packageId: pkg.id, mode: flowMode });
@@ -201,7 +237,7 @@ export function BookingFlow(props: BookingFlowProps) {
         holdRef.current = null;
         track("hold_expired", { packageId: h.packageId ?? "" });
         setError(t.book.holdExpired);
-        releaseHold(h).then(loadSlots);
+        releaseHold(h).then(() => loadSlots(true));
       }
     };
     tick();
@@ -245,18 +281,14 @@ export function BookingFlow(props: BookingFlowProps) {
     track("select_slot", { packageId, start: s.start });
     const previous = hold;
     if (previous) await releaseHold(previous);
-    const r = await fetch("/api/holds", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ packageId, start: s.start, durationMinutes: duration }),
-    });
+    const r = await postJson("/api/holds", { packageId, start: s.start, durationMinutes: duration });
     if (r.status === 409) {
       setError(t.book.slotTaken);
-      await loadSlots();
+      loadSlots(true);
       return;
     }
     if (!r.ok) {
-      setError(t.book.errorGeneric);
+      setError(r.status === 503 ? t.book.busy : t.book.errorGeneric);
       return;
     }
     const h = (await r.json()) as Hold;
@@ -332,10 +364,7 @@ export function BookingFlow(props: BookingFlowProps) {
     track("consent_signed", { packageId: pkg.id, recording: needsRecordingConsent });
     if (!isFree) track("payment_started", { packageId: pkg.id, amount: quote?.advance ?? 0 });
     try {
-      const r = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
+      const r = await postJson("/api/checkout", {
           holdId: hold.id,
           packageId: pkg.id,
           mode: flowMode,
@@ -357,18 +386,21 @@ export function BookingFlow(props: BookingFlowProps) {
             marketing: false,
           },
           utm: getFirstTouch(),
-        }),
-      });
+        });
       if (r.status === 410) {
         setHold(null);
         setError(t.book.holdExpired);
-        await loadSlots();
+        loadSlots(true);
         return;
       }
       if (r.status === 409 && ((await r.clone().json().catch(() => ({}))) as { error?: string }).error === "UPI_PENDING_LIMIT") {
         setHold(null);
         setError(t.book.upiPendingLimit.replace("{phone}", contact.phone));
-        await loadSlots();
+        loadSlots(true);
+        return;
+      }
+      if (r.status === 503) {
+        setError(t.book.busy);
         return;
       }
       if (!r.ok) throw new Error();
@@ -399,7 +431,7 @@ export function BookingFlow(props: BookingFlowProps) {
         if (c.status === 410) {
           setHold(null);
           setError(t.book.holdExpired);
-          await loadSlots();
+          loadSlots(true);
           return;
         }
         if (!c.ok) throw new Error();
@@ -702,16 +734,41 @@ export function BookingFlow(props: BookingFlowProps) {
           {slotsFailed && (
             <p role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger" data-testid="slots-failed">
               {t.book.slotsFailed}
-              <button type="button" className="ts-btn ts-btn-ghost text-sm" onClick={loadSlots} data-testid="slots-retry">
+              <button type="button" className="ts-btn ts-btn-ghost text-sm" onClick={() => loadSlots(true)} data-testid="slots-retry">
                 {t.book.slotsRetry}
               </button>
             </p>
           )}
           {slots && !slotsFailed && visibleSlots.length === 0 && <p className="text-sm text-muted">{t.book.noSlots}</p>}
+          {visibleSlots.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs" data-testid="slot-legend">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="ts-swatch" data-status="available" />
+                {t.book.slotLegend.available}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="ts-swatch" data-status="booked" />
+                {t.book.slotLegend.booked}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="ts-swatch" data-status="held" />
+                {t.book.slotLegend.held}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="ts-swatch" data-status="mine" />
+                {t.book.slotLegend.mine}
+              </span>
+              <span className="ml-auto inline-flex items-center gap-1.5 font-semibold text-ok" data-testid="slots-live">
+                <span className="ts-live-dot" aria-hidden="true" />
+                {t.book.slotsLive}
+              </span>
+            </div>
+          )}
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="group" aria-label={t.book.stepSlot}>
             {visibleSlots.map((s) => {
               const mine = hold?.start === s.start;
               const disabled = s.status !== "available" && !mine;
+              const word = s.status === "booked" ? t.book.booked : s.status === "held" ? t.book.held : t.book.closed;
               return (
                 <button
                   key={s.start}
@@ -725,8 +782,7 @@ export function BookingFlow(props: BookingFlowProps) {
                   className="ts-chip"
                 >
                   {timeLabel(s.start)}
-                  <small>{t.book.until.replace("{time}", timeLabel(s.end))}</small>
-                  {disabled && <span className="sr-only"> ({s.status === "booked" ? t.book.booked : t.book.held})</span>}
+                  <small>{disabled ? word : t.book.until.replace("{time}", timeLabel(s.end))}</small>
                 </button>
               );
             })}

@@ -30,19 +30,24 @@ export function BookingCalendar({
 }) {
   const [month, setMonth] = useState(selected.slice(0, 7) || minDate.slice(0, 7));
   const [data, setData] = useState<{ key: string; days: Record<string, DayStatus> } | null>(null);
-  const key = `${packageId}|${duration}|${month}|${refreshKey ?? 0}`;
+  // The month on screen stays while a live refresh (refreshKey) runs; it is dropped only for another month, package or length.
+  const key = `${packageId}|${duration}|${month}`;
   const days = data?.key === key ? data.days : null;
 
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/calendar?month=${month}&packageId=${encodeURIComponent(packageId)}&duration=${duration}`, { cache: "no-store" })
-      .then((r) => r.json() as Promise<{ days?: Record<string, DayStatus> }>)
+      .then((r) => {
+        if (!r.ok) throw new Error(`calendar ${r.status}`);
+        return r.json() as Promise<{ days?: Record<string, DayStatus> }>;
+      })
       .then((j) => !cancelled && setData({ key, days: j.days ?? {} }))
-      .catch(() => !cancelled && setData({ key, days: {} }));
+      // A failed background refresh keeps the month already on screen.
+      .catch(() => !cancelled && setData((prev) => (prev?.key === key ? prev : { key, days: {} })));
     return () => {
       cancelled = true;
     };
-  }, [key, month, packageId, duration]);
+  }, [key, month, packageId, duration, refreshKey]);
 
   const grid = useMemo(() => {
     const [y, m] = month.split("-").map(Number);
@@ -94,6 +99,7 @@ export function BookingCalendar({
               aria-label={`${wd} ${Number(d.slice(8))} ${monthLong}${off ? `, ${t.book.calendarLegend[st as DayStatus]}` : ""}`}
               data-testid="date-chip"
               data-date={d}
+              data-status={st === "full" ? "booked" : undefined}
               onClick={() => onSelect(d)}
             >
               <small>{wd}</small> {Number(d.slice(8))}
@@ -137,9 +143,9 @@ export function BookingCalendar({
                 isSel
                   ? "bg-brand font-semibold text-on-brand"
                   : status === "available"
-                    ? "border border-line bg-card text-text hover:border-brand"
+                    ? "ts-day-open font-semibold"
                     : status === "full"
-                      ? "bg-raised text-faint line-through"
+                      ? "ts-day-full line-through"
                       : "text-faint/60"
               }`}
             >
@@ -150,15 +156,15 @@ export function BookingCalendar({
       </div>
       <div className="mt-3 flex flex-wrap gap-4 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-lg border border-line bg-card" />
+          <span className="ts-swatch" data-status="available" />
           {t.book.calendarLegend.available}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-lg bg-raised" />
+          <span className="ts-swatch" data-status="full" />
           {t.book.calendarLegend.full}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-lg border border-dashed border-line" />
+          <span className="ts-swatch" data-status="unavailable" />
           {t.book.calendarLegend.unavailable}
         </span>
       </div>

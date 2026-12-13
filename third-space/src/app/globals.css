@@ -179,9 +179,32 @@ h4 { font-size: var(--text-h3); line-height: var(--lh-h3); font-weight: var(--fw
 .ts-chip small { font-size: var(--text-caption); line-height: var(--lh-caption); font-weight: 400; color: var(--ts-text-muted); }
 .ts-chip[aria-pressed="true"], .ts-chip[data-selected="true"] { background: var(--ts-brand); border-color: var(--ts-brand); color: var(--ts-on-brand); box-shadow: var(--ts-glow-primary); }
 .ts-chip[aria-pressed="true"] small, .ts-chip[data-selected="true"] small { color: var(--ts-on-brand); }
-.ts-chip[data-status="booked"] { background: transparent; border-color: var(--ts-line); color: var(--p-slate-700); text-decoration: line-through; cursor: not-allowed; }
-.ts-chip[data-status="held"] { background: transparent; border-style: dashed; border-color: var(--ts-border-strong); color: var(--p-slate-700); cursor: not-allowed; }
-.ts-chip[data-status="past"], .ts-chip[disabled]:not([data-status]) { background: var(--p-lav-100); border-color: var(--ts-line); color: var(--p-slate-700); cursor: not-allowed; }
+/* Live slot colours (owner, 13 Dec 2026): vacant is green, taken is red, so a rush reads at a glance.
+   The word under the time ("Booked", "On hold") says the same thing for anyone who cannot tell the colours apart. */
+.ts-chip[data-status="available"] { background: color-mix(in srgb, var(--p-green-700) 9%, var(--p-white)); border-color: var(--p-green-700); color: var(--p-green-700); }
+.ts-chip[data-status="available"] small { color: var(--p-green-700); }
+.ts-chip[data-status="available"]:hover:not([disabled]) { background: color-mix(in srgb, var(--p-green-700) 16%, var(--p-white)); border-color: var(--p-green-700); }
+.ts-chip[data-status="booked"] { background: color-mix(in srgb, var(--p-red-700) 10%, var(--p-white)); border-color: var(--p-red-700); color: var(--p-red-700); cursor: not-allowed; }
+.ts-chip[data-status="booked"] small, .ts-chip[data-status="held"] small { color: var(--p-red-700); font-weight: 600; }
+.ts-chip[data-status="held"] { background: color-mix(in srgb, var(--p-red-700) 5%, var(--p-white)); border-style: dashed; border-color: var(--p-red-700); color: var(--p-red-700); cursor: not-allowed; }
+.ts-chip[data-status="blocked"], .ts-chip[data-status="past"], .ts-chip[disabled]:not([data-status]) { background: var(--p-lav-100); border-color: var(--ts-line); color: var(--p-slate-700); cursor: not-allowed; }
+.ts-chip[data-status="blocked"] small { color: var(--p-slate-700); }
+/* Calendar days: open is green, fully booked is red (same colours as the slots). */
+.ts-day-open { background: color-mix(in srgb, var(--p-green-700) 9%, var(--p-white)); border: 1px solid var(--p-green-700); color: var(--p-green-700); }
+.ts-day-open:hover { background: color-mix(in srgb, var(--p-green-700) 16%, var(--p-white)); }
+.ts-day-full { background: color-mix(in srgb, var(--p-red-700) 10%, var(--p-white)); border: 1px solid color-mix(in srgb, var(--p-red-700) 45%, var(--p-white)); color: var(--p-red-700); }
+/* Legend swatches for the slot grid and the calendar. */
+.ts-swatch { display: inline-block; width: .875rem; height: .875rem; border-radius: 50%; border: 1.5px solid var(--ts-line); flex-shrink: 0; }
+.ts-swatch[data-status="available"] { background: color-mix(in srgb, var(--p-green-700) 9%, var(--p-white)); border-color: var(--p-green-700); }
+.ts-swatch[data-status="booked"], .ts-swatch[data-status="full"] { background: color-mix(in srgb, var(--p-red-700) 10%, var(--p-white)); border-color: var(--p-red-700); }
+.ts-swatch[data-status="held"] { background: color-mix(in srgb, var(--p-red-700) 5%, var(--p-white)); border-color: var(--p-red-700); border-style: dashed; }
+.ts-swatch[data-status="mine"] { background: var(--ts-brand); border-color: var(--ts-brand); }
+.ts-swatch[data-status="unavailable"] { background: transparent; border-style: dashed; }
+.ts-live-dot { width: .5rem; height: .5rem; border-radius: 50%; background: var(--p-green-700); }
+@media (prefers-reduced-motion: no-preference) {
+  .ts-live-dot { animation: ts-live-pulse 1.6s ease-in-out infinite; }
+  @keyframes ts-live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+}
 
 /* ---- Mode Tab: selected is always brand indigo. The room identity colour lives only in the 10px dot beside the label. ---- */
 .ts-tab {
