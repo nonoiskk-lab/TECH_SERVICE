@@ -178,3 +178,27 @@ Owner's words: "UPI ko live site par chalu karne ke liye aapka haan chahiye. haa
 ## ₹1 demo on the live site, unlisted (12 Dec 2026, owner request)
 
 Owner: "isme test k liye demo amount 1 rupee ko ad kr do payment kr k check krunga. baki sb same". The demo package (`demo-upi-test`, ₹1.00 advance) now works on production too while `THIRD_SPACE_DEMO_PACKAGE=1` is set there. It is **unlisted** (`Package.unlisted`): no card, list, category, price or "From ₹" shows it; only https://third-space-gamma.vercel.app/book?package=demo-upi-test opens it, so the site looks the same for customers. Checked on a production-like server: `/`, `/book`, `/pricing`, `/podcast` show no demo; the direct link books it and the pay screen asks ₹1.00. To remove: delete the production `THIRD_SPACE_DEMO_PACKAGE` variable and redeploy.
+- Deployed 0e15431 to production as `dpl_CCHAKJknA8Aad5vPAMzTLHsxxYvL`. Live check: the direct link shows "Demo: ₹1" and `/book` shows none; no runtime errors.
+
+## Rush hour: many guests booking at once, live green/red slots (13 Dec 2026, owner request)
+
+Owner: "is site pr same time pr bhut sare log booking k liye try krenge . site slow nahi hona chahiye … booking slot red mark ho and jo vacant ho wo green".
+
+What was already safe (checked, not changed): every hold takes a per-room lock in Postgres and re-checks the time inside it; the database also has the `booking_no_overlap` exclusion constraint; a UPI transaction ID can be used once (unique index); functions run in Mumbai (`bom1`), next to the database.
+
+Found and fixed:
+- **Double tap at checkout made two bookings.** Two checkout requests with the same hold (double tap, a retried request) both passed, because the hold was read before the lock and nothing checked whether it was already used. Pending UPI bookings are not covered by the overlap constraint, so both stayed. Now the lock is taken first and a hold already used by a booking gives `HOLD_EXPIRED`. `tests/rush.test.ts` fails on the old code and passes now.
+- **Rush errors instead of waiting.** Prisma's default transaction wait (2 s) turned a short queue at the slot lock into errors, and the hold route answered every error with "bad request". Transactions now wait up to 10 s and run up to 15 s; a busy database answers `503 BUSY`, and the page retries once by itself, then says "Lots of people are booking right now. Please tap once more." A checkout that already created its booking never answers "busy", so a retry cannot report a false "hold expired".
+- **Same read repeated hundreds of times.** Identical slot and month reads inside one server instance now share one database read for up to 2 s (`cachedRead` in the engine). Any hold or booking written through that instance clears it; after "slot taken" the page reads with `fresh=1`, which skips it.
+
+Live slots for guests:
+- Slots are green when vacant, red when booked, red dashed when someone is in the middle of booking ("On hold"), indigo for the guest's own pick, grey when closed. The word under the time says the same for anyone who cannot tell the colours apart. The calendar shows open days green and fully booked days red. Legend above the slots, with a "Live" dot.
+- The page re-reads the slots every 12 s while it is on screen, and at once when the guest returns to the tab; it pauses in a hidden tab. The list and the month stay on screen during a refresh (no "Loading" flash).
+
+Measured on a local production build with one database connection (`connection_limit=1`, as on Vercel):
+- 50 guests tap the same slot at once: 1 gets it, 49 get "taken", 0 errors.
+- 40 guests tap 40 different slots at once: 40 holds, 0 errors, slowest 315 ms.
+- 300 guests open the same day at once: all 300 answered; median 608 ms with the cache, 796 ms without it.
+- A page left open turned a slot red 12 s after someone else held it, without a reload.
+
+Still open, needs the owner (production setting, R2): `DATABASE_URL` uses Supabase's **Session pooler** (port 5432). In that mode each running server instance keeps one of a small number of database connections, so a big spike (many instances at once) can hit "max clients". Supabase's **Transaction pooler** (port 6543, add `pgbouncer=true`) shares connections and is built for this. The switch needs the build's migrations pointed at the session URL as well. TODO(owner): say "haan" and I will make the change on preview first, then production.
