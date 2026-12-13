@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { availability } from "@/server/slots";
 import { bookablePackage, json } from "@/lib/api";
 import { bookingDates } from "@/lib/booking-dates";
+import { isDbBusy } from "@/server/db";
 
 export async function GET(req: NextRequest) {
   await ensureCatalog();
@@ -13,5 +14,11 @@ export async function GET(req: NextRequest) {
   const { minDate, maxDate } = bookingDates();
   if (date < minDate || date > maxDate) return json({ slots: [] });
   const duration = Number(req.nextUrl.searchParams.get("duration") ?? pkg.durationMinutes);
-  return json({ slots: await availability.slotsFor(date, pkg.id, duration) });
+  const fresh = req.nextUrl.searchParams.get("fresh") === "1";
+  try {
+    return json({ slots: await availability.slotsFor(date, pkg.id, duration, undefined, fresh) });
+  } catch (e) {
+    if (isDbBusy(e)) return json({ error: "BUSY" }, 503);
+    throw e;
+  }
 }

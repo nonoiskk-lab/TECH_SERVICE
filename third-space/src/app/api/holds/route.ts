@@ -1,6 +1,7 @@
 import { ensureCatalog } from "@/server/catalog";
 import { holds, SlotTakenError } from "@/server/slots";
 import { bookablePackage, json } from "@/lib/api";
+import { isDbBusy } from "@/server/db";
 
 export async function POST(req: Request) {
   await ensureCatalog();
@@ -12,6 +13,8 @@ export async function POST(req: Request) {
     return json(hold, 201);
   } catch (e) {
     if (e instanceof SlotTakenError) return json({ error: "SLOT_TAKEN" }, 409);
+    // Rush hour: the database is busy. Say so (the page retries) instead of calling the request bad.
+    if (isDbBusy(e)) return json({ error: "BUSY" }, 503);
     return json({ error: "BAD_REQUEST" }, 400);
   }
 }

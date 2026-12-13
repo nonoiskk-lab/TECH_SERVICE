@@ -91,18 +91,48 @@ async function slotsOn(tx: Prisma.TransactionClient, date: string, packageId: st
   return slots;
 }
 
+/**
+ * Read cache for the public slot list and month view. At a rush hundreds of open booking pages ask for the same
+ * day at once; identical requests inside one server instance share one database read (in flight or up to
+ * READ_TTL_MS old), so the database sees a handful of reads instead of hundreds. Any hold or booking written
+ * through this instance clears it at once. A read can therefore be at most READ_TTL_MS stale on another
+ * instance; that is safe because every hold is re-checked under the slot lock (and a database constraint).
+ */
+const READ_TTL_MS = 2_000;
+const readCache = ((globalThis as unknown as { __tsReadCache?: Map<string, { at: number; value: Promise<unknown> }> }).__tsReadCache ??= new Map());
+export function clearAvailabilityCache() {
+  readCache.clear();
+}
+function cachedRead<T>(key: string, fresh: boolean, load: () => Promise<T>): Promise<T> {
+  const hit = readCache.get(key);
+  if (!fresh && hit && Date.now() - hit.at < READ_TTL_MS) return hit.value as Promise<T>;
+  if (readCache.size > 500) readCache.clear();
+  const value = load();
+  readCache.set(key, { at: Date.now(), value });
+  // A failed read is never served to the next caller.
+  value.catch(() => readCache.get(key)?.value === value && readCache.delete(key));
+  return value;
+}
+
 export const availability: AvailabilityService = {
-  async slotsFor(date, packageId, durationMinutes, now = new Date()) {
+  async slotsFor(date, packageId, durationMinutes, now?: Date, fresh = false) {
     const pkg = getPackage(packageId);
     if (!pkg || !allowedDuration(pkg, durationMinutes)) return [];
-    return slotsOn(db, date, packageId, durationMinutes, now);
+    // A caller with its own clock (tests, admin tools) always reads the database.
+    if (now) return slotsOn(db, date, packageId, durationMinutes, now);
+    return cachedRead(`d|${date}|${packageId}|${durationMinutes}`, fresh, () => slotsOn(db, date, packageId, durationMinutes, new Date()));
   },
 };
 
 export type DayStatus = "available" | "full" | "unavailable";
 
 /** Calendar view: one status per IST date of a month (YYYY-MM). */
-export async function monthAvailability(month: string, packageId: string, durationMinutes: number, now = new Date()): Promise<Record<string, DayStatus>> {
+export async function monthAvailability(month: string, packageId: string, durationMinutes: number, now?: Date, fresh = false): Promise<Record<string, DayStatus>> {
+  if (now) return monthFromDb(month, packageId, durationMinutes, now);
+  return cachedRead(`m|${month}|${packageId}|${durationMinutes}`, fresh, () => monthFromDb(month, packageId, durationMinutes, new Date()));
+}
+
+async function monthFromDb(month: string, packageId: string, durationMinutes: number, now: Date): Promise<Record<string, DayStatus>> {
   const pkg = getPackage(packageId);
   const out: Record<string, DayStatus> = {};
   const [y, m] = month.split("-").map(Number);
@@ -162,7 +192,7 @@ export const holds: HoldService = {
     }
     const resource = resourceOf(packageId);
     const buffer = resourceRules(resource).bufferMinutes * 60_000;
-    return db.$transaction(async (tx) => {
+    const created = await db.$transaction(async (tx) => {
       await lock(tx, packageId);
       const busy = await busyIntervals(tx, packageId, s, new Date(s.getTime() + len), now);
       if (statusAt(s.getTime(), s.getTime() + len, busy, now, buffer) !== "available") throw new SlotTakenError();
@@ -171,6 +201,8 @@ export const holds: HoldService = {
       });
       return toHold(h);
     });
+    clearAvailabilityCache();
+    return created;
   },
   async get(holdId, now = new Date()) {
     const h = await db.hold.findUnique({ where: { id: holdId } }).catch(() => null);
@@ -181,6 +213,7 @@ export const holds: HoldService = {
     // A hold that belongs to a pending booking is released by the booking flow, not the guest's browser.
     const pending = await db.booking.findFirst({ where: { holdId, status: "pending_payment" } });
     if (!pending) await db.hold.deleteMany({ where: { id: holdId } });
+    clearAvailabilityCache();
   },
 };
 
@@ -209,11 +242,14 @@ export type CreateOptions = {
 export async function createBooking(draft: BookingDraft, holdId: string, opts: CreateOptions) {
   const pkg = getPackage(draft.packageId)!;
   const docs = docsForService(pkg.service);
-  return db.$transaction(async (tx) => {
+  const created = await db.$transaction(async (tx) => {
+    // Lock first, then read the hold: two checkouts sent with the same hold (a double tap, a retried request)
+    // queue here, and the second one finds the hold already used and gets HOLD_EXPIRED instead of a second booking.
+    await lock(tx, draft.packageId);
     const hold = await tx.hold.findUnique({ where: { id: holdId } });
     if (!hold || hold.expiresAt <= new Date() || hold.packageId !== draft.packageId) throw new HoldExpiredError();
     if (hold.end.getTime() - hold.start.getTime() !== draft.durationMinutes * 60_000) throw new HoldExpiredError();
-    await lock(tx, draft.packageId);
+    if (await tx.booking.findFirst({ where: { holdId: hold.id }, select: { id: true } })) throw new HoldExpiredError();
     if (opts.couponCode) {
       const used = await tx.coupon.updateMany({
         where: { code: opts.couponCode, active: true, OR: [{ maxUses: null }, { usedCount: { lt: tx.coupon.fields.maxUses } }] },
@@ -299,6 +335,8 @@ export async function createBooking(draft: BookingDraft, holdId: string, opts: C
     });
     return b;
   });
+  clearAvailabilityCache();
+  return created;
 }
 
 async function createMembership(tx: Prisma.TransactionClient, bookingId: string, customerId: string, packageId: string, hoursTotal: number, validityDays: number, start: Date) {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { addOnsFor, type Mode } from "@/config/site";
 import { createBooking, holds, otp, paymentService } from "@/server/slots";
-import { db } from "@/server/db";
+import { db, isDbBusy } from "@/server/db";
 import { booking as bookingCfg } from "@/config/site";
 import type { BookingDraft } from "@/server/slots/types";
 import { ensureCatalog } from "@/server/catalog";
@@ -135,6 +135,9 @@ export async function POST(req: Request) {
     draft.utm = { ...draft.utm, _ip: ipHash };
   }
 
+  // Set once a booking row exists: from then on a busy error is not answered with "retry" (the retry would find the
+  // hold already used and tell the guest it expired, although the booking was made).
+  let booked = false;
   try {
     if (quote.advance === 0) {
       // Free visit, pay-at-venue mode, or the guest chose cash at the venue (UPI mode): confirmed now, nothing charged online.
@@ -143,6 +146,7 @@ export async function POST(req: Request) {
         couponCode: coupon?.code,
         payment: quote.total > 0 ? { provider: "venue", kind: "full", amount: quote.total, status: "pending" } : undefined,
       });
+      booked = true;
       await notifyBooking(booking.id, "booking_confirmed");
       return json({ bookingId: booking.id, token: booking.accessToken });
     }
@@ -153,6 +157,7 @@ export async function POST(req: Request) {
       couponCode: coupon?.code,
       payment: { provider: order.provider, kind: pct === 100 ? "full" : "advance", orderId: order.orderId, amount: order.amount, status: "created" },
     });
+    booked = true;
     if (order.provider === "upi") {
       // UPI mode: the guest pays the venue's UPI ID and enters the transaction ID on the confirmation page; staff confirm the money arrived.
       await db.hold.update({ where: { id: hold.id }, data: { expiresAt: new Date(Date.now() + bookingCfg.upiPayMinutes * 60_000) } });
@@ -163,6 +168,7 @@ export async function POST(req: Request) {
     const msg = e instanceof Error ? e.message : "";
     if (msg === "HOLD_EXPIRED") return json({ error: "HOLD_EXPIRED" }, 410);
     if (msg === "COUPON_EXHAUSTED") return json({ error: "COUPON_INVALID" }, 400);
+    if (!booked && isDbBusy(e)) return json({ error: "BUSY" }, 503);
     throw e;
   }
 }

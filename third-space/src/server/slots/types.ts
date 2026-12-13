@@ -57,7 +57,8 @@ export class HoldExpiredError extends Error {
 }
 
 export interface AvailabilityService {
-  slotsFor(date: string, packageId: string, durationMinutes: number, now?: Date): Promise<Slot[]>;
+  /** `fresh` skips the short read cache (used right after a "slot taken" answer). */
+  slotsFor(date: string, packageId: string, durationMinutes: number, now?: Date, fresh?: boolean): Promise<Slot[]>;
 }
 
 export interface HoldService {
