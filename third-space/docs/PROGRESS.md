@@ -202,3 +202,18 @@ Measured on a local production build with one database connection (`connection_l
 - A page left open turned a slot red 12 s after someone else held it, without a reload.
 
 Still open, needs the owner (production setting, R2): `DATABASE_URL` uses Supabase's **Session pooler** (port 5432). In that mode each running server instance keeps one of a small number of database connections, so a big spike (many instances at once) can hit "max clients". Supabase's **Transaction pooler** (port 6543, add `pgbouncer=true`) shares connections and is built for this. The switch needs the build's migrations pointed at the session URL as well. TODO(owner): say "haan" and I will make the change on preview first, then production.
+
+## "Book Now" at the top of the site (15 Dec 2026, owner request)
+
+Owner: "is site pr book now ka option ad kro top pr jhna pr sara ka sara booking option ho … weekness ko find kro and 10x supper expert ki thra update kro."
+
+Found: the desktop header had **no** Book button at all (the owner had it removed on 4 Dec). The only booking entry points were the mega-menu sub-items, the footer, and a mobile-only sticky bar hidden at 640px and up. That left a real hole — **from 640px to 1024px wide (large phones landscape, small tablets) there was no booking call to action anywhere on screen**: the sticky bar was gone, the desktop nav had not appeared yet, and the hamburger menu's own list (Features, Pricing, About us, FAQs, Visit, Account) had no Book link either. Screenshots of the fix are in the session scratchpad.
+
+Fixed:
+- A primary "Book now" button now sits in the header bar (not one of the Solutions/Features/Resources/Pricing/About us/FAQs six — a separate, always-emphasized item) on every page, visible from 640px up. It goes to `/book`, the one screen that lists every bookable package (Private Theatre, Podcast Studio, Creative Studio, Celebration, Creator Plans) in one place — exactly where "sara ka sara booking option" lives.
+- Below 640px the existing sticky bar still carries the CTA at the foot of the screen; "Book now" is now also the very first item inside the mobile hamburger menu, above Home, so it is reachable from the top of the page too.
+- Booking-only mode (`SITE_MODE=booking`) is untouched: every page there already is the booking flow.
+- Click tracking added (`book_now_click`, placement `header` / `header_mobile` / `mobile_sticky`) so the owner can see which entry point guests actually use; the existing sticky bar got the same tracking for a consistent picture.
+- `e2e/header-nav.spec.ts` rewritten: the old tests asserting "no Book button" encoded the 4 Dec decision this reverses; new tests check the button is visible, goes to `/book` with every package listed, and — the specific gap — is visible on its own at 800px wide with neither the sticky bar nor the desktop nav on screen.
+
+Verified: typecheck and lint 0 errors; unit 118/118; e2e 182/182 (180 + 2 new).
