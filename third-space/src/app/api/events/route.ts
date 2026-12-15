@@ -3,7 +3,7 @@ import { db } from "@/server/db";
 
 const ALLOWED = new Set([
   "view_package", "select_slot", "hold_started", "hold_expired", "payment_started",
-  "payment_success", "consent_signed", "whatsapp_click", "enquiry_submitted",
+  "payment_success", "consent_signed", "whatsapp_click", "enquiry_submitted", "book_now_click",
 ]);
 
 /**

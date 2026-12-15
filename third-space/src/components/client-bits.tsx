@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link, { type LinkProps } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { captureFirstTouch, track, type AnalyticsEvent } from "@/lib/analytics";
 import { LOCALE_COOKIE } from "@/i18n";
@@ -37,6 +38,29 @@ export function TrackedAnchor({
     >
       {children}
     </a>
+  );
+}
+
+/**
+ * An internal <Link> (keeps client-side navigation) that also fires an analytics event on click, e.g. the
+ * "Book now" buttons: the owner wants to know which placement (header, mobile menu, sticky bar) guests use.
+ */
+export function TrackedLink({
+  event,
+  props,
+  children,
+  ...rest
+}: LinkProps & { event: AnalyticsEvent; props?: Record<string, string>; children: React.ReactNode; className?: string; "data-testid"?: string }) {
+  return (
+    <Link
+      {...rest}
+      onClick={(e) => {
+        track(event, props);
+        rest.onClick?.(e);
+      }}
+    >
+      {children}
+    </Link>
   );
 }
 

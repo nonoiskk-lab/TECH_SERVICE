@@ -1,7 +1,6 @@
-import Link from "next/link";
 import type { Dict } from "@/i18n";
 import { formatINR } from "@/lib/pricing";
-import { TrackedAnchor } from "./client-bits";
+import { TrackedAnchor, TrackedLink } from "./client-bits";
 
 export function WhatsAppButton({ href, label }: { href: string | null; label: string }) {
   if (!href) return null;
@@ -31,9 +30,9 @@ export function StickyBookBar({ t, fromPrice }: { t: Dict; fromPrice: number }) 
         <p className="text-sm text-muted">
           {t.common.from} <strong className="text-lg text-text" data-testid="from-price">{formatINR(fromPrice)}</strong>
         </p>
-        <Link href="/book" className="ts-btn ts-btn-primary">
+        <TrackedLink href="/book" event="book_now_click" props={{ placement: "mobile_sticky" }} className="ts-btn ts-btn-primary">
           {t.stickyBar}
-        </Link>
+        </TrackedLink>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Dict } from "@/i18n";
 import type { Locale } from "@/config/site";
-import { LocaleToggle } from "./client-bits";
+import { LocaleToggle, TrackedLink } from "./client-bits";
 import { isBookingOnly } from "@/lib/site-mode";
 import { DesktopNav, type NavEntry, type NavGroup } from "./nav-menu";
 
@@ -67,7 +67,8 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
     ],
     feature: { eyebrow: t.nav.visit, title: h.visitTitle, text: h.visitText, href: "/visit", cta: h.ctaVisit },
   };
-  // Order the owner asked for: Solutions, Features, Resources, Pricing, About us, FAQs. There is no Book button in the bar (owner, 4 Dec 2026).
+  // Order the owner asked for: Solutions, Features, Resources, Pricing, About us, FAQs. The Book Now button (added 15 Dec 2026,
+  // below) sits beside this bar, outside the <nav>, so it is never counted as one of these six entries.
   const entries: NavEntry[] = only
     ? []
     : [
@@ -111,11 +112,39 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
           <Link href="/account" className="hidden min-h-11 items-center whitespace-nowrap px-3 text-[15px] font-medium underline-offset-[10px] hover:text-accent hover:underline lg:inline-flex" data-testid="nav-account">
             {t.nav.account}
           </Link>
+          {/* Book Now: the one always-visible call to action, every page, every screen size above a phone (owner, 15 Dec 2026).
+              It goes to /book, which lists every bookable package in one place. Phones rely on the sticky bar instead
+              (bottom of the screen is easier to reach one-handed), so this is hidden below 640px and repeated at the
+              top of the mobile menu for that same width range (640-1023px has no sticky bar and no desktop nav: this
+              button is the only booking entry point there, which is why it is never hidden above 640px). In booking-only
+              mode the whole site already is the booking flow (logo and menu already go to /book), so it stays off there. */}
+          {!only && (
+            <TrackedLink
+              href="/book"
+              event="book_now_click"
+              props={{ placement: "header" }}
+              className="ts-btn ts-btn-primary hidden min-h-11 whitespace-nowrap px-5 text-[15px] sm:inline-flex"
+              data-testid="nav-book-now"
+            >
+              {t.nav.book}
+            </TrackedLink>
+          )}
           <details className="relative lg:hidden">
             <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-lg border border-line px-3 text-sm">
               {t.nav.menu}
             </summary>
             <nav aria-label="Mobile" className="ts-card absolute right-0 mt-2 flex max-h-[75vh] w-72 flex-col overflow-y-auto p-2 shadow-[var(--elev-2)]">
+              {!only && (
+                <TrackedLink
+                  href="/book"
+                  event="book_now_click"
+                  props={{ placement: "header_mobile" }}
+                  className="ts-btn ts-btn-primary mb-1 w-full whitespace-nowrap text-[15px]"
+                  data-testid="nav-book-now-mobile"
+                >
+                  {t.nav.book}
+                </TrackedLink>
+              )}
               {!only && (
                 <Link href="/" className={rowCls}>
                   {t.nav.home}

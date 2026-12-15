@@ -13,7 +13,8 @@ export type AnalyticsEvent =
   | "payment_success"
   | "consent_signed"
   | "whatsapp_click"
-  | "enquiry_submitted";
+  | "enquiry_submitted"
+  | "book_now_click";
 
 export const FIRST_TOUCH_COOKIE = "ts_ft";
 const THIRTY_DAYS = 60 * 60 * 24 * 30;

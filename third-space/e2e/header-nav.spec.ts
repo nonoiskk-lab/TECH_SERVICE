@@ -5,20 +5,32 @@ import { isOpen } from "./helpers";
 test.beforeEach(({}, info) => test.skip(isOpen(info), "runs once, on the gate-closed server"));
 
 // Header v2 (owner, 4 Dec 2026): Solutions and Resources open mega-menus, then Features, Pricing, About us and FAQs.
-// There is no "Book" button in the bar.
+// Book Now (owner, 15 Dec 2026): a primary "Book Now" button sits beside that bar (not one of its six entries) on
+// every page and every screen 640px and wider; it goes to /book, which lists every bookable package in one place.
+// Narrower phones get it at the top of the mobile menu instead, plus the separate sticky bar at the foot of the page.
 
 test.describe("desktop header", () => {
   test.use({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false });
 
-  test("order is Solutions, Features, Resources, Pricing, About us, FAQs and there is no Book button", async ({ page }) => {
+  test("order is Solutions, Features, Resources, Pricing, About us, FAQs, plus a Book Now button", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Main" });
     const labels = (await nav.locator("[data-nav-trigger], [data-nav-link]").allInnerTexts()).map((x) => x.trim());
     expect(labels).toEqual(["Solutions", "Features", "Resources", "Pricing", "About us", "FAQs"]);
     const header = page.locator("header").first();
-    await expect(header.getByRole("link", { name: /^Book/i })).toHaveCount(0);
-    await expect(header.locator('a[href="/book"]')).toHaveCount(0);
+    const bookNow = header.getByTestId("nav-book-now");
+    await expect(bookNow).toBeVisible();
+    await expect(bookNow).toHaveAttribute("href", "/book");
+    await expect(bookNow).toHaveText(/book/i);
     await expect(page.locator('[data-testid="nav-account"]')).toBeVisible();
+  });
+
+  test("Book Now opens the booking flow with every package listed, not just one", async ({ page }) => {
+    await page.goto("/");
+    await page.getByTestId("nav-book-now").click();
+    await expect(page).toHaveURL(/\/book$/);
+    await expect(page.getByTestId("booking-flow")).toBeVisible();
+    expect(await page.locator('input[type="radio"][name="package"]').count()).toBeGreaterThan(1);
   });
 
   test("Solutions opens a panel with the four solutions; Escape closes it and returns focus", async ({ page }) => {
@@ -178,14 +190,35 @@ test.describe("no top strip, About and Pricing", () => {
   });
 });
 
+// Between the phone sticky bar (hidden at 640px+) and the desktop nav (hidden under 1024px) there used to be a gap
+// with no booking call to action at all. The header's Book Now button (visible from 640px up) closes it.
+test.describe("tablet header (the 640-1024px gap)", () => {
+  test.use({ viewport: { width: 800, height: 900 } });
+
+  test("Book Now is visible directly in the bar, with neither the phone sticky bar nor the desktop nav on screen", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByTestId("nav-book-now")).toBeVisible();
+    await expect(page.getByTestId("nav-book-now")).toHaveAttribute("href", "/book");
+    await expect(page.getByTestId("sticky-bar")).toBeHidden();
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();
+  });
+});
+
 test.describe("phone header", () => {
   test.use({ viewport: { width: 390, height: 800 } });
 
-  test("the menu lists Solutions and Resources with their items, then Features, Pricing, About us and FAQs; no Book button in the bar", async ({ page }) => {
+  test("the menu lists Book Now first, then Solutions and Resources with their items, then Features, Pricing, About us and FAQs", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("header").first().locator('a[href="/book"]')).toHaveCount(0);
+    // Under 640px the bar itself has no Book Now button (the sticky bar at the foot of the page covers it).
+    await expect(page.getByTestId("nav-book-now")).toBeHidden();
+    await expect(page.getByTestId("sticky-bar")).toBeVisible();
     await page.getByText("Menu").first().click();
     const menu = page.getByRole("navigation", { name: "Mobile" });
+    const bookNow = menu.getByTestId("nav-book-now-mobile");
+    await expect(bookNow).toBeVisible();
+    await expect(bookNow).toHaveAttribute("href", "/book");
+    // it is the very first item, above Home
+    expect(await menu.locator("a").first().getAttribute("href")).toBe("/book");
     for (const href of ["/private-theatre", "/podcast-studio", "/creative-studio", "/creator-plans", "/gallery", "/faqs", "/policies", "/cancellation-refund", "/my-booking", "/contact", "/features", "/pricing", "/about"]) {
       await expect(menu.locator(`a[href="${href}"]`).first(), href).toBeVisible();
     }
