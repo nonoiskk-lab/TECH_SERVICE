@@ -217,3 +217,19 @@ Fixed:
 - `e2e/header-nav.spec.ts` rewritten: the old tests asserting "no Book button" encoded the 4 Dec decision this reverses; new tests check the button is visible, goes to `/book` with every package listed, and — the specific gap — is visible on its own at 800px wide with neither the sticky bar nor the desktop nav on screen.
 
 Verified: typecheck and lint 0 errors; unit 118/118; e2e 182/182 (180 + 2 new).
+
+## Owner alert on every new booking (19 Dec 2026, owner request)
+
+Owner asked: when a guest books, how does the owner find out, with the guest's full details? Checked `/admin` — every booking's full detail (name, phone, email, package, date/time, guest count, amounts, payment, age check) is already there, and the guest's own WhatsApp + email confirmation was already wired up in `notifyBooking`. But **nothing told the owner** — the only existing staff alert (`notifyStaff`) fires solely for a stuck UPI payment, never for an ordinary new booking. The owner has to open `/admin` to find out.
+
+Fixed: a new `owner_new_booking` alert (`src/server/notify.ts`) fires the moment a guest's own `booking_confirmed` message is queued (inside `notifyBooking`, so every path that confirms a booking — online payment, UPI proof verified by staff, pay-at-venue, admin-created — covers it without touching each call site separately). It queues a WhatsApp message to the owner's own number (`THIRD_SPACE_WHATSAPP` / `contact.whatsapp`) and an email to `THIRD_SPACE_EMAIL` / `contact.email`, with the guest's name, phone, email, package, date/time, guest count, total/advance/balance, special requests and a link straight to that booking in `/admin`.
+
+The owner's WhatsApp alert uses a different, simpler template shape than the guest's: one variable (`{{1}}`) carrying the whole message, not the guest's four-field layout (name/booking-ID/when/link) — documented in `.env.example` as `WHATSAPP_TEMPLATE_OWNER_NEW_BOOKING`.
+
+**Still TODO(owner) before any of this actually sends anywhere** — right now every one of these messages (guest's own confirmation included) sits "queued" in `/admin/notifications` because neither provider is connected on production:
+- **Email (fast — minutes):** a Resend account + API key (`RESEND_API_KEY`, `EMAIL_FROM`). Free tier is enough to start. Turns on email to both the owner and the guest.
+- **WhatsApp (slower — Meta approval, 1–3 days typically):** a WhatsApp Business Cloud API app (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) plus one approved template per message kind, including the new `WHATSAPP_TEMPLATE_OWNER_NEW_BOOKING`.
+
+Until one of these is connected, the owner's only way to know about a new booking is still opening `/admin` (dashboard or `/admin/bookings`), or the manual "Open WhatsApp / Open email" button in `/admin/notifications`.
+
+Verified: typecheck and lint 0 errors; unit 121/121 (3 new, `tests/owner-alert.test.ts`); e2e 182/182 (unchanged — this is a server-side notification change with no UI).

@@ -16,6 +16,8 @@ import { istTimeLabel, toIstIso } from "@/server/slots/time";
  *    WHATSAPP_TEMPLATE_BOOKING_CONFIRMED). Business-initiated WhatsApp messages
  *    must use approved templates; the body text below is what each template
  *    should say, with {{1}} = name, {{2}} = booking ID, {{3}} = when, {{4}} = link.
+ *    Owner alerts (STAFF_KINDS below) use a one-variable template instead:
+ *    {{1}} = the whole message.
  *  - Email via Resend: RESEND_API_KEY, EMAIL_FROM.
  * Without a provider the message stays "queued" and staff send it from
  * /admin/notifications with one tap.
@@ -39,7 +41,12 @@ export type NotifyKind =
   /** UPI: nobody could verify the payment inside the window; slot released. */
   | "upi_expired"
   /** UPI: a manual refund was paid out by staff. */
-  | "refund_sent";
+  | "refund_sent"
+  /** Owner alert: a guest booking was just confirmed. Sent to the owner's own WhatsApp and email, alongside the guest's own booking_confirmed message. */
+  | "owner_new_booking";
+
+/** Kinds meant for the owner/venue team, not the guest. WhatsApp for these uses a one-variable template (the whole message), not the guest layout. */
+const STAFF_KINDS = new Set<string>(["staff_upi_alert", "staff_upi_released", "owner_new_booking"]);
 
 export type MessageExtra = { link?: string; utr?: string; amount?: number; refundUtr?: string };
 
@@ -107,6 +114,14 @@ export function messageFor(kind: NotifyKind, b: Booking, extra: MessageExtra = {
     refund_sent: [head, `we sent your refund of Rs ${rupees(extra.amount ?? b.refundAmount ?? 0)} for booking ${b.id} by UPI${extra.refundUtr ? ` (reference ${extra.refundUtr})` : ""}. Banks can take a little time to show it.`],
     recording_ready: [head, `your recording from ${when(b)} is ready. Download it here (private link): ${link}`],
     feedback_request: [head, "thank you for visiting THIRD SPACE. How was it? Rate your visit in one minute:", feedbackLink(b)],
+    owner_new_booking: [
+      "THIRD SPACE: New booking!",
+      `${b.guestName} · ${b.guestPhone} · ${b.guestEmail}`,
+      `${pkg}, ${when(b)}, ${b.guestCount} guest(s).`,
+      `Total Rs ${rupees(b.total)}. Paid: Rs ${rupees(b.advancePaid)}. Due at venue: Rs ${rupees(b.balanceDue)}.`,
+      b.specialRequests ? `Special requests: ${b.specialRequests}` : "",
+      `Booking ${b.id}: ${siteUrl()}/admin/bookings/${b.id}`,
+    ],
   };
   return lines[kind].filter(Boolean).join("\n");
 }
@@ -116,7 +131,7 @@ async function sendWhatsApp(kind: NotifyKind, to: string, b: Booking | null, bod
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
   const template = process.env[`WHATSAPP_TEMPLATE_${kind.toUpperCase()}`]?.trim();
   if (!token || !phoneId || !template) return { ok: false, error: "not_configured" };
-  const params = b ? [b.guestName.split(" ")[0], b.id, when(b), kind === "feedback_request" ? feedbackLink(b) : manageLink(b)] : [body.slice(0, 900)];
+  const params = b && !STAFF_KINDS.has(kind) ? [b.guestName.split(" ")[0], b.id, when(b), kind === "feedback_request" ? feedbackLink(b) : manageLink(b)] : [body.slice(0, 900)];
   const r = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -161,6 +176,7 @@ const SUBJECTS: Record<string, string> = {
   refund_sent: "Your refund was sent",
   staff_upi_alert: "UPI payment waiting too long to be checked",
   staff_upi_released: "UPI booking released: payment not verified in time",
+  owner_new_booking: "New booking received",
 };
 
 /** Try to deliver one outbox row now. */
@@ -183,6 +199,24 @@ export async function notifyBooking(bookingId: string, kind: NotifyKind, opts: {
     db.notification.create({ data: { bookingId, kind, channel: "email", to: b.guestEmail, body, sendAfter } }),
   ]);
   if (sendAfter <= new Date()) for (const r of rows) await deliver(r.id).catch(() => undefined);
+  if (kind === "booking_confirmed") await notifyOwnerNewBooking(b).catch(() => undefined);
+}
+
+/**
+ * Owner alert: fires once, the moment a guest's own booking_confirmed message is queued (see
+ * notifyBooking above), so the owner hears about a new booking at the same time the guest does.
+ * Sent to the owner's own WhatsApp (contact.whatsapp) and email (contact.email), full booking
+ * and customer details in the body — see the owner_new_booking case in messageFor.
+ */
+export async function notifyOwnerNewBooking(b: Booking) {
+  const body = messageFor("owner_new_booking", b);
+  // Stored as bare digits, same as guestPhone, so the admin page's "Open WhatsApp" link (which prepends "91" itself) still works.
+  const ownerPhone = contact.whatsapp.replace(/\D/g, "").slice(-10);
+  const rows = await db.$transaction([
+    db.notification.create({ data: { bookingId: b.id, kind: "owner_new_booking", channel: "whatsapp", to: ownerPhone, body } }),
+    db.notification.create({ data: { bookingId: b.id, kind: "owner_new_booking", channel: "email", to: contact.email, body } }),
+  ]);
+  for (const r of rows) await deliver(r.id).catch(() => undefined);
 }
 
 /** Account email that is not about a booking (password reset). Queued in the outbox, sent if email is configured. */
