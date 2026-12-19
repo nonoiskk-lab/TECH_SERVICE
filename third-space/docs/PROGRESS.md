@@ -1,0 +1,247 @@
+# PROGRESS (live-business brief)
+
+Updated: 4 Dec 2026. Branch `claude/intelligent-ride-aojomq` (PR #11). Production: https://third-space-gamma.vercel.app (still on the older commit `ae108e9`, pay-at-venue). Nothing in this file has been set or switched on production.
+
+## Current phase
+
+**Phase 0, P0-1: collect the advance by UPI only** (P0-5, the Razorpay webhook, is deferred on purpose: `src/app/api/webhooks/razorpay/route.ts` and its tests are untouched). Razorpay code stays in the repository and is off.
+
+## Done (on the preview branch, all gates green)
+
+| Item | Where | Proof |
+|---|---|---|
+| Silent-fallback trap closed | `src/lib/env-check.ts`, `src/instrumentation.ts`, /admin red/green rows | `tests/env-check.test.ts` (9); a real `next start` with `PAYMENTS_MODE=upi` and a bad UPI ID exits at boot naming `THIRD_SPACE_UPI_ID` and the masked value |
+| /admin go-live checklist (P0-6 start) | `/admin` | rows for payments mode, UPI, Razorpay keys, webhook ("Not required in UPI mode"), cron secret, WhatsApp, email, OTP, SITE_URL; red banner if setup would stop the boot; red banner if the site is pay-at-venue while paid packages are bookable |
+| Guest UPI screen | `src/components/upi-pay.tsx` | `e2e/upi.spec.ts` 1-2 |
+| Staff "To verify" queue | /admin/payments | e2e 5-6; unit `upi-flow` |
+| No auto-confirmation path | `tests/upi-flow.test.ts` (static scan of every `confirmPayment()` caller + runtime checks) | e2e 7 |
+| Anti-abuse cap per phone and hashed IP | `src/server/upi-guard.ts` | unit + e2e 4 |
+| Cron release after `upiVerifyHours` + staff alert at half | `src/app/api/cron/run/route.ts` | unit + e2e 8 |
+| Manual refunds (`manual_pending`) and "Refunds to pay out" | `src/server/manual-refund.ts` | unit + e2e 9 |
+| Daily UPI report | /admin/reports | e2e 10 |
+| Phase 2 (podyx family): light header, hero, page banners, bands, stat blocks, accordion FAQ, component library in light and dark, indigo ramp, contrast and typography tests | `docs/DESIGN_MIGRATION_AUDIT.md`, `/admin/design` | `tests/design-ramp.test.ts`, e2e design-system and a11y |
+
+## Not working yet, and why (honest list)
+
+- **Guest WhatsApp and email are not actually sent.** No WhatsApp or Resend credentials exist. Messages are written to the outbox and wait under Admin → Messages. The guest page says so instead of promising them. The exit-criterion "guest gets WhatsApp + email" was demonstrated only as outbox rows (stub), not real delivery.
+- **The scheduled job does not run in production.** `CRON_SECRET` is unset (every call is refused) and `vercel.json` runs once a day. So the 12-hour auto-release and staff alerts are built and tested but will not fire until the owner sets `CRON_SECRET` and a 15-minute scheduler exists (P0-2, not started).
+- Staff alerts are emails to `THIRD_SPACE_EMAIL` (and the /admin banner). They need Resend to leave the outbox.
+- OTP is off in production (no SMS provider): phone numbers are not verified, so the per-phone cap can be sidestepped by typing a different number. The per-IP cap and the staff check still apply (P0-4, not started).
+- Previews and production share one database (no staging DB yet).
+
+## Next
+
+1. Owner sets the variables below on **Preview**, tests with a real small payment, then says "haan" for production.
+2. P0-2 cron heartbeat and a 15-minute scheduler, P0-3 notification retry and provider wiring, P0-4 OTP provider: waiting for the owner's go-ahead and accounts.
+3. Phases 1-4 (logo, design system, images and FAQ, conversion): not started; they wait for "haan".
+
+## TODO(owner): everything I did not invent
+
+1. **UPI ID (VPA)** for `THIRD_SPACE_UPI_ID` (**parked by the owner, 4 Dec 2026**). Do not use a fake one on a Preview: a real person's ID could receive real money. Check the account belongs to Lovebites (or is agreed with the CA) so money and invoices match. Nothing is set on Preview or Production until the owner sends it.
+2. **GST invoice (parked by the owner, 4 Dec 2026):** THIRD SPACE works under Lovebites, so the invoice carries Lovebites' name and GSTIN. Needed: Lovebites' legal name, GSTIN, registered address and state, SAC code and rate (from the CA), and invoice on every booking or on request. The existing receipt stays until then. Also fill `LEGAL_ENTITY_*` and `GRIEVANCE_*` with the same details.
+3. ~~Refund promise~~ **Done:** the owner confirmed 3 days (`booking.manualRefundDays`, 4 Dec 2026).
+4. **Policy text:** the policy pages still say refunds go to the original payment method; for UPI they are manual. Advocate to approve the wording (not edited by me).
+5. **WhatsApp templates** for `upi_not_received`, `upi_expired`, `refund_sent` (and the existing kinds) in the WhatsApp Business account.
+6. `CRON_SECRET` and an external scheduler (cron-job.org every 15 minutes) for `/api/cron/run`.
+7. Resend (`RESEND_API_KEY`, `EMAIL_FROM`) and WhatsApp (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) accounts.
+8. Real venue photos (the site still uses placeholders where none exist), legal entity and grievance fields (`LEGAL_ENTITY_*`, `GRIEVANCE_*`), `POLICY_STATUS=final` after the advocate approves, real domain for `SITE_URL`.
+
+## Decisions owed by the owner
+
+1. **Staging database:** previews write to the production database. Yes or no to a separate staging project?
+2. **Domain:** which domain for `SITE_URL`?
+3. ~~Accent colour~~ **Decided 4 Dec 2026: indigo** (the current colour stays; amber is dropped). Phase 2 itself has not started and waits for "haan".
+4. **One branch/PR per phase** instead of everything on `claude/intelligent-ride-aojomq`?
+5. ~~IP cap~~ **Decided 4 Dec 2026:** per-IP cap raised from 1 to 3 (code default in `src/config/site.ts`, no env needed; per-phone stays 1). It reaches Production only with the next production deploy ("haan"). Watch `payment.upi_hold_refused` in the audit log in the first week and adjust with `THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP`.
+6. **Accent colour reference:** the owner asked about podyx.com's palette (reference only, Phase 2 not started): primary blue `#2449ef` (hover `#1738d0`), navy `#000047`, ink `#16172c`, muted `#474b5e`, soft blue `#6b80fd`, pale `#eff2ff`, page `#ffffff` / `#f6f7fb`, line `#e5e7ee`, font Satoshi. Read from that site's published CSS. Reference only; the owner chose indigo (decision 3).
+
+## Environment variables the owner sets (nothing here has been set by me)
+
+| Name | Target | Value and where it comes from |
+|---|---|---|
+| `PAYMENTS_MODE` | Preview first, then Production | `upi` |
+| `THIRD_SPACE_UPI_ID` | Preview first, then Production | the venue's UPI ID, copied from your UPI or bank app (Profile → UPI ID) |
+| `THIRD_SPACE_UPI_NAME` | Preview first, then Production | `THIRD SPACE` (the name guests see in their UPI app) |
+| `CRON_SECRET` | Production (and Preview if you test the cron) | a long random string you create; the same string goes into the scheduler's `Authorization: Bearer ...` header |
+| `SITE_URL` | Production | the real domain, once you have one (currently the vercel.app address) |
+| `THIRD_SPACE_UPI_MAX_UNVERIFIED`, `THIRD_SPACE_UPI_MAX_UNVERIFIED_PER_IP` | optional | leave unset (defaults: 1 per phone, 3 per IP) unless real guests are refused |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_*` | Production | from your Resend and WhatsApp Business accounts; needed for guests and staff to actually get messages |
+
+**Not needed now:** `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (Razorpay KYC is in progress; when the live keys arrive, setting the two keys switches payments over without new code, and the webhook secret is then required). `ENV_CHECK_ENFORCE` stays unset.
+
+Order that avoids a bad boot: set `THIRD_SPACE_UPI_ID` first, then `PAYMENTS_MODE=upi`. Environment variables are bound when a deployment is created, so redeploy after changing them. If you set `PAYMENTS_MODE=upi` with a wrong ID, the deployment still builds, but the server refuses to start and every page fails with an error that names `THIRD_SPACE_UPI_ID` (visible in the Vercel runtime logs). That is deliberate: a broken payment setup is loud instead of silent. Always try it on Preview first, and check /admin before the "haan" for production.
+
+
+## Note on running the e2e suite more than once (4 Dec 2026)
+`npm run test:e2e` never resets the test database. Run it again and again on the same DB and it fails for reasons that are not code: bookings and holds fill the next days (so "available slot" lookups come back empty), repeated "Test G." testimonials make the phone home page taller than the 15,200 px guard, and a hold from the run before still sits on the day the admin block-time test uses. On a clean test DB the whole suite passes (155 passed, 52 skipped by design). Clear the local test DB (`TRUNCATE "Booking","Hold","SlotBlock" CASCADE` and delete the "Test G." testimonials) before a fresh full run. TODO: make the suite clean up after itself.
+
+
+## Header v2 (4 Dec 2026, owner request)
+The top bar no longer has a "Book now" button. Order: **Solutions** (mega-menu: Private Theatre, Podcast Studio, Creative Studio, Creator Plans, plus a Pricing card), **Features** (new page `/features`), **Resources** (mega-menu: Gallery, FAQs, Rules & Policies, Cancellation & Refund, My Booking, Contact, plus a "Visit the room" card), **Pricing**, **About us**, **FAQs**. Every line in the menus reuses copy that already exists on the site, except six short Resources descriptions (en and Hinglish, `menus` in the i18n files), so nothing new is claimed. The phone menu lists the same items in two labelled groups. `/features` is in the sitemap and is redirected to `/book` in booking-only mode (also added to the proxy matcher). Panels are a disclosure pattern (button with `aria-expanded`), open on hover or click, close on Escape, outside click, focus leaving and page change; tests in `e2e/header-nav.spec.ts` (order, no Book link, keyboard, one panel at a time, panel inside the window, axe with each panel open, phone menu, 44 px targets). Phone still has the sticky "From price / Book now" bar at the bottom; the owner asked only about the top bar.
+TODO(owner): the Features page uses the six feature lines from the home page; send any real extra features (with proof) and they go in.
+
+
+## Podyx-style pages and top strip (4 Dec 2026, owner request)
+Structure of podyx.com's Features, Pricing and About pages was read for layout only (no text or imagery copied). **Top strip** on every public page: "Your Voice. Your Space. Your Story." (the live site's own line), the positioning line from 1024 px up and a link to the free visit (hidden on phones). **/features**: header, six numbered jump chips, six sections of three cards each (calendar, no double booking, time and price, self-service, payments, safe venue), how a booking works, FAQ, closing call to action. The hold minutes (admin setting), setup, gap, GST, minimum charge and advance are read from the real settings, so the page cannot drift; every other sentence reuses facts already stated on the site (FAQ, pricing notes, booking steps). **/pricing** keeps its package cards, compare table, add-ons and notes and now ends with the FAQ and a call to action. **/about**: header, who we are, the three spaces, figures from the catalogue, what to expect, call to action. Tests in `e2e/header-nav.spec.ts`; the full suite is 172 passed.
+TODO(owner): podyx's About page also has a founders and team section, a timeline and customer counts. None of that exists in our material, so none is shown. Send real names, photos, dates and numbers (and consent to publish them) and they go in.
+
+
+## Podyx design-system audit applied (4 Dec 2026, owner: "is pdf ka use kro or site ko update kr do")
+The PDF's method was run on our own build (`npm run design-audit`) and its top fixes were applied in its order: one price, governed CTA labels, one H2 size, background alternation, tap targets, radius / shadow / z-index / motion / breakpoint sets. New: `docs/DESIGN_GOVERNANCE.md` (naming, adding and deprecating tokens, 10-item checklist, "done means"), `e2e/design-governance.spec.ts`, `npm run design-audit`. Every visible change and its reason is in `docs/DESIGN_MIGRATION_AUDIT.md`. Honest gaps (calendar cells 38 px wide on a 390 px phone, 20 / 40 px spacing, colour counts) are in section 9 of the governance doc.
+
+## Preview shows the full site again (4 Dec 2026)
+The dev-branch preview had `SITE_MODE=booking` (Vercel, Preview, branch `claude/intelligent-ride-aojomq` only), so `/` redirected to `/book` and the header navigation (Solutions, Features, Resources, Pricing, About us, FAQs) was hidden. The owner could not see it. Value changed to `full` for that branch's preview; production was not touched. Set it back to `booking` to preview booking-only mode.
+
+## Top strip removed (5 Dec 2026, owner request)
+The strip above the header ("Your Voice. Your Space. Your Story. Dhanbad's Private Experience & Creator Destination. Visit the space free →") is gone from every page: `top-strip.tsx` and its `.ts-strip*` CSS deleted. Nothing else changed; the hero still carries the brand line. `e2e/header-nav.spec.ts` now checks that no strip is rendered and the header starts at the top of the page.
+
+## Production deploy (5 Dec 2026, owner said "haan")
+Commit d98ec73 deployed to production (`dpl_DNrCpPjT4dAxwBNJcRMg64PAQPAU`), alias https://third-space-gamma.vercel.app. Previous production was ae108e9 (`dpl_5AWUj4SZmGy1izrb6eMrbw844KKC`, kept as the rollback). No production environment variable was changed: payments stay pay-at-venue (PAYMENTS_MODE not set), Legal Gate closed, SITE_MODE not set (full site). No new database migrations between the two commits. Checked after deploy: `/`, `/features`, `/book` return 200 with the new header and no top strip; no runtime errors reported.
+
+## Payment choice: UPI or cash (12 Dec 2026, owner request)
+Booking page in UPI mode now offers UPI advance, UPI full, or cash at the venue (`payPlan: "venue"`); cash confirms the booking with a pending venue payment of the full total. Server refuses the cash plan outside UPI mode. Tests: new UPI-mode e2e (choice, switching, confirmed booking, no UPI payment row) and an API check in `booking.spec.ts`. Details in `docs/UPI_PAYMENTS.md`.
+TODO(owner): UPI goes live only once the venue's UPI ID (VPA) is set on production (`PAYMENTS_MODE=upi`, `THIRD_SPACE_UPI_ID`, optional `THIRD_SPACE_UPI_NAME`, plus `CRON_SECRET` for the auto-release job). Until then production stays cash-only (pay at venue).
+
+## New logo: orange on a black badge (12 Dec 2026, owner request)
+
+The owner supplied the colour logo (same design: microphone as the "I", signal arcs, sound wave; orange artwork on black). The master is `design-assets/brand/third-space-logo-master.webp`. `scripts/make-logo.mjs` traces it to `public/brand/third-space-logo.svg` (and the `-white.svg` copy): the black backdrop is the exact area inside the ring, and the artwork is `#FEA101`, sampled from the master. A pixel diff against the master shows no mismatch inside the ring. `scripts/make-icons.mjs` rebuilds the favicon, app icons (on black), apple icon, `third-space-logo-512.png` (transparent, for structured data) and the share-image plate. The header, footer, admin, staff and login screens all use these files, so nothing else changed. The old black logo can be restored with `git checkout <commit before this one> -- third-space/public/brand third-space/public/icon-*.png third-space/src/app/icon.svg third-space/src/app/apple-icon.png third-space/assets/og-logo.png`.
+
+## One terms box, plain-language "Read more", smoother scrolling (12 Dec 2026, owner request)
+
+**Terms.** The booking form now has ONE box: "I am 18+ and I agree to the THIRD SPACE terms: the venue rules, the cancellation policy and the customer declaration." For podcast and creator bookings it adds "Everyone on mic agrees to be recorded." Ticking it sends declaration, venue rules and (studio) recording consent to the server exactly as before, so the server checks, the stored PolicyAcceptance record and the downloadable copy are unchanged. "Read more" (`src/components/terms-consent.tsx`) opens the terms in simple words (`SIMPLE_TERMS` in `src/config/policies.ts`, English and Hinglish): who can come, what is not allowed, your time, what you create, if the rules are broken, the cancellation tiers and, for studios, recording. Every point restates the existing policy pack, venue rules or declaration; nothing new is promised. The exact legal declaration and the links to the full policies are one more tap away inside the panel.
+
+The two optional boxes (promotion use of photos/voice, offers on WhatsApp or email) were removed from the booking form and are sent as "no". They cannot be folded into the terms box: consent for promotion and marketing has to be a separate free choice (DPDP Act 2023). TODO(owner): if you want to collect them, they can be asked separately after booking (for example on the confirmation page).
+
+**Scrolling.** Measured on a phone profile with the CPU slowed 6×:
+- Before: the booking page re-rendered its whole form once every second (the hold countdown lived in the form), and again whenever the checkout section crossed the screen. One such frame took 132 ms (a visible stutter).
+- Fix: the countdown and the mobile sticky bar are now small components of their own, so only they update.
+- Fix: the fixed bars on phones (the "From ₹799 · Book now" bar, the account tab bar, the staff top bar) and the admin header used a background blur. A blur has to be redrawn on every scroll frame, which is heavy on budget phones, so they now use a solid surface. The hero's decorative glass slab lost its 2 px blur as well.
+- After: no long frame over 60 ms while scrolling `/book`, and none while it sits idle for 6 s. Home, Features and Pricing were already smooth and stay so.
+
+## Booking was blocked: database paused (12 Dec 2026)
+
+**What happened.** The owner reported that "Confirm booking" did nothing. The runtime logs showed every database call failing since about 09:10 UTC with `tenant/user thirdspace_app.mvhwsvmbllvmpypbexyr not found`. The Supabase project was `INACTIVE` (the free plan pauses a project after a stretch without activity). With the database down, no slots loaded, no slot could be held, and the button stayed disabled with only "Pick a slot to continue." This hit the live site too, not just the preview.
+
+**Fixed now.** The Supabase project was restored (status `ACTIVE_HEALTHY`). No setting or data was changed.
+
+**So it does not happen again.**
+- New daily Vercel cron `/api/cron/keepalive` (`vercel.json`, 09:17 UTC) runs one read-only `SELECT 1`. The existing daily cron `/api/cron/run` never reached the database, because `CRON_SECRET` is not set on production, so it gave no activity. The keep-alive needs no secret: it reads no data and returns none, and it is throttled to one query a minute per server instance. It takes effect on the next production deploy.
+- TODO(owner): the free plan can still pause; a paid Supabase plan never pauses.
+
+**Clearer booking form.**
+- When the confirm button cannot be used yet, a short list shows what is missing (pick a slot / fill in details and verify the phone / tick the terms). Each item jumps to that step. Tapping the button itself jumps to the first missing step instead of doing nothing (it is `aria-disabled`, not `disabled`).
+- If slots fail to load, the page now says "Slots could not load. Please try again." with a retry button, instead of the misleading "No slots left on this date."
+
+## The venue's own bank QR on the UPI pay screen, thank-you popup, guest message (12 Dec 2026, owner request)
+
+**QR.** The owner sent a photo of the venue's Axis Bank BharatQR standee (merchant "LOVBITES HOSPITALITY GR", Dhanbad). It was decoded and its CRC checksum (`94E7`) matches, so the payload is exact. It is stored in `CONTACT_DEFAULTS.upiQr` (`src/config/site.ts`; `THIRD_SPACE_UPI_QR` overrides it) together with its UPI ID `MAB.037136050340007@AXISBANK` and the bank name "LovBites Hospitality Group". In UPI mode the pay screen now shows this QR exactly as printed (a QR saved from the page decodes to the same payload, checked). It is shown only if the checksum is valid and its UPI ID equals the UPI ID the page names; otherwise the page falls back to the generated UPI QR with the amount filled in. A static bank QR has no amount in it, so the screen says "enter the amount above exactly". It also offers "Save QR to gallery" (for paying from the same phone) and a big "Pay ₹… in a UPI app" button, which still carries the exact amount and the booking ID.
+
+**Thank-you popup.** After the guest sends the transaction ID, a popup shows 😊 "Thank you, {first name}!", the booking ID and amount, "we will confirm within 12 hours", and a line about the message to the guest's number. It never says paid or confirmed (only staff confirm a UPI payment).
+
+**Message to the guest's number.** New message `payment_submitted` ("thank you! We got your UPI payment details for booking … (transaction ID …). We will confirm … within 12 hours"), queued for WhatsApp and email the moment the transaction ID is sent. Honest limit: it goes out by itself only when WhatsApp (or email) keys are connected. Today none are, so the popup says "Our team will send a WhatsApp message to {phone}" and staff send it with one tap from Admin → Notifications. TODO(owner): WhatsApp Business API keys (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, approved template) make it automatic.
+
+**Going live.** Because the UPI ID now comes from the owner's QR, turning UPI on needs only `PAYMENTS_MODE=upi` on production (plus `CRON_SECRET` for the auto-release job). I have not set it (owner's switch). `/admin` and the boot check now read the same default, so they show "UPI configured" with the masked Axis ID.
+
+Also fixed: the native popup (`.ts-modal`) now sits in the centre of the screen (Tailwind's reset had set its margin to 0).
+
+## Simpler UPI pay screen: the amount fills in by itself (12 Dec 2026, owner request)
+
+The owner asked for less text and a QR where the amount comes up automatically (like paying for an Instagram boost).
+- The pay screen is now one card: "Pay to LovBites Hospitality Group", the amount in large type, a timer pill, ONE QR, a "Pay ₹…" button, and three small app buttons (Google Pay, PhonePe, Paytm). No big page banner; the booking ID is one line above it.
+- The main QR is now a UPI payment QR for the venue's own Axis UPI ID (`MAB.037136050340007@AXISBANK`, taken from the bank QR) **with the exact amount, the booking ID as note and the merchant code 5812** (also from the bank QR). Scanning it fills the amount in; tapping it on a phone opens the UPI app with the amount filled in. A decoded saved copy reads `upi://pay?pa=MAB.037136050340007@AXISBANK&pn=LovBites%20Hospitality%20Group&am=…&cu=INR&tn=TS-…&mc=5812`.
+- The printed bank QR (no amount in it) is still offered under "Other ways to pay", with the UPI ID, copy buttons and "Save QR", for any app that refuses the payment link.
+- The transaction-ID step is hidden behind "I have paid". It also opens by itself when the guest comes back to the page from their UPI app. After it is sent, the 😊 thank-you popup shows as before.
+- Honest limit: without a payment gateway the site cannot see the payment by itself, so the guest still gives the transaction ID and staff confirm. Some UPI apps can show a warning or refuse a payment link to a merchant UPI ID that is not signed by the bank. If that happens, the venue QR under "Other ways to pay" always works; a gateway (Razorpay) removes both the warning and the transaction-ID step. Real-money test on a phone: TODO(owner).
+
+## ₹1 demo package for a real UPI test (12 Dec 2026, owner request, PREVIEW ONLY)
+
+The owner wants to pay real money once and check every step. `demo-upi-test` ("Demo: ₹1 UPI test (preview only)") is added in code (`src/config/packages.ts`), never written to the database. It exists only when `THIRD_SPACE_DEMO_PACKAGE=1` AND `VERCEL_ENV` is not `production`. That variable is set on Vercel for this preview branch only. Price: 169 paise + 18% GST = ₹1.99, and the default 50% advance is exactly ₹1.00 (₹0.99 shows as due at the venue). It books a 30-minute studio slot. The preview shares the production database, so the test booking appears in Admin and holds that studio slot until it is confirmed or cancelled. Admin can cancel it afterwards. Remove: delete the `THIRD_SPACE_DEMO_PACKAGE` preview variable (or this block) before going live; production never shows it either way.
+
+## Owner's ₹1 test: paid, but not seen in the receiving account (12 Dec 2026)
+
+The owner paid ₹1 on the preview and the money did not show in the receiving account. I cannot see the bank account, so the cause is not proven. What I found in the code:
+- The venue's Axis Bank QR carries more than the UPI ID. Template 27 holds a bank transaction reference (`00632411130896686120261120111308285`), field 62 holds the merchant reference and terminal (`006324111308966861`, `31963913`), and there are card-network merchant IDs. When a guest scans the printed standee, their app sends that reference with the payment. Axis uses it to tie the payment to the venue's merchant terminal.
+- The pay screen's QR and "Pay" link sent only the UPI ID, amount, note and merchant code, without the bank reference. That payment may have been posted differently from a standee payment (for example held for manual matching, or reversed).
+- **Fix:** the main QR is now the venue's own bank QR, unchanged except for the amount (field 54) and a recomputed checksum (`bharatQrWithAmount`). A unit test proves every other field is identical. The "Pay" link now also carries `tr` (the bank reference) and `mc`. The decoded on-screen QR was checked: same UPI ID and bank reference, amount 1.00, checksum valid.
+- Also possible: Axis merchant-QR payments may settle to the bank account in a batch (often the next working day), not instantly, even for standee scans. TODO(owner): check the payment in the Axis merchant app/portal and the payer app (status + UTR); if the payer app shows success and nothing arrives, raise a dispute with the UTR in the payer app or with Axis. A debit that failed is reversed automatically.
+- Production stays as it is until a real test with the new QR reaches the account.
+
+## UPI live on production (12 Dec 2026, owner said "haan")
+
+Owner's words: "UPI ko live site par chalu karne ke liye aapka haan chahiye. haan kr do".
+- Production env set: `PAYMENTS_MODE=upi` and `CRON_SECRET` (random, sensitive; Vercel Cron sends it to `/api/cron/run`, so UPI auto-release, holds and reminders now run).
+- Deployed commit a34a031 to production (`dpl_JEDupUapMVADurFpjaK6AzkmqFwf`), alias https://third-space-gamma.vercel.app. Rollback: the previous production `dpl_DNrCpPjT4dAxwBNJcRMg64PAQPAU` (d98ec73); to turn UPI off without a rollback, delete the production `PAYMENTS_MODE` variable and redeploy (back to pay at venue).
+- No database migrations between d98ec73 and a34a031.
+- Checked after deploy: `/book` shows "How do you want to pay" and "UPI only…"; the ₹1 demo package is absent on production; no runtime errors in the first minutes.
+- Open: the owner's first ₹1 test (before the bank-reference fix) had not shown in the account; a real payment through the new QR still needs to be confirmed in the Axis account. TODO(owner).
+
+## ₹1 demo on the live site, unlisted (12 Dec 2026, owner request)
+
+Owner: "isme test k liye demo amount 1 rupee ko ad kr do payment kr k check krunga. baki sb same". The demo package (`demo-upi-test`, ₹1.00 advance) now works on production too while `THIRD_SPACE_DEMO_PACKAGE=1` is set there. It is **unlisted** (`Package.unlisted`): no card, list, category, price or "From ₹" shows it; only https://third-space-gamma.vercel.app/book?package=demo-upi-test opens it, so the site looks the same for customers. Checked on a production-like server: `/`, `/book`, `/pricing`, `/podcast` show no demo; the direct link books it and the pay screen asks ₹1.00. To remove: delete the production `THIRD_SPACE_DEMO_PACKAGE` variable and redeploy.
+- Deployed 0e15431 to production as `dpl_CCHAKJknA8Aad5vPAMzTLHsxxYvL`. Live check: the direct link shows "Demo: ₹1" and `/book` shows none; no runtime errors.
+
+## Rush hour: many guests booking at once, live green/red slots (13 Dec 2026, owner request)
+
+Owner: "is site pr same time pr bhut sare log booking k liye try krenge . site slow nahi hona chahiye … booking slot red mark ho and jo vacant ho wo green".
+
+What was already safe (checked, not changed): every hold takes a per-room lock in Postgres and re-checks the time inside it; the database also has the `booking_no_overlap` exclusion constraint; a UPI transaction ID can be used once (unique index); functions run in Mumbai (`bom1`), next to the database.
+
+Found and fixed:
+- **Double tap at checkout made two bookings.** Two checkout requests with the same hold (double tap, a retried request) both passed, because the hold was read before the lock and nothing checked whether it was already used. Pending UPI bookings are not covered by the overlap constraint, so both stayed. Now the lock is taken first and a hold already used by a booking gives `HOLD_EXPIRED`. `tests/rush.test.ts` fails on the old code and passes now.
+- **Rush errors instead of waiting.** Prisma's default transaction wait (2 s) turned a short queue at the slot lock into errors, and the hold route answered every error with "bad request". Transactions now wait up to 10 s and run up to 15 s; a busy database answers `503 BUSY`, and the page retries once by itself, then says "Lots of people are booking right now. Please tap once more." A checkout that already created its booking never answers "busy", so a retry cannot report a false "hold expired".
+- **Same read repeated hundreds of times.** Identical slot and month reads inside one server instance now share one database read for up to 2 s (`cachedRead` in the engine). Any hold or booking written through that instance clears it; after "slot taken" the page reads with `fresh=1`, which skips it.
+
+Live slots for guests:
+- Slots are green when vacant, red when booked, red dashed when someone is in the middle of booking ("On hold"), indigo for the guest's own pick, grey when closed. The word under the time says the same for anyone who cannot tell the colours apart. The calendar shows open days green and fully booked days red. Legend above the slots, with a "Live" dot.
+- The page re-reads the slots every 12 s while it is on screen, and at once when the guest returns to the tab; it pauses in a hidden tab. The list and the month stay on screen during a refresh (no "Loading" flash).
+
+Measured on a local production build with one database connection (`connection_limit=1`, as on Vercel):
+- 50 guests tap the same slot at once: 1 gets it, 49 get "taken", 0 errors.
+- 40 guests tap 40 different slots at once: 40 holds, 0 errors, slowest 315 ms.
+- 300 guests open the same day at once: all 300 answered; median 608 ms with the cache, 796 ms without it.
+- A page left open turned a slot red 12 s after someone else held it, without a reload.
+
+Still open, needs the owner (production setting, R2): `DATABASE_URL` uses Supabase's **Session pooler** (port 5432). In that mode each running server instance keeps one of a small number of database connections, so a big spike (many instances at once) can hit "max clients". Supabase's **Transaction pooler** (port 6543, add `pgbouncer=true`) shares connections and is built for this. The switch needs the build's migrations pointed at the session URL as well. TODO(owner): say "haan" and I will make the change on preview first, then production.
+
+## "Book Now" at the top of the site (15 Dec 2026, owner request)
+
+Owner: "is site pr book now ka option ad kro top pr jhna pr sara ka sara booking option ho … weekness ko find kro and 10x supper expert ki thra update kro."
+
+Found: the desktop header had **no** Book button at all (the owner had it removed on 4 Dec). The only booking entry points were the mega-menu sub-items, the footer, and a mobile-only sticky bar hidden at 640px and up. That left a real hole — **from 640px to 1024px wide (large phones landscape, small tablets) there was no booking call to action anywhere on screen**: the sticky bar was gone, the desktop nav had not appeared yet, and the hamburger menu's own list (Features, Pricing, About us, FAQs, Visit, Account) had no Book link either. Screenshots of the fix are in the session scratchpad.
+
+Fixed:
+- A primary "Book now" button now sits in the header bar (not one of the Solutions/Features/Resources/Pricing/About us/FAQs six — a separate, always-emphasized item) on every page, visible from 640px up. It goes to `/book`, the one screen that lists every bookable package (Private Theatre, Podcast Studio, Creative Studio, Celebration, Creator Plans) in one place — exactly where "sara ka sara booking option" lives.
+- Below 640px the existing sticky bar still carries the CTA at the foot of the screen; "Book now" is now also the very first item inside the mobile hamburger menu, above Home, so it is reachable from the top of the page too.
+- Booking-only mode (`SITE_MODE=booking`) is untouched: every page there already is the booking flow.
+- Click tracking added (`book_now_click`, placement `header` / `header_mobile` / `mobile_sticky`) so the owner can see which entry point guests actually use; the existing sticky bar got the same tracking for a consistent picture.
+- `e2e/header-nav.spec.ts` rewritten: the old tests asserting "no Book button" encoded the 4 Dec decision this reverses; new tests check the button is visible, goes to `/book` with every package listed, and — the specific gap — is visible on its own at 800px wide with neither the sticky bar nor the desktop nav on screen.
+
+Verified: typecheck and lint 0 errors; unit 118/118; e2e 182/182 (180 + 2 new).
+
+## Owner alert on every new booking (19 Dec 2026, owner request)
+
+Owner asked: when a guest books, how does the owner find out, with the guest's full details? Checked `/admin` — every booking's full detail (name, phone, email, package, date/time, guest count, amounts, payment, age check) is already there, and the guest's own WhatsApp + email confirmation was already wired up in `notifyBooking`. But **nothing told the owner** — the only existing staff alert (`notifyStaff`) fires solely for a stuck UPI payment, never for an ordinary new booking. The owner has to open `/admin` to find out.
+
+Fixed: a new `owner_new_booking` alert (`src/server/notify.ts`) fires the moment a guest's own `booking_confirmed` message is queued (inside `notifyBooking`, so every path that confirms a booking — online payment, UPI proof verified by staff, pay-at-venue, admin-created — covers it without touching each call site separately). It queues a WhatsApp message to the owner's own number (`THIRD_SPACE_WHATSAPP` / `contact.whatsapp`) and an email to `THIRD_SPACE_EMAIL` / `contact.email`, with the guest's name, phone, email, package, date/time, guest count, total/advance/balance, special requests and a link straight to that booking in `/admin`.
+
+The owner's WhatsApp alert uses a different, simpler template shape than the guest's: one variable (`{{1}}`) carrying the whole message, not the guest's four-field layout (name/booking-ID/when/link) — documented in `.env.example` as `WHATSAPP_TEMPLATE_OWNER_NEW_BOOKING`.
+
+**Still TODO(owner) before any of this actually sends anywhere** — right now every one of these messages (guest's own confirmation included) sits "queued" in `/admin/notifications` because neither provider is connected on production:
+- **Email (fast — minutes):** a Resend account + API key (`RESEND_API_KEY`, `EMAIL_FROM`). Free tier is enough to start. Turns on email to both the owner and the guest.
+- **WhatsApp (slower — Meta approval, 1–3 days typically):** a WhatsApp Business Cloud API app (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) plus one approved template per message kind, including the new `WHATSAPP_TEMPLATE_OWNER_NEW_BOOKING`.
+
+Until one of these is connected, the owner's only way to know about a new booking is still opening `/admin` (dashboard or `/admin/bookings`), or the manual "Open WhatsApp / Open email" button in `/admin/notifications`.
+
+Verified: typecheck and lint 0 errors; unit 121/121 (3 new, `tests/owner-alert.test.ts`); e2e 182/182 (unchanged — this is a server-side notification change with no UI).
+
+## PDF booking ticket attached to the confirmation email (19 Dec 2026, owner request)
+
+Owner asked: the guest should have a booking ticket, and the owner should get it too, as a PDF in the mail.
+
+Added `src/server/ticket.ts` (`bookingTicketPdf(booking)`, built with `pdf-lib`, a pure-JS library with no native binary — safe on Vercel's serverless functions): a one-page ticket with the booking ID, package, date/time, guest count, guest name/phone/email, total/paid/due-at-venue, special requests if any, the "18+, bring photo ID" line, the venue address, and a check-in QR code (same value as the on-site `TicketQr` component: the staff-only `/staff/<id>` link, so the ticket itself reveals nothing to whoever holds it).
+
+`src/server/notify.ts`'s `sendEmail()` now takes an optional attachment (sent to Resend as base64 `attachments[0].content`); `deliver()` generates the ticket and attaches it, filename `THIRD-SPACE-Ticket-<id>.pdf`, on exactly the two email kinds that are a "new booking" message — the guest's own `booking_confirmed` and the owner's `owner_new_booking` — not on every email (reminders, cancellations, etc. don't need a ticket).
+
+This only takes effect once `RESEND_API_KEY`/`EMAIL_FROM` are set (same TODO(owner) as above — Resend setup is in progress). Until then the message still queues normally in `/admin/notifications`; the PDF is generated and attached only at send time.
+
+Verified: typecheck and lint 0 errors; unit 123/123 (2 new, `tests/booking-ticket.test.ts` — checks the PDF is well-formed and single-page; `tests/owner-alert.test.ts` extended, same test count, to check both the guest's and owner's email carry the ticket as a base64 PDF attachment); production build succeeds with `pdf-lib` bundled; e2e unchanged (server-side, no UI).
