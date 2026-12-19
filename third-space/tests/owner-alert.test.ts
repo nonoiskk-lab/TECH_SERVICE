@@ -139,5 +139,14 @@ describe("owner alert on a new booking", () => {
     // Two email calls happen (guest + owner); the owner's is the one addressed to contact.email.
     const emailCall = calls.find((c) => c.url.includes("api.resend.com") && c.body.to === contact.email)!;
     expect(emailCall).toBeTruthy();
+
+    // Both the guest's and the owner's email carry the booking ticket as a PDF attachment.
+    const guestEmailCall = calls.find((c) => c.url.includes("api.resend.com") && c.body.to !== contact.email)!;
+    for (const call of [guestEmailCall, emailCall]) {
+      const attachments = call.body.attachments as { filename: string; content: string }[];
+      expect(attachments).toHaveLength(1);
+      expect(attachments[0]!.filename).toBe(`THIRD-SPACE-Ticket-${id}.pdf`);
+      expect(Buffer.from(attachments[0]!.content, "base64").toString("latin1").startsWith("%PDF-")).toBe(true);
+    }
   });
 });

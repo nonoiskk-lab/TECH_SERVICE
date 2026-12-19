@@ -233,3 +233,15 @@ The owner's WhatsApp alert uses a different, simpler template shape than the gue
 Until one of these is connected, the owner's only way to know about a new booking is still opening `/admin` (dashboard or `/admin/bookings`), or the manual "Open WhatsApp / Open email" button in `/admin/notifications`.
 
 Verified: typecheck and lint 0 errors; unit 121/121 (3 new, `tests/owner-alert.test.ts`); e2e 182/182 (unchanged — this is a server-side notification change with no UI).
+
+## PDF booking ticket attached to the confirmation email (19 Dec 2026, owner request)
+
+Owner asked: the guest should have a booking ticket, and the owner should get it too, as a PDF in the mail.
+
+Added `src/server/ticket.ts` (`bookingTicketPdf(booking)`, built with `pdf-lib`, a pure-JS library with no native binary — safe on Vercel's serverless functions): a one-page ticket with the booking ID, package, date/time, guest count, guest name/phone/email, total/paid/due-at-venue, special requests if any, the "18+, bring photo ID" line, the venue address, and a check-in QR code (same value as the on-site `TicketQr` component: the staff-only `/staff/<id>` link, so the ticket itself reveals nothing to whoever holds it).
+
+`src/server/notify.ts`'s `sendEmail()` now takes an optional attachment (sent to Resend as base64 `attachments[0].content`); `deliver()` generates the ticket and attaches it, filename `THIRD-SPACE-Ticket-<id>.pdf`, on exactly the two email kinds that are a "new booking" message — the guest's own `booking_confirmed` and the owner's `owner_new_booking` — not on every email (reminders, cancellations, etc. don't need a ticket).
+
+This only takes effect once `RESEND_API_KEY`/`EMAIL_FROM` are set (same TODO(owner) as above — Resend setup is in progress). Until then the message still queues normally in `/admin/notifications`; the PDF is generated and attached only at send time.
+
+Verified: typecheck and lint 0 errors; unit 123/123 (2 new, `tests/booking-ticket.test.ts` — checks the PDF is well-formed and single-page; `tests/owner-alert.test.ts` extended, same test count, to check both the guest's and owner's email carry the ticket as a base64 PDF attachment); production build succeeds with `pdf-lib` bundled; e2e unchanged (server-side, no UI).

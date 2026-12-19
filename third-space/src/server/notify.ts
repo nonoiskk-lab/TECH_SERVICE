@@ -5,6 +5,7 @@ import { getPackage } from "@/config/packages";
 import { booking as bookingCfg, contact, siteUrl } from "@/config/site";
 import { db } from "@/server/db";
 import { istTimeLabel, toIstIso } from "@/server/slots/time";
+import { bookingTicketPdf } from "@/server/ticket";
 
 /**
  * Customer notifications (WhatsApp + email).
@@ -18,7 +19,9 @@ import { istTimeLabel, toIstIso } from "@/server/slots/time";
  *    should say, with {{1}} = name, {{2}} = booking ID, {{3}} = when, {{4}} = link.
  *    Owner alerts (STAFF_KINDS below) use a one-variable template instead:
  *    {{1}} = the whole message.
- *  - Email via Resend: RESEND_API_KEY, EMAIL_FROM.
+ *  - Email via Resend: RESEND_API_KEY, EMAIL_FROM. The booking_confirmed and owner_new_booking
+ *    emails (TICKET_KINDS below) carry a one-page PDF booking ticket as an attachment
+ *    (see @/server/ticket) — same details as the message body, plus a check-in QR.
  * Without a provider the message stays "queued" and staff send it from
  * /admin/notifications with one tap.
  */
@@ -145,17 +148,22 @@ async function sendWhatsApp(kind: NotifyKind, to: string, b: Booking | null, bod
   return r.ok ? { ok: true } : { ok: false, error: `whatsapp_${r.status}: ${(await r.text()).slice(0, 200)}` };
 }
 
-async function sendEmail(to: string, subject: string, body: string): Promise<{ ok: boolean; error?: string }> {
+async function sendEmail(to: string, subject: string, body: string, attachment?: { filename: string; content: Buffer }): Promise<{ ok: boolean; error?: string }> {
   const key = process.env.RESEND_API_KEY?.trim();
   const from = process.env.EMAIL_FROM?.trim();
   if (!key || !from) return { ok: false, error: "not_configured" };
+  const payload: Record<string, unknown> = { from, to, subject, text: body };
+  if (attachment) payload.attachments = [{ filename: attachment.filename, content: attachment.content.toString("base64") }];
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from, to, subject, text: body }),
+    body: JSON.stringify(payload),
   }).catch((e: Error) => ({ ok: false, status: 0, text: async () => e.message }) as unknown as Response);
   return r.ok ? { ok: true } : { ok: false, error: `email_${r.status}: ${(await r.text()).slice(0, 200)}` };
 }
+
+/** Kinds whose email carries the booking ticket PDF: the guest's own confirmation and the owner's copy of it. */
+const TICKET_KINDS = new Set<string>(["booking_confirmed", "owner_new_booking"]);
 
 const SUBJECTS: Record<string, string> = {
   password_reset: "Reset your password",
@@ -183,7 +191,13 @@ const SUBJECTS: Record<string, string> = {
 export async function deliver(id: string) {
   const n = await db.notification.findUnique({ where: { id }, include: { booking: true } });
   if (!n || n.status !== "queued" || n.sendAfter > new Date()) return;
-  const r = n.channel === "whatsapp" ? await sendWhatsApp(n.kind as NotifyKind, n.to, n.booking, n.body) : await sendEmail(n.to, `THIRD SPACE: ${SUBJECTS[n.kind] ?? "Update"}`, n.body);
+  let r: { ok: boolean; error?: string };
+  if (n.channel === "whatsapp") {
+    r = await sendWhatsApp(n.kind as NotifyKind, n.to, n.booking, n.body);
+  } else {
+    const attachment = n.booking && TICKET_KINDS.has(n.kind) ? { filename: `THIRD-SPACE-Ticket-${n.booking.id}.pdf`, content: await bookingTicketPdf(n.booking) } : undefined;
+    r = await sendEmail(n.to, `THIRD SPACE: ${SUBJECTS[n.kind] ?? "Update"}`, n.body, attachment);
+  }
   if (r.ok) await db.notification.update({ where: { id }, data: { status: "sent", sentAt: new Date(), error: null } });
   else if (r.error !== "not_configured") await db.notification.update({ where: { id }, data: { error: r.error } });
 }
