@@ -311,3 +311,11 @@ Found one real, reproducible bug: the floating WhatsApp button (`fixed bottom-24
 No other changes made — the rest of the mobile experience held up under inspection, so nothing else was touched.
 
 Verified: typecheck and lint 0 errors; unit 123/123; e2e 182/182 (on a freshly recreated local database, after finding and killing a stray leftover `next start` process that an earlier manual check had left running without the test env vars — it was being silently reused by Playwright and caused an unrelated wave of 39 failures that had nothing to do with this change). Pushed, deployed to production (`src/components/booking-calendar.tsx` is a shared component across every booking flow, so it needed to go live, not just to the database), confirmed fixed on the live site.
+
+## Email notifications connected (25 Dec 2026, owner request)
+
+Owner asked for booking info to auto-send by email and WhatsApp on both sides (guest + owner). The code for this was already fully built from earlier work — `notifyBooking()` in `src/server/notify.ts` already queues and attempts delivery of a `booking_confirmed` message (guest) and an `owner_new_booking` message (owner) on both channels the moment a booking confirms, with a PDF ticket attached to the emails. What was missing was just the provider credentials, not any new feature.
+
+Owner provided a Resend API key and confirmed `mythirdspace.co.in` is already verified as a sending domain in their Resend account. Set `RESEND_API_KEY` and `EMAIL_FROM=bookings@mythirdspace.co.in` on both the production and preview Vercel environments, then redeployed production (`dpl_3uAt8KpBF9U8cMYnG1QMc39QBqSt`) so the running functions pick up the new env vars. Confirmed both variables are present on the live deployment via the Vercel API.
+
+**WhatsApp is still not connected** — that side needs a Meta WhatsApp Business Cloud API app (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) plus Meta's approval of a message template per kind (`WHATSAPP_TEMPLATE_BOOKING_CONFIRMED`, `WHATSAPP_TEMPLATE_OWNER_NEW_BOOKING`, etc. — business-initiated WhatsApp messages can't be free text), which is a multi-day process and was previously deferred by the owner. Until it's set up, WhatsApp messages still queue in `/admin/notifications` for staff to send by hand with the one-tap "Open WhatsApp" button; email now sends automatically.
