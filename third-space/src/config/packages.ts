@@ -137,30 +137,6 @@ export const packages: Package[] = [
     },
   },
   {
-    id: "family",
-    service: "theatre",
-    mode: "watch",
-    name: { en: "Family Package", hi: "Family Package" },
-    summary: {
-      en: "Three hours in the private room with unlimited food, popcorn and cold drinks.",
-      hi: "Private room me teen ghante, unlimited khana, popcorn aur cold drink ke saath.",
-    },
-    pricing: { kind: "title", ratePerHour: rs(2333), startingPrice: rs(6999) },
-    price: 0,
-    durationMinutes: 180,
-    capacity: 5,
-    includes: [
-      { en: "Private room for up to 5 people, 3 hours", hi: "5 logon tak ke liye private room, 3 ghante" },
-      { en: "Unlimited food", hi: "Unlimited khana" },
-      { en: "Unlimited popcorn and cold drinks", hi: "Unlimited popcorn aur cold drink" },
-    ],
-    requiresLegalGate: true,
-    priceList: {
-      label: { en: "Family Package – 3 hours (max 5 people)", hi: "Family Package – 3 ghante (max 5 log)" },
-      includes: { en: "Private room + unlimited food + popcorn and cold drink", hi: "Private room + unlimited khana + popcorn aur cold drink" },
-    },
-  },
-  {
     id: "small-celebration",
     service: "celebration",
     mode: "celebrate",

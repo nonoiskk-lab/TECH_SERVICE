@@ -55,7 +55,7 @@ test.describe("Legal Gate open", () => {
     await page.goto("/private-theatre");
     await expect(page.getByTestId("package-theatre-classic").getByTestId("package-price")).toHaveText("₹1,999");
     await expect(page.getByTestId("package-theatre-premium").getByTestId("package-price")).toHaveText("₹3,999");
-    await expect(page.getByTestId("package-family").getByTestId("package-price")).toHaveText("₹6,999");
+    await expect(page.getByTestId("package-family")).toHaveCount(0);
     await page.goto("/");
     const list = page.getByTestId("price-list");
     for (const [label, price] of [
@@ -63,12 +63,12 @@ test.describe("Legal Gate open", () => {
       ["Signature Cinema – 3 hours (2 people, +₹999/extra person)", "₹3,999"],
       ["Podcast Studio / Content Creation – 2 hours", "₹1,499"],
       ["Celebration Package – 3 hours (up to 12 people, no minimum)", "₹2,999+"],
-      ["Family Package – 3 hours (max 5 people)", "₹6,999"],
       ["Small Private Celebration – 1 hour (2 people)", "₹999"],
       ["Monthly Creator Plan", "₹4,999"],
     ]) {
       await expect(list.locator("tr", { hasText: label })).toContainText(price);
     }
+    await expect(list).not.toContainText("Family Package");
     await page.goto("/private-theatre");
     await expect(page.getByTestId("content-rule")).toBeVisible();
   });
