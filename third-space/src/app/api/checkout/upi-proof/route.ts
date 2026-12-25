@@ -1,13 +1,14 @@
 import { z } from "zod";
 import { db } from "@/server/db";
 import { audit } from "@/server/audit";
-import { booking as bookingCfg } from "@/config/site";
+import { booking as bookingCfg, siteUrl } from "@/config/site";
+import { paiseToInput as rupees } from "@/lib/money";
 import { clientKey, rateLimit } from "@/server/rate-limit";
 import { json } from "@/lib/api";
 import { cleanUtr, isValidUtr } from "@/lib/upi";
 import { paymentMode } from "@/server/payments";
 import { checkUpiLimit, ipHashOf } from "@/server/upi-guard";
-import { notifyBooking } from "@/server/notify";
+import { notifyBooking, notifyStaff } from "@/server/notify";
 
 const Body = z.object({ bookingId: z.string().min(3).max(40), token: z.string().min(8).max(80), utr: z.string().max(60) });
 
@@ -55,5 +56,13 @@ export async function POST(req: Request) {
   // Message to the number the guest gave: "we got your payment details, confirming soon". Sent now if WhatsApp/email are
   // connected; otherwise it waits in /admin/notifications for staff to send with one tap. A failure here never blocks the guest.
   await notifyBooking(b.id, "payment_submitted", { utr: clean, amount: pay.amount }).catch(() => undefined);
+  // Staff otherwise only hear about this from the daily reconciliation job (hours later) or by happening to check
+  // Admin > Payments themselves. Alert them the moment the transaction ID lands, so the only delay left is a human
+  // actually looking at it, not the staff not knowing there is anything to look at.
+  await notifyStaff(
+    "staff_upi_submitted",
+    `Booking ${b.id} (${b.guestName}, ${b.guestPhone}) has a UPI payment of Rs ${rupees(pay.amount)} (transaction ID ${clean}) waiting to be checked. Open Admin > Payments > To verify: ${siteUrl()}/admin/payments`,
+    b.id,
+  ).catch(() => undefined);
   return json({ ok: true, verifyHours: bookingCfg.upiVerifyHours });
 }

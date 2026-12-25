@@ -44,6 +44,9 @@ export type UpiLabels = {
   thanksMsgSent: string;
   thanksMsgManual: string;
   thanksClose: string;
+  confirmedTitle: string;
+  confirmedText: string;
+  confirmedClose: string;
 };
 
 /** A QR code as one SVG path (crisp at any size, no canvas). */
@@ -129,6 +132,38 @@ export function UpiPay(props: {
       else d.setAttribute("open", "");
     }
   }, [thanks]);
+
+  // Once a transaction ID is sent, staff still have to confirm it by hand — so while this tab sits on the
+  // "pending confirmation" screen, poll for that to happen instead of making the guest reload to find out.
+  const [confirmed, setConfirmed] = useState(false);
+  const confirmedRef = useRef<HTMLDialogElement | null>(null);
+  useEffect(() => {
+    const d = confirmedRef.current;
+    if (confirmed && d && !d.open) {
+      if (typeof d.showModal === "function") d.showModal();
+      else d.setAttribute("open", "");
+    }
+  }, [confirmed]);
+  useEffect(() => {
+    if (!props.submittedUtr || editing || confirmed) return;
+    let stopped = false;
+    const check = async () => {
+      try {
+        const r = await fetch(`/api/checkout/upi-status?bookingId=${encodeURIComponent(props.bookingId)}&token=${encodeURIComponent(props.token)}`);
+        if (stopped || !r.ok) return;
+        const j = (await r.json()) as { status?: string };
+        if (j.status === "confirmed") setConfirmed(true);
+        else if (j.status && j.status !== "pending_payment") router.refresh(); // released, or some other change: just show the current state
+      } catch {
+        /* the next tick tries again; nothing to show the guest for one missed check */
+      }
+    };
+    const id = setInterval(check, 8000);
+    return () => {
+      stopped = true;
+      clearInterval(id);
+    };
+  }, [props.submittedUtr, props.bookingId, props.token, editing, confirmed, router]);
 
   useEffect(() => {
     const end = Date.parse(props.holdUntilIso);
@@ -291,11 +326,39 @@ export function UpiPay(props: {
     </dialog>
   );
 
+  const confirmedDialog = confirmed && (
+    <dialog
+      ref={confirmedRef}
+      className="ts-modal text-center"
+      aria-labelledby="upi-confirmed-title"
+      data-testid="upi-confirmed"
+      onClose={() => router.refresh()}
+    >
+      <div className="ts-thanks-burst" aria-hidden="true">
+        <span className="ts-thanks-emoji" data-testid="upi-confirmed-emoji">
+          🎉
+        </span>
+      </div>
+      <h3 id="upi-confirmed-title" className="t-h3 mt-4">
+        {l.confirmedTitle}
+      </h3>
+      <p className="mt-2 text-sm" data-testid="upi-confirmed-text">
+        {l.confirmedText.replace("{id}", props.bookingId)}
+      </p>
+      <form method="dialog" className="mt-5">
+        <button type="submit" className="ts-btn ts-btn-primary w-full" autoFocus data-testid="upi-confirmed-close">
+          {l.confirmedClose}
+        </button>
+      </form>
+    </dialog>
+  );
+
   if (props.submittedUtr && !editing) {
     // Same fragment shape in both views, so the thank-you dialog stays mounted (and open) when the page refreshes into this view.
     return (
       <>
         {thanksDialog}
+        {confirmedDialog}
         <div className="mt-6 rounded-2xl border border-line bg-raised p-5" data-testid="upi-pending">
           <h3 className="t-h3">{l.pendingTitle}</h3>
           <p className="mt-2 text-sm font-semibold">{l.pendingNot}</p>

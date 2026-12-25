@@ -277,6 +277,32 @@ test("staff see the queue with amount, UTR, time left, most urgent first (red un
   await expect(page.getByTestId("upi-pay")).toHaveCount(0);
 });
 
+test("staff hear about a submitted payment the moment it lands, and a guest left on the pending screen sees it confirmed without reloading", async ({ page, browser }) => {
+  const { id, token } = await bookToUpiScreen(page, 36, phone(13));
+  await submitUtr(page, utr(13));
+  await expect(page.getByTestId("upi-pending")).toBeVisible();
+
+  // Staff are alerted the instant the transaction ID is submitted, not only hours later from the daily job.
+  const alert = await db.notification.findFirstOrThrow({ where: { bookingId: id, kind: "staff_upi_submitted" } });
+  expect(alert.channel).toBe("email");
+  expect(alert.body).toContain(id);
+  expect(alert.body).toContain(utr(13));
+
+  // The guest's own tab stays open on the pending screen (no reload) while staff, in a separate session, confirm it.
+  const staff = await browser.newPage({ baseURL: "http://localhost:3104" });
+  await adminLogin(staff);
+  await staff.goto("/admin/payments");
+  await staff.getByTestId("upi-row").filter({ hasText: id }).getByRole("button", { name: "Money received" }).click();
+  await expect.poll(async () => (await db.booking.findUniqueOrThrow({ where: { id } })).status).toBe("confirmed");
+  await staff.close();
+
+  await expect(page.getByTestId("upi-confirmed")).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("upi-confirmed-text")).toContainText(id);
+  await page.getByTestId("upi-confirmed-close").click();
+  await expect(page.getByTestId("ticket")).toBeVisible();
+  expect(token).toBeTruthy();
+});
+
 test("Not received frees the slot, tells the guest how to reach us, and a later proof for it is refused", async ({ page, browser, request }) => {
   const { id, token, booking } = await bookToUpiScreen(page, 26, phone(8));
   await submitUtr(page, utr(7));
