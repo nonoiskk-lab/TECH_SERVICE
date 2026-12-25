@@ -114,7 +114,8 @@ export function BookingCalendar({
         <p className="font-heading text-lg" aria-live="polite">
           {label}
         </p>
-        <button type="button" className="ts-btn ts-btn-ghost h-11 w-11 !p-0" onClick={() => shift(1)} disabled={!canNext} aria-label={t.book.nextMonth}>
+        {/* mr-5 keeps this clear of the floating WhatsApp button, which sits in the same bottom-right corner on phones. */}
+        <button type="button" className="ts-btn ts-btn-ghost h-11 w-11 !p-0 mr-5 sm:mr-0" onClick={() => shift(1)} disabled={!canNext} aria-label={t.book.nextMonth}>
           ›
         </button>
       </div>
