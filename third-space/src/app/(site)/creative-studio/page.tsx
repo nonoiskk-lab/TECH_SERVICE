@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { equipmentFor } from "@/server/content";
 import { EquipmentList } from "@/components/site-sections";
-import Link from "next/link";
 import { enquiryPurposes, isLegalGateOpen } from "@/config/site";
 import { packages } from "@/config/packages";
 import { getDict } from "@/lib/locale";
@@ -38,9 +37,6 @@ export default async function CreativeStudioPage() {
         <div className="grid gap-6 md:grid-cols-[1fr_1fr]">
           <div className="ts-card p-6">
             <BulletList items={c.uses} />
-            <Link href="/creator-plans" className="ts-btn ts-btn-text mt-4">
-              {c.planCta} →
-            </Link>
           </div>
           {shoot.map((p) => (
             <PackageCard key={p.id} pkg={p} t={t} locale={locale} bookable bookHref="#book" />

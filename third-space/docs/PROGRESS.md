@@ -285,3 +285,19 @@ Kept the database row rather than deleting it, in case any past booking still re
 Also removed the `family` entry from the code-level fallback in `src/config/packages.ts` (so a from-scratch database would never reseed it), and updated `e2e/gate.spec.ts`'s three assertions that expected it to appear (the open-gate theatre page, the home price-list table) to instead assert it's gone.
 
 Verified: typecheck and lint 0 errors; unit 123/123 unchanged; e2e 183/183 (no new failures, `gate.spec.ts` assertions updated). Pushed, then the production database row was deactivated and the already-promoted production deployment serves the updated code, so no new deploy was needed for this change — confirmed live by checking `/private-theatre` and the home price list show no "Family Package" mention.
+
+## Monthly Creator Plan removed from the site (25 Dec 2026, owner request)
+
+Owner asked to remove the ₹4,999 Monthly Creator Plan (id `creator-plan`) too, same as Family Package — "don't show anywhere, rest the same."
+
+Checked production first: **zero customers have ever bought this plan** (`CreatorMembership` rows for this package: 0), so deactivating it strands no one's prepaid hours. Set `active = false` on both the local test database and the production `Package` row, same mechanism as Family Package.
+
+This one reached further than Family Package did, because the plan had its own dedicated page and was linked from four places, not just priced on a list:
+- `src/app/(site)/creator-plans/page.tsx` — the page was entirely about this one plan (title "Creator Monthly Plans", a "how it works" explainer for buying hours and tracking what's left). With the plan gone the page had nothing left to say, so it now redirects (307) to `/creative-studio` instead of rendering a half-empty "plans" page with an orphaned explainer.
+- Removed the link to it from the header's Solutions menu (`src/components/site-header.tsx`), the footer (`src/components/site-footer.tsx`), the home page's plan banner (`src/app/(site)/page.tsx` — the whole banner block and its now-unreachable `getPackage("creator-plan")` lookup), and the Creative Studio page's "See Creator Plans" link (`src/app/(site)/creative-studio/page.tsx`).
+- Removed the page from `src/app/sitemap.ts`, and the now-orphaned i18n keys (`nav.plans`, `pages.creatorTitle/creatorIntro/creatorHow`, `home.planBannerTitle/planBannerCta`, `creative.planCta`) from `src/i18n/en.ts` and `src/i18n/hi.ts`.
+- Removed the `creator-plan` entry from the code-level fallback in `src/config/packages.ts`.
+
+This package was the only one with `prepaidHours` set, so the admin's prepaid-credit-ledger flow (buy a plan → consume hours on a session → cancelling restores them) now has no live product to run through the admin booking UI. `e2e/plan-hours.spec.ts`, which tested exactly that flow end-to-end, is now `test.skip()`-ed with a comment explaining why and pointing at `tests/credit-ledger.test.ts` (a unit test, unaffected by this) for the underlying ledger-math coverage that's still in place. Re-enable it if a prepaid plan comes back.
+
+Verified: typecheck and lint 0 errors; unit 123/123 (on a freshly recreated local database — a first run turned up one failing test, `tests/rush.test.ts`, which does unrelated podcast-slot-availability math on a "40 days from now" date; recreating the database from scratch fixed it, confirming it was leftover slot/hold data from earlier test runs piling up on that date, not caused by this change); e2e 182/182, 1 newly skipped (`plan-hours.spec.ts`), no failures. Pushed; production database row deactivated the same way as Family Package, confirmed live — `/creator-plans` now redirects, and the home price list and `/pricing` no longer mention it.

@@ -64,11 +64,11 @@ test.describe("Legal Gate open", () => {
       ["Podcast Studio / Content Creation – 2 hours", "₹1,499"],
       ["Celebration Package – 3 hours (up to 12 people, no minimum)", "₹2,999+"],
       ["Small Private Celebration – 1 hour (2 people)", "₹999"],
-      ["Monthly Creator Plan", "₹4,999"],
     ]) {
       await expect(list.locator("tr", { hasText: label })).toContainText(price);
     }
     await expect(list).not.toContainText("Family Package");
+    await expect(list).not.toContainText("Monthly Creator Plan");
     await page.goto("/private-theatre");
     await expect(page.getByTestId("content-rule")).toBeVisible();
   });

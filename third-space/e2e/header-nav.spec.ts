@@ -43,7 +43,7 @@ test.describe("desktop header", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(panel).toBeVisible();
     const hrefs = await panel.locator("a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-    expect(hrefs).toEqual(["/private-theatre", "/podcast-studio", "/creative-studio", "/creator-plans", "/pricing"]);
+    expect(hrefs).toEqual(["/private-theatre", "/podcast-studio", "/creative-studio", "/pricing"]);
     // each item has a title and a one-line description
     for (const li of await panel.locator("li").all()) expect((await li.innerText()).trim().split("\n").length).toBeGreaterThanOrEqual(2);
     await page.keyboard.press("Escape");
@@ -219,7 +219,7 @@ test.describe("phone header", () => {
     await expect(bookNow).toHaveAttribute("href", "/book");
     // it is the very first item, above Home
     expect(await menu.locator("a").first().getAttribute("href")).toBe("/book");
-    for (const href of ["/private-theatre", "/podcast-studio", "/creative-studio", "/creator-plans", "/gallery", "/faqs", "/policies", "/cancellation-refund", "/my-booking", "/contact", "/features", "/pricing", "/about"]) {
+    for (const href of ["/private-theatre", "/podcast-studio", "/creative-studio", "/gallery", "/faqs", "/policies", "/cancellation-refund", "/my-booking", "/contact", "/features", "/pricing", "/about"]) {
       await expect(menu.locator(`a[href="${href}"]`).first(), href).toBeVisible();
     }
     for (const a of await menu.locator("a").all()) expect((await a.boundingBox())!.height, "44px touch target").toBeGreaterThanOrEqual(43);

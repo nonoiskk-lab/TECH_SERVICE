@@ -48,7 +48,6 @@ export function SiteHeader({ t, locale }: { t: Dict; locale: Locale }) {
       { href: "/private-theatre", title: t.nav.watch, desc: h.exp[0].text, icon: "theatre" },
       { href: "/podcast-studio", title: t.nav.create, desc: h.exp[1].text, icon: "podcast" },
       { href: "/creative-studio", title: t.nav.creative, desc: h.exp[2].text, icon: "creative" },
-      { href: "/creator-plans", title: t.nav.plans, desc: t.pages.creatorIntro, icon: "plans" },
     ],
     feature: { eyebrow: t.nav.pricing, title: t.pricing.title, text: t.pricing.intro, href: "/pricing", cta: h.pricingCta },
   };

@@ -8,7 +8,11 @@ test.beforeEach(({}, info) => test.skip(isOpen(info), "runs once, on the gate-cl
 
 const day = (n: number) => new Date(Date.now() + n * 86400_000).toISOString().slice(0, 10);
 
-test("staff book a session with Creator Plan hours: minutes leave the ledger in the same step", async ({ page }) => {
+// Monthly Creator Plan was retired (owner request, 25 Dec 2026; zero customers had bought it) — it was the only
+// package with prepaidHours set, so there is currently no package left to drive this flow through the admin UI.
+// The underlying consume/restore ledger math still has unit coverage in tests/credit-ledger.test.ts. Re-enable
+// this test (pointing `plan` at whichever package carries prepaidHours again) if a prepaid plan returns.
+test.skip("staff book a session with Creator Plan hours: minutes leave the ledger in the same step", async ({ page }) => {
   const phone = `97${String(Date.now()).slice(-8)}`;
   const base = 12 + Math.floor(Math.random() * 30); // random start day inside the 60-day window so reruns on a reused database rarely collide
   await adminLogin(page);

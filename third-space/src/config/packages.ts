@@ -160,32 +160,6 @@ export const packages: Package[] = [
     },
   },
   {
-    id: "creator-plan",
-    service: "podcast",
-    mode: "create",
-    name: { en: "Monthly Creator Plan", hi: "Monthly Creator Plan" },
-    summary: {
-      en: "8 fixed studio hours a month with agreed outputs. Book your first session now.",
-      hi: "Mahine ke 8 fixed studio ghante, tay outputs ke saath. Pehla session abhi book karein.",
-    },
-    pricing: { kind: "fixed" },
-    price: rs(4999),
-    durationMinutes: 120,
-    capacity: 4,
-    prepaidHours: 8,
-    prepaidValidityDays: 30,
-    includes: [
-      { en: "8 studio hours, valid 30 days", hi: "8 studio ghante, 30 din valid" },
-      { en: "First 2-hour session booked today", hi: "Pehla 2 ghante ka session aaj book" },
-      { en: "Agreed outputs after every session", hi: "Har session ke baad tay outputs" },
-    ],
-    requiresLegalGate: false,
-    priceList: {
-      label: { en: "Monthly Creator Plan", hi: "Monthly Creator Plan" },
-      includes: { en: "Fixed monthly hours (8 hrs) and outputs", hi: "Fixed monthly ghante (8) aur outputs" },
-    },
-  },
-  {
     id: "visit-tour",
     service: "visit",
     mode: "visit",

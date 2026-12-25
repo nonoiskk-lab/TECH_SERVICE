@@ -66,7 +66,6 @@ export default async function Home() {
       };
     })
     .filter((x): x is ServiceItem => x !== null);
-  const plan = getPackage("creator-plan");
   const featIcons = [CalendarIcon, LockIcon, ClockIcon, UserIcon, WalletIcon, ShieldIcon];
   const feats = h.feats.map((f) => ({ ...f, d: f.d.replace("{payments}", advancePercent > 0 ? h.payOnline : h.payVenue) }));
   const purposes = enquiryPurposes.filter((p) => !p.gated || gateOpen).map((p) => ({ id: p.id, label: tl(p.label, locale) }));
@@ -114,20 +113,6 @@ export default async function Home() {
             items={serviceItems}
             labels={{ title: t.home.chooseSpace, all: t.home.modeAll, theatre: t.home.modeTheatre, podcast: t.home.modePodcast, studio: t.home.modeStudio, book: t.home.serviceBook, learn: t.common.learnMore, soon: t.home.serviceSoon }}
           />
-          {plan && bookable.some((b) => b.id === plan.id) && (
-            <div className="ts-card ts-glow mt-6 flex flex-wrap items-center justify-between gap-4 border-brand p-6" data-testid="plan-banner" style={{ boxShadow: "var(--ts-glow-primary)" }}>
-              <div>
-                <p className="t-overline text-accent">{t.home.planBannerTitle}</p>
-                <p className="t-h2 mt-1">{tl(plan.summary, locale)}</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="t-price">{priceLabel(plan, formatINR, t.common.free)}</span>
-                <Link href="/creator-plans" className="ts-btn ts-btn-primary">
-                  {t.home.planBannerCta}
-                </Link>
-              </div>
-            </div>
-          )}
         </Container>
       </section>
       <div className="border-y border-line bg-card">
