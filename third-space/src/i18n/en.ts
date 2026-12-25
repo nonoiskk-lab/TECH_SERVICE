@@ -303,6 +303,7 @@ export const en = {
     prevMonth: "Previous month",
     nextMonth: "Next month",
     guestCount: "Number of guests",
+    extraGuestNote: "Price covers {base} guests; +{price} for each extra guest.",
     adultsOnly: "18+ only. Every guest shows a photo ID at entry.",
     readFull: "Read the full terms:",
     declarationHi: "Ye declaration English me hai kyunki yahi legal text hai. Sawal ho to book karne se pehle WhatsApp kijiye.",

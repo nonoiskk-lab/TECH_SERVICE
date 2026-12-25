@@ -69,6 +69,12 @@ export default async function PackageEdit({ params }: PageProps<"/admin/packages
             <Field label="Max guests">
               <input name="maxGuests" type="number" min={1} defaultValue={n(p?.maxGuests ?? 4)} className="ts-input" />
             </Field>
+            <Field label="Fixed price covers this many guests (blank = no extra-guest fee)">
+              <input name="baseGuests" type="number" min={1} defaultValue={n(p?.baseGuests)} className="ts-input" />
+            </Field>
+            <Field label="Fee per extra guest beyond that (₹, blank = none)">
+              <input name="extraGuestPrice" type="number" step="0.01" min={0} defaultValue={p?.extraGuestPrice != null ? paiseToInput(p.extraGuestPrice) : ""} className="ts-input" />
+            </Field>
             <Field label="Advance % (blank = business default)">
               <input name="advancePercent" type="number" min={0} max={100} defaultValue={n(p?.advancePercent)} className="ts-input" />
             </Field>
@@ -111,6 +117,7 @@ export default async function PackageEdit({ params }: PageProps<"/admin/packages
               ["showInPriceList", "Show in the public price list", p?.showInPriceList ?? true],
               ["pricePlus", 'Show "+" after the price (extras quoted)', p?.pricePlus ?? false],
               ["requiresLegalGate", "Plays films: hidden until the film licence gate is open", p?.requiresLegalGate ?? false],
+              ["requiresTitle", "Shows the film picker even though the price is fixed", p?.requiresTitle ?? false],
             ] as const
           ).map(([name, label, on]) => (
             <label key={name} className="flex min-h-11 items-center gap-3 text-sm">

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { chooseDate, freeApiSlot } from "./helpers";
 
-test("podcast time follows episodes; creator time follows reels; space is ₹799/hr", async ({ page }) => {
+test("podcast time follows episodes; creator time follows reels; space is ₹999/hr", async ({ page }) => {
   await page.goto("/book?package=podcast");
   await page.getByTestId("episode-length").selectOption("45");
   await page.getByTestId("episodes").selectOption("3");
@@ -11,11 +11,11 @@ test("podcast time follows episodes; creator time follows reels; space is ₹799
   await expect(page.getByTestId("session-summary")).toContainText("2h 45m · ₹2,613");
   await expect(page.getByTestId("gap-note")).toContainText("30 minutes free");
 
-  // Shortest podcast: 15 min + 30 min setup = 45 min → ₹713 by time, raised to the package's starting price ₹1,899.
+  // Shortest podcast: 15 min + 30 min setup = 45 min → ₹713 by time, raised to the package's starting price ₹1,499.
   await page.getByTestId("episode-length").selectOption("15");
   await page.getByTestId("episodes").selectOption("1");
-  await expect(page.getByTestId("session-summary")).toContainText("45m · ₹1,899");
-  await expect(page.getByTestId("minimum-note")).toContainText("₹1,899");
+  await expect(page.getByTestId("session-summary")).toContainText("45m · ₹1,499");
+  await expect(page.getByTestId("minimum-note")).toContainText("₹1,499");
 
   await page.getByLabel(/Content Creation/).check();
   await page.getByTestId("reels").selectOption("4");
@@ -30,9 +30,9 @@ test("podcast time follows episodes; creator time follows reels; space is ₹799
   await page.getByTestId("experience-celebration").click();
   await page.getByLabel(/Small Private Celebration/).check();
   await page.getByTestId("hours").selectOption("3");
-  await expect(page.getByTestId("session-summary")).toContainText("₹2,397");
+  await expect(page.getByTestId("session-summary")).toContainText("₹2,997");
   await expect(page.getByTestId("setup-time")).toHaveCount(0); // only space: no setup added
-  await expect(page.getByTestId("quote-total")).toHaveText("₹2,828.46"); // 2,397 + 18% GST, paise-exact
+  await expect(page.getByTestId("quote-total")).toHaveText("₹3,536.46"); // 2,997 + 18% GST, paise-exact
 });
 
 test("changing the session after holding a slot releases the hold", async ({ page }) => {

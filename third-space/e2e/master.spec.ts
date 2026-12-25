@@ -235,10 +235,10 @@ test.describe("Customer account, dashboard and self-service reschedule", () => {
 test.describe("Pricing and Creative Studio pages", () => {
   test("pricing compares every bookable package from the catalogue", async ({ page }, info) => {
     await page.goto("/pricing");
-    await expect(page.getByTestId("compare-podcast")).toContainText("₹1,899");
+    await expect(page.getByTestId("compare-podcast")).toContainText("₹1,499");
     await expect(page.getByTestId("compare-creator-shoot")).toBeVisible();
     await expect(page.getByTestId("compare-theatre-classic")).toHaveCount(isOpen(info) ? 1 : 0);
-    await expect(page.getByTestId("pricing-notes")).toContainText("₹799");
+    await expect(page.getByTestId("pricing-notes")).toContainText("₹999");
   });
 
   test("creative studio has a working booking flow and enquiry form", async ({ page }) => {

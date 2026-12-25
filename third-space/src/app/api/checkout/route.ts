@@ -82,8 +82,8 @@ export async function POST(req: Request) {
   const hold = await holds.get(b.holdId);
   if (!hold || hold.packageId !== pkg.id) return json({ error: "HOLD_EXPIRED" }, 410);
 
-  const titles = pkg.pricing.kind === "title" ? await activeTitles() : [];
-  const resolved = resolveSession(pkg, b.session, titles);
+  const titles = pkg.pricing.kind === "title" || pkg.requiresTitle ? await activeTitles() : [];
+  const resolved = resolveSession(pkg, b.session, titles, b.guestCount);
   if (!resolved.ok) return json({ error: resolved.reason }, 400);
   if (hold.durationMinutes !== resolved.session.durationMinutes) return json({ error: "SESSION_CHANGED" }, 409);
   const coupon = await findCoupon(b.couponCode, pkg.id);

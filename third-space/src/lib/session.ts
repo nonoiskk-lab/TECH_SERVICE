@@ -61,17 +61,20 @@ export function defaultInput(pkg: Package): SessionInput {
   }
 }
 
-export function resolveSession(pkg: Package, input: SessionInput, titles: TitleInfo[] = []): SessionResult {
+export function resolveSession(pkg: Package, input: SessionInput, titles: TitleInfo[] = [], guestCount?: number): SessionResult {
   const p = pkg.pricing;
   let work: number;
   let setup = pkg.setupMinutes ?? R.setupMinutes;
   let what: string;
   switch (p.kind) {
-    case "fixed":
+    case "fixed": {
+      if (pkg.requiresTitle && !titles.find((t) => t.id === input.titleId)) return { ok: false, reason: "NEED_TITLE" };
+      const extra = p.extraGuestPrice && p.baseGuests ? p.extraGuestPrice * Math.max(0, (guestCount ?? p.baseGuests) - p.baseGuests) : 0;
       return {
         ok: true,
-        session: { workMinutes: pkg.durationMinutes, setupMinutes: 0, durationMinutes: pkg.durationMinutes, basePrice: pkg.price, minimumApplied: false, startingPrice: pkg.price, label: pkg.name },
+        session: { workMinutes: pkg.durationMinutes, setupMinutes: 0, durationMinutes: pkg.durationMinutes, basePrice: pkg.price + extra, minimumApplied: false, startingPrice: pkg.price, label: pkg.name },
       };
+    }
     case "title": {
       const title = titles.find((t) => t.id === input.titleId);
       if (!title) return { ok: false, reason: "NEED_TITLE" };

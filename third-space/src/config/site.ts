@@ -19,14 +19,16 @@ export type Mode = "watch" | "create" | "celebrate" | "visit";
 
 /**
  * How a package's time and price are decided.
- * - fixed:   `price` for `durationMinutes` (Creator Plan, free visit)
+ * - fixed:   `price` for `durationMinutes` (Creator Plan, free visit, flat theatre packages).
+ *            `baseGuests`/`extraGuestPrice`: `price` covers up to `baseGuests`; each guest beyond
+ *            that adds `extraGuestPrice` (e.g. Premium/Signature Cinema, priced for 2, +₹ per extra person).
  * - title:   theatre; time = movie runtime + setup, price = rate × time
  * - podcast: time = episodes × episode length + setup, price = rate × time
  * - creator: time = reels and videos to shoot + setup, price = rate × time
  * - hourly:  guest picks whole hours, price = rate × hours (space only)
  */
 export type Pricing =
-  | { kind: "fixed" }
+  | { kind: "fixed"; baseGuests?: number; extraGuestPrice?: number }
   | { kind: "title"; ratePerHour: number; startingPrice: number }
   | { kind: "podcast"; ratePerHour: number; startingPrice: number }
   | { kind: "creator"; ratePerHour: number; startingPrice: number }
@@ -51,6 +53,8 @@ export type Package = {
   prepaidValidityDays?: number;
   /** True when this package plays films on screen; hidden while the Legal Gate is closed. */
   requiresLegalGate: boolean;
+  /** Shows the film picker even for a "fixed" package (flat-price theatre packages that still show a movie). */
+  requiresTitle?: boolean;
   /** Which service addendum applies; "visit" accepts only the master policy. */
   service: "theatre" | "podcast" | "creator" | "celebration" | "visit";
   /** Row in the public price list (owner's "Proposed launch packages"). Omit to leave the package out of the list. */
@@ -183,8 +187,8 @@ export const hours = {
 export const sessionRules = {
   /** Owner's rule: booking time = the work itself + 30 minutes setup. No rounding. */
   setupMinutes: 30,
-  /** Lowest price of any paid booking (owner: "₹799 is the lowest price"). Applied to the base price before add-ons and GST. */
-  minimumCharge: rs(799),
+  /** Lowest price of any paid booking — Small Private Celebration, ₹999/hr (19 Dec 2026 price update). Applied to the base price before add-ons and GST. */
+  minimumCharge: rs(999),
   maxSessionMinutes: 480,
   podcast: { episodeLengths: [15, 30, 45, 60, 90], maxEpisodes: 4 },
   creator: { reelMinutes: 15, longVideoMinutes: 30, maxReels: 10, maxLongVideos: 4 },

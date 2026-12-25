@@ -50,7 +50,7 @@ export type BusinessRules = {
   rescheduleMaxTimes?: number;
 };
 
-function toPricing(kind: string, rate: number, start: number): Pricing {
+function toPricing(kind: string, rate: number, start: number, baseGuests: number | null, extraGuestPrice: number | null): Pricing {
   switch (kind) {
     case "title":
     case "podcast":
@@ -58,14 +58,14 @@ function toPricing(kind: string, rate: number, start: number): Pricing {
     case "hourly":
       return { kind, ratePerHour: rate, startingPrice: start };
     default:
-      return { kind: "fixed" };
+      return { kind: "fixed", baseGuests: baseGuests ?? undefined, extraGuestPrice: extraGuestPrice ?? undefined };
   }
 }
 
 type PackageRow = Awaited<ReturnType<typeof db.package.findMany>>[number];
 
 export function rowToPackage(r: PackageRow): Package & { active: boolean; resourceId: string; category: string; setupMinutes: number } {
-  const pricing = toPricing(r.pricingKind, r.ratePerHour, r.startingPrice);
+  const pricing = toPricing(r.pricingKind, r.ratePerHour, r.startingPrice, r.baseGuests, r.extraGuestPrice);
   return {
     id: r.id,
     mode: r.mode as Package["mode"],
@@ -80,6 +80,7 @@ export function rowToPackage(r: PackageRow): Package & { active: boolean; resour
     prepaidHours: r.planHours ?? undefined,
     prepaidValidityDays: r.planValidityDays ?? undefined,
     requiresLegalGate: r.requiresLegalGate,
+    requiresTitle: r.requiresTitle,
     excludeFromFromPrice: r.startingPrice === 0,
     priceList: r.showInPriceList && r.priceListLabelEn
       ? { label: { en: r.priceListLabelEn, hi: r.priceListLabelHi || r.priceListLabelEn }, includes: { en: r.priceListNoteEn, hi: r.priceListNoteHi || r.priceListNoteEn }, plus: r.pricePlus }

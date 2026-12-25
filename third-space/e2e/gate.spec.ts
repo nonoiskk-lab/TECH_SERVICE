@@ -8,7 +8,7 @@ test.describe("Legal Gate closed", () => {
     await page.goto("/");
     await expect(page.getByTestId("gate-banner")).toHaveCount(0);
     await expect(page.getByTestId("pick-watch")).toContainText("Coming soon");
-    await expect(page.getByTestId("from-price")).toHaveText("₹799"); // minimum booking price
+    await expect(page.getByTestId("from-price")).toHaveText("₹999"); // minimum booking price
   });
 
   test("watch page shows coming soon, no packages, noindex", async ({ page }) => {
@@ -38,9 +38,9 @@ test.describe("Legal Gate closed", () => {
     await page.goto("/");
     const list = page.getByTestId("price-list");
     await expect(list).toContainText("Podcast Studio / Content Creation – 2 hours");
-    await expect(list).toContainText("₹2,499+");
+    await expect(list).toContainText("₹2,999+");
     await expect(list).toContainText("Small Private Celebration – 1 hour");
-    await expect(list).not.toContainText("Private Cinema");
+    await expect(list).not.toContainText("Premium Cinema");
     await expect(list).not.toContainText("Family Package");
   });
 });
@@ -51,20 +51,20 @@ test.describe("Legal Gate open", () => {
   test("theatre appears normally with prices and content rule", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("gate-banner")).toHaveCount(0);
-    await expect(page.getByTestId("from-price")).toHaveText("₹799"); // minimum booking price
+    await expect(page.getByTestId("from-price")).toHaveText("₹999"); // minimum booking price
     await page.goto("/private-theatre");
-    await expect(page.getByTestId("package-theatre-classic").getByTestId("package-price")).toHaveText("₹1,699");
-    await expect(page.getByTestId("package-theatre-premium").getByTestId("package-price")).toHaveText("₹2,699");
+    await expect(page.getByTestId("package-theatre-classic").getByTestId("package-price")).toHaveText("₹1,999");
+    await expect(page.getByTestId("package-theatre-premium").getByTestId("package-price")).toHaveText("₹3,999");
     await expect(page.getByTestId("package-family").getByTestId("package-price")).toHaveText("₹6,999");
     await page.goto("/");
     const list = page.getByTestId("price-list");
     for (const [label, price] of [
-      ["Private Cinema – 2 hours (max 5 people)", "₹1,699"],
-      ["Premium Experience – 2 hours (max 4 people)", "₹2,699"],
-      ["Podcast Studio / Content Creation – 2 hours", "₹1,899"],
-      ["Birthday / Anniversary Experience – 2 hours", "₹2,499+"],
+      ["Premium Cinema – 3 hours (2 people, +₹499/extra person)", "₹1,999"],
+      ["Signature Cinema – 3 hours (2 people, +₹999/extra person)", "₹3,999"],
+      ["Podcast Studio / Content Creation – 2 hours", "₹1,499"],
+      ["Celebration Package – 3 hours (up to 12 people, no minimum)", "₹2,999+"],
       ["Family Package – 3 hours (max 5 people)", "₹6,999"],
-      ["Small Private Celebration – 1 hour", "₹799"],
+      ["Small Private Celebration – 1 hour (2 people)", "₹999"],
       ["Monthly Creator Plan", "₹4,999"],
     ]) {
       await expect(list.locator("tr", { hasText: label })).toContainText(price);
@@ -73,24 +73,45 @@ test.describe("Legal Gate open", () => {
     await expect(page.getByTestId("content-rule")).toBeVisible();
   });
 
-  test("movie length decides theatre time and price; theatre books with a title", async ({ page }) => {
-    const name = await addTitle(page, 120);
+  test("theatre is flat-priced per movie: runtime no longer changes the price; theatre books with a title", async ({ page }) => {
+    const name = await addTitle(page, 45);
     await page.goto("/private-theatre");
-    // 120 min + 30 setup = 2h 30m. Cinema ₹850/hr → ₹2,125; Premium ₹1,350/hr → ₹3,375 (both above their starting prices).
+    // Both packages are flat 3-hour prices now: a 45-minute title costs the same as a 3-hour one.
     const card = page.getByTestId("title-list").locator("li", { hasText: name }).first();
-    await expect(card).toContainText("2h 30m");
-    await expect(card.getByTestId("title-price-theatre-classic")).toHaveText("₹2,125");
-    await expect(card.getByTestId("title-price-theatre-premium")).toHaveText("₹3,375");
+    await expect(card).toContainText("3h");
+    await expect(card.getByTestId("title-price-theatre-classic")).toHaveText("₹1,999");
+    await expect(card.getByTestId("title-price-theatre-premium")).toHaveText("₹3,999");
     await page.goto("/book?package=theatre-classic");
     const option = await page.getByTestId("title-select").locator("option", { hasText: name }).getAttribute("value");
     await page.getByTestId("title-select").selectOption(option!);
-    await expect(page.getByTestId("session-summary")).toContainText("2h 30m");
+    await expect(page.getByTestId("session-summary")).toHaveCount(0); // flat price: no per-minute breakdown to show
+    await expect(page.getByTestId("extra-guest-note")).toContainText("2 guests");
     await chooseDate(page, 5);
     await page.getByTestId("addon-cake").check();
     await (await firstAvailableSlot(page)).click();
     await fillDetailsAndVerify(page);
     await openTerms(page);
     await expect(page.getByTestId("link-addendum")).toHaveAttribute("href", "/policies/theatre");
+    await acceptTerms(page);
+    await page.getByTestId("pay-button").click();
+    await expect(page.getByTestId("booking-id")).toHaveText(/^TS-/);
+  });
+
+  test("extra guests on a flat theatre package add a per-person fee to the total", async ({ page }) => {
+    const name = await addTitle(page, 90);
+    await page.goto("/book?package=theatre-classic");
+    const option = await page.getByTestId("title-select").locator("option", { hasText: name }).getAttribute("value");
+    await page.getByTestId("title-select").selectOption(option!);
+    // Base price ₹1,999 covers 2 guests; 1 extra guest (3 total) adds ₹499 → ₹2,498 + 18% GST = ₹2,947.64.
+    await page.getByTestId("guest-plus").click();
+    await page.getByTestId("guest-plus").click();
+    await expect(page.getByTestId("guest-count")).toHaveText("3");
+    await expect(page.getByTestId("quote-total")).toHaveText("₹2,947.64");
+    await expect(page.getByTestId("quote-advance")).toHaveText("₹1,473.82");
+    await chooseDate(page, 6);
+    await (await firstAvailableSlot(page)).click();
+    await fillDetailsAndVerify(page);
+    await openTerms(page);
     await acceptTerms(page);
     await page.getByTestId("pay-button").click();
     await expect(page.getByTestId("booking-id")).toHaveText(/^TS-/);

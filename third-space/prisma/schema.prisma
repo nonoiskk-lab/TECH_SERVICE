@@ -278,6 +278,11 @@ model Package {
   pricePlus         Boolean        @default(false)
   showInPriceList   Boolean        @default(true)
   requiresLegalGate Boolean        @default(false)
+  /// Shows the film picker even for a "fixed" package (flat-price theatre packages that still show a movie).
+  requiresTitle     Boolean        @default(false)
+  /// Fixed packages only: the flat price above covers this many guests; extraGuestPrice is charged per guest beyond it.
+  baseGuests        Int?
+  extraGuestPrice   Int?
   advancePercent    Int? // null = business default
   refundTiers       Json? // null = business default
   planHours         Int?

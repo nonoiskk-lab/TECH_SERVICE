@@ -19,9 +19,9 @@ test.describe("D-04 one starting price", () => {
         seen.set(price, [...(seen.get(price) ?? []), path]);
       }
     }
-    expect([...seen.keys()], `starting prices found: ${JSON.stringify([...seen])}`).toEqual(["₹799"]);
+    expect([...seen.keys()], `starting prices found: ${JSON.stringify([...seen])}`).toEqual(["₹999"]);
     // The price must actually be shown on the home page, the sticky bar and the pricing page.
-    for (const path of ["/", "/pricing"]) expect(seen.get("₹799")).toContain(path);
+    for (const path of ["/", "/pricing"]) expect(seen.get("₹999")).toContain(path);
   });
 });
 

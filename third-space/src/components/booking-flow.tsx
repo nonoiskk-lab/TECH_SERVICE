@@ -153,12 +153,12 @@ export function BookingFlow(props: BookingFlowProps) {
     (id: string): SessionInput => {
       const p = packages.find((x) => x.id === id);
       if (!p) return {};
-      return inputs[id] ?? (p.pricing.kind === "title" ? { titleId: titles[0]?.id } : defaultInput(p));
+      return inputs[id] ?? (p.pricing.kind === "title" || p.requiresTitle ? { titleId: titles[0]?.id } : defaultInput(p));
     },
     [inputs, packages, titles],
   );
   const sessionInput = inputFor(packageId);
-  const resolved = useMemo(() => (pkg ? resolveSession(pkg, sessionInput, titles) : null), [pkg, sessionInput, titles]);
+  const resolved = useMemo(() => (pkg ? resolveSession(pkg, sessionInput, titles, Math.min(guestCount, pkg.capacity)) : null), [pkg, sessionInput, titles, guestCount]);
   const session = resolved?.ok ? resolved.session : null;
   const duration = session?.durationMinutes ?? 0;
   const quote = useMemo(() => (pkg ? buildQuote(pkg, addOnIds, flowMode, session, payPct(advancePercent, payPlan), { addOns: catalog.addOns, taxPercent: catalog.taxPercent, coupon }) : null),
@@ -266,7 +266,7 @@ export function BookingFlow(props: BookingFlowProps) {
   async function changeInput(patch: SessionInput) {
     if (!pkg) return;
     const next = { ...sessionInput, ...patch };
-    const r = resolveSession(pkg, next, titles);
+    const r = resolveSession(pkg, next, titles, Math.min(guestCount, pkg.capacity));
     if (hold && (!r.ok || r.session.durationMinutes !== hold.durationMinutes)) await releaseHold(hold);
     setInputs((m) => ({ ...m, [pkg.id]: next }));
   }
@@ -545,10 +545,10 @@ export function BookingFlow(props: BookingFlowProps) {
         </section>
 
         {/* Session: time and price decided from what the guest wants to do */}
-        {pkg && pkg.pricing.kind !== "fixed" && (
+        {pkg && (pkg.pricing.kind !== "fixed" || pkg.requiresTitle) && (
           <section className="ts-card space-y-4 p-5" data-testid="session-step">
             <h3 className="t-h3">{t.book.sessionTitle}</h3>
-            {pkg.pricing.kind === "title" &&
+            {(pkg.pricing.kind === "title" || pkg.requiresTitle) &&
               (titles.length === 0 ? (
                 <p className="text-sm text-muted" data-testid="no-titles">
                   {t.book.noTitles}
@@ -626,7 +626,12 @@ export function BookingFlow(props: BookingFlowProps) {
                 </select>
               </label>
             )}
-            {session ? (
+            {pkg.pricing.kind === "fixed" && pkg.pricing.extraGuestPrice && pkg.pricing.baseGuests && (
+              <p className="text-xs text-muted" data-testid="extra-guest-note">
+                {t.book.extraGuestNote.replaceAll("{base}", String(pkg.pricing.baseGuests)).replaceAll("{price}", formatINR(pkg.pricing.extraGuestPrice))}
+              </p>
+            )}
+            {session && pkg.pricing.kind !== "fixed" ? (
               <div className="rounded-xl bg-raised px-4 py-3 text-sm" data-testid="session-summary">
                 <dl className="space-y-1">
                   <div className="flex justify-between gap-3">

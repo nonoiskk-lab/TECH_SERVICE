@@ -299,6 +299,7 @@ export const hi: Dict = {
     prevMonth: "Pichhla mahina",
     nextMonth: "Agla mahina",
     guestCount: "Kitne log",
+    extraGuestNote: "Price {base} logon ke liye hai; har extra guest ke liye +{price}.",
     adultsOnly: "Sirf 18+. Har guest entry par photo ID dikhayega.",
     readFull: "Poore terms padhiye:",
     declarationHi: "Ye declaration English me hai kyunki yahi legal text hai. Sawal ho to book karne se pehle WhatsApp kijiye.",

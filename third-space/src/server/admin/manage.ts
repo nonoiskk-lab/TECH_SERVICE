@@ -63,6 +63,8 @@ const PackageForm = z.object({
   planHours: z.number().int().min(1).max(200).nullable(),
   planValidityDays: z.number().int().min(1).max(365).nullable(),
   sortOrder: z.number().int(),
+  baseGuests: z.number().int().min(1).max(100).nullable(),
+  extraGuestPrice: z.number().int().min(0).max(10_000_000).nullable(),
 });
 
 export async function savePackageAction(_: ActionState, f: FormData): Promise<ActionState> {
@@ -85,6 +87,8 @@ export async function savePackageAction(_: ActionState, f: FormData): Promise<Ac
     planHours: int(f, "planHours"),
     planValidityDays: int(f, "planValidityDays"),
     sortOrder: int(f, "sortOrder") ?? 0,
+    baseGuests: int(f, "baseGuests"),
+    extraGuestPrice: money(f, "extraGuestPrice"),
   });
   if (!parsed.success) return { error: `Check: ${parsed.error.issues.map((i) => i.path.join(".")).join(", ")}` };
   const d = parsed.data;
@@ -111,6 +115,7 @@ export async function savePackageAction(_: ActionState, f: FormData): Promise<Ac
     pricePlus: bool(f, "pricePlus"),
     showInPriceList: bool(f, "showInPriceList"),
     requiresLegalGate: bool(f, "requiresLegalGate"),
+    requiresTitle: bool(f, "requiresTitle"),
     active: bool(f, "active"),
   };
   const before = await db.package.findUnique({ where: { id: d.id } });

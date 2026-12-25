@@ -245,3 +245,31 @@ Added `src/server/ticket.ts` (`bookingTicketPdf(booking)`, built with `pdf-lib`,
 This only takes effect once `RESEND_API_KEY`/`EMAIL_FROM` are set (same TODO(owner) as above — Resend setup is in progress). Until then the message still queues normally in `/admin/notifications`; the PDF is generated and attached only at send time.
 
 Verified: typecheck and lint 0 errors; unit 123/123 (2 new, `tests/booking-ticket.test.ts` — checks the PDF is well-formed and single-page; `tests/owner-alert.test.ts` extended, same test count, to check both the guest's and owner's email carry the ticket as a base64 PDF attachment); production build succeeds with `pdf-lib` bundled; e2e unchanged (server-side, no UI).
+
+## Price section rebuilt from the owner's new poster + copy (25 Dec 2026, owner request)
+
+Owner sent a poster ("THIRD SPACE PRIVATE THEATRE — 3-HOUR PRIVATE EXPERIENCE PACKAGES") plus new text for Podcast Studio (₹1,499/2hr) and Small Private Celebration (₹999/1hr, 2 people only), and asked to update the price section — first finding weaknesses in what was given and making it "10x stronger" before building, then make the site "full and final".
+
+**Weaknesses found in the poster/text as given:**
+1. The poster's Celebration Package (₹2,999, "no minimum limit, up to 12 people") never stated a duration — left unbookable without one; set to 3 hours to match the other two poster packages rather than guessing something shorter.
+2. The poster showed Premium/Signature Cinema as a flat price "for 2 people" plus a flat "extra person" fee, but the site's theatre packages priced by movie runtime (price scales with the film's length) — a structural mismatch, not a copy edit. This needed an actual pricing-engine decision, so it was put to the owner directly rather than guessed.
+3. Signature Cinema (3hr, unlimited food, ₹3,999 for 2) now sits very close in shape to the existing Family Package (3hr, unlimited food, ₹6,999 flat, 5-cap) — flagged below, not changed, since the owner didn't mention Family Package.
+4. Nothing said what happens to the sitewide "from ₹" minimum price (previously set by Small Private Celebration's old ₹799) once that package's price rose to ₹999 — recalculated to ₹999, the new cheapest paid booking, instead of leaving a stale number.
+
+Asked the owner (two questions) how to resolve #2, since this is a live-payment system already taking real bookings: keep movie-runtime pricing with new starting prices, or switch to the poster-literal flat 3-hour price; and whether the "extra person" fee should charge automatically at checkout or just be disclosed and collected at the venue. Owner chose the more ambitious option both times: flat 3-hour pricing, extra-person fee charged automatically at checkout.
+
+**Built:**
+- Podcast Studio / Content Creation: starting price ₹1,899 → **₹1,499**.
+- Celebration Package (was "Birthday / Anniversary Experience"): renamed; ₹2,499/2hr/5-cap → **₹2,999/3hr/12-cap, no minimum headcount**.
+- Small Private Celebration: ₹799/hr/5-cap → **₹999/hr, 2 people only**. The sitewide minimum booking price moved with it, ₹799 → **₹999**.
+- Premium Cinema (was "Private Cinema", id `theatre-classic` unchanged) and Signature Cinema (was "Premium Experience", id `theatre-premium` unchanged): switched from movie-runtime pricing to a **flat 3-hour price for 2 people** (₹1,999 / ₹3,999) that no longer depends on which film is picked, **plus an automatic per-extra-guest fee** (+₹499 / +₹999) added at checkout once the guest count passes 2. The film picker still shows — guests still choose what to watch — it just no longer drives the price.
+
+The cinema change needed real engine work, not just config: a new optional `baseGuests`/`extraGuestPrice` pair on the "fixed" pricing kind (`src/config/site.ts`, `src/lib/session.ts`), a new `requiresTitle` package flag so a flat-price package can still show the film picker (`src/config/site.ts`, `src/components/booking-flow.tsx`, `src/app/api/checkout/route.ts`), and matching database columns + admin form fields (migration `20261225090000_theatre_flat_pricing`, `src/server/catalog.ts`, `src/server/admin/manage.ts`, `/admin/packages/[id]`) so the owner can see and adjust these two numbers from the admin panel later without a code change. A short note under the guest-count stepper ("Price covers 2 guests; +₹499 for each extra guest") discloses the fee before checkout.
+
+**TODO(owner)** — two things this change could not safely guess:
+- **Room capacity for the cinema packages.** The "extra person" pricing implies more than 2 guests are welcome, but the existing hard caps (5 for Premium Cinema, 4 for Signature Cinema) were left unchanged — there's no stated physical seating limit to go by. Confirm if these should be higher.
+- **Signature Cinema vs. Family Package overlap.** Both are now 3-hour, unlimited-food theatre packages (₹3,999 for 2 + ₹999/extra vs. ₹6,999 flat for up to 5) — worth a look so guests aren't confused between the two, whenever convenient.
+
+**Production database note:** prices and copy for every package live in the database (`Package` table, editable from `/admin/packages`), not only in code — this push ships the new code-level fallback and the admin fields, but the numbers on the LIVE site won't change until the production `Package` rows are updated too, either by the owner in `/admin/packages` or by me in the production database once the owner says "haan" (the standing rule against touching production data without explicit permission).
+
+Verified: typecheck and lint 0 errors; unit 123/123 (unchanged — no unit test covers these specific packages' numbers); e2e 183/183 (3 rewritten/added in `gate.spec.ts` for the flat theatre pricing and the extra-guest fee; price assertions updated across `gate.spec.ts`, `session.spec.ts`, `master.spec.ts`, `design-governance.spec.ts`, `booking.spec.ts`, `live.spec.ts`).
