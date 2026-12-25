@@ -1,6 +1,6 @@
 # UPI and QR payments (no payment gateway)
 
-Status: built and tested on the preview branch. **Production stays pay-at-venue until the owner sets `PAYMENTS_MODE=upi`** (the owner flips it; the code never does). The UPI ID defaults to the one inside the venue's own Axis Bank QR (`MAB.037136050340007@AXISBANK`), so no UPI ID variable is needed. Razorpay is kept in the repository, untouched and off.
+Status: built and tested on the preview branch. **Production stays pay-at-venue until the owner sets `PAYMENTS_MODE=upi`** (the owner flips it; the code never does). The UPI ID defaults to the owner's own IDBI Bank account (`idb261200862796@idbi`, switched from Axis Bank 25 Dec 2026), so no UPI ID variable is needed. Razorpay is kept in the repository, untouched and off.
 
 ## What the guest sees
 

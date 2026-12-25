@@ -106,12 +106,14 @@ export const CONTACT_DEFAULTS = {
   // The venue's Google Maps listing (owner-supplied, tracking parameters removed) and its exact position.
   lat: 23.8041376,
   lng: 86.443391,
-  // The owner's Axis Bank BharatQR standee (merchant LOVBITES HOSPITALITY GR, Dhanbad), supplied as a photo on 12 Dec 2026
-  // and decoded; its CRC checksum matches, so this is the exact QR. UPI payments stay off until PAYMENTS_MODE=upi is set.
-  upiId: "MAB.037136050340007@AXISBANK",
+  // The owner switched the receiving account to this IDBI Bank one on 25 Dec 2026 (standee QR supplied as a PDF).
+  // Its QR is a plain "upi://pay?" link, not an EMVCo/BharatQR payload: it carries no checksum, so there is nothing
+  // to verify before trusting it the way the old Axis BharatQR string was verified — upiQr is left empty on purpose;
+  // the site still pays correctly by building its own UPI link from upiId/upiName, it just never shows a "this is the
+  // bank's own exact QR" extra. (The old Axis payload is still in git history if the account ever needs restoring.)
+  upiId: "idb261200862796@idbi",
   upiName: "LovBites Hospitality Group",
-  upiQr:
-    "000201010211021646049010868231440415512260008682313061661000200868231540826UTIB000503492602002174342026460010A0000005240128MAB.037136050340007@AXISBANK27530010A00000052401350063241113089668612026112011130828528140010A0000005245204581253033565502015802IN5923LOVBITES HOSPITALITY GR6007DHANBAD610682600162550518006324111308966861061720261120111308285070831963913630494E7",
+  upiQr: "",
   mapUrl: "https://www.google.com/maps/place/Third+Space/@23.8041376,86.443391,17z/data=!3m1!4b1!4m6!3m5!1s0x39f6bd79111e960f:0xb74520f998f4950!8m2!3d23.8041376!4d86.443391!16s%2Fg%2F11_0g78j5m",
 };
 

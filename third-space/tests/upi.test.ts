@@ -1,6 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { bharatQrMcc, bharatQrName, bharatQrTxnRef, bharatQrUpiId, bharatQrWithAmount, parseEmv, cleanUtr, emvCrc, isValidUtr, isValidVpa, upiUri } from "@/lib/upi";
-import { contact } from "@/config/site";
 
 describe("UPI helpers", () => {
   it("accepts real-looking UPI IDs and rejects the rest", () => {
@@ -53,8 +52,11 @@ describe("payment mode with UPI", () => {
   });
 });
 
-describe("BharatQR (the venue's printed bank QR)", () => {
-  const real = contact.upiQr;
+describe("BharatQR (an example bank-issued payment QR)", () => {
+  // A real EMVCo/BharatQR payload (the venue's old Axis Bank standee, kept here as a fixture now that the live
+  // contact.upiQr is empty) so these parsing-function tests don't depend on whichever bank account is live.
+  const real =
+    "000201010211021646049010868231440415512260008682313061661000200868231540826UTIB000503492602002174342026460010A0000005240128MAB.037136050340007@AXISBANK27530010A00000052401350063241113089668612026112011130828528140010A0000005245204581253033565502015802IN5923LOVBITES HOSPITALITY GR6007DHANBAD610682600162550518006324111308966861061720261120111308285070831963913630494E7";
   it("reads the UPI ID out of the owner's Axis Bank QR and checks its checksum", () => {
     expect(emvCrc(real.slice(0, -4))).toBe(real.slice(-4));
     expect(bharatQrUpiId(real)).toBe("MAB.037136050340007@AXISBANK");

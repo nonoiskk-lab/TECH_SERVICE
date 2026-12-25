@@ -19,10 +19,10 @@ describe("env-check: the UPI silent-fallback trap", () => {
     }
   });
 
-  it("with no THIRD_SPACE_UPI_ID set, UPI uses the UPI ID from the owner's Axis Bank QR", () => {
+  it("with no THIRD_SPACE_UPI_ID set, UPI uses the owner's own bank account", () => {
     const r = row({ ...prod, PAYMENTS_MODE: "upi" }, "upi");
     expect(r.ok).toBe(true);
-    expect(r.note).toContain("MA***@AXISBANK");
+    expect(r.note).toContain("id***@idbi");
     expect(r.note).toContain("LovBites Hospitality Group");
   });
 
