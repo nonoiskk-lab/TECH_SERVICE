@@ -1,6 +1,9 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
+import { PrismaClient } from "@prisma/client";
 
 export const isOpen = (info: TestInfo) => info.project.name === "gate-open";
+
+const helpersDb = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL ?? "postgresql://thirdspace:thirdspace@localhost:5432/thirdspace_test" } } });
 
 /**
  * Pick a date at least `offset` days after the first bookable date that still
@@ -59,12 +62,30 @@ export async function openTerms(page: Page) {
   await expect(page.getByTestId("terms-panel")).toBeVisible();
 }
 
+/**
+ * Logs in as a seeded super_admin test account via the real email + one-time code flow (code is mocked
+ * outside production). A fresh email every call, not a shared one: the login code is keyed by email and
+ * one-time-use, so two tests sharing an email race to consume the same code and one gets "Wrong or
+ * expired code." The name stays "Asha (test)" — several specs assert that exact string.
+ */
 export async function adminLogin(page: Page) {
+  const email = `asha+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@thirdspace.test`;
+  await helpersDb.staffUser.create({ data: { email, name: "Asha (test)", role: "super_admin", active: true } });
   await page.goto("/admin/login");
-  await page.getByTestId("admin-name").fill("Asha (test)");
-  await page.getByTestId("admin-password").fill("test-staff-password");
-  await page.getByRole("button", { name: "Log in" }).click();
+  await page.getByTestId("login-email").fill(email);
+  await page.getByTestId("login-send-code").click();
+  await page.getByTestId("login-code").fill("123456");
+  await page.getByTestId("login-verify-code").click();
   await expect(page.getByTestId("readiness")).toBeVisible();
+}
+
+/** Logs a given, already-created StaffUser email into the staff portal (not super_admin) via the same flow. */
+export async function staffLogin(page: Page, email: string) {
+  await page.goto("/admin/login");
+  await page.getByTestId("login-email").fill(email);
+  await page.getByTestId("login-send-code").click();
+  await page.getByTestId("login-code").fill("123456");
+  await page.getByTestId("login-verify-code").click();
 }
 
 /** Books a podcast slot through the UI and returns the booking ID. */

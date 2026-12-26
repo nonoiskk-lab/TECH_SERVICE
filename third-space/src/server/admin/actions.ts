@@ -10,14 +10,23 @@ import { audit } from "@/server/audit";
 import { openManualRefund } from "@/server/manual-refund";
 import { notifyBooking } from "@/server/notify";
 import { checkPassword, endSession, requireStaff, startSession, verifyPassword, type Role } from "./auth";
+import { sendLoginCode, verifyLoginCode } from "./otp";
 import { clientKey, rateLimit } from "@/server/rate-limit";
 import { formatINR } from "@/lib/pricing";
 import { parseRupees } from "@/lib/money";
+import { createHash } from "node:crypto";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const emailKey = (prefix: string, email: string) => `${prefix}:${createHash("sha256").update(email).digest("hex").slice(0, 24)}`;
 
+/**
+ * Name/shared-password login — replaced by email + one-time code (requestLoginCodeAction /
+ * verifyLoginCodeAction below). No page links to this anymore, so it is unreachable from the live site;
+ * it stays only as a safety net until the owner has confirmed the new login actually works for them in
+ * production, and is removed at that point along with ADMIN_PASSWORD and StaffUser.passwordHash.
+ */
 export async function loginAction(_: ActionState, f: FormData): Promise<ActionState> {
   const id = str(f, "name");
   const password = str(f, "password");
@@ -25,7 +34,7 @@ export async function loginAction(_: ActionState, f: FormData): Promise<ActionSt
   if (!(await rateLimit(await clientKey("login"), 10, 900))) return { error: "Too many attempts. Wait 15 minutes." };
   if (id.includes("@")) {
     const u = await db.staffUser.findUnique({ where: { email: id.toLowerCase() } });
-    if (!u || !u.active || !(await verifyPassword(password, u.passwordHash))) {
+    if (!u || !u.active || !u.passwordHash || !(await verifyPassword(password, u.passwordHash))) {
       await audit(null, id.slice(0, 60), "admin.login_failed", "Admin");
       return { error: "Wrong email or password." };
     }
@@ -42,6 +51,42 @@ export async function loginAction(_: ActionState, f: FormData): Promise<ActionSt
   await startSession({ id: "bootstrap", name: id.slice(0, 40), role: "super_admin" });
   await audit(null, id.slice(0, 40), "admin.login", "Admin", null, { role: "super_admin", via: "owner password" });
   redirect("/admin");
+}
+
+/** Step 1 of the current admin login: email only. Never reveals whether the email has an account. */
+export async function requestLoginCodeAction(_: ActionState, f: FormData): Promise<ActionState> {
+  const email = str(f, "email").toLowerCase();
+  if (!/.+@.+\..+/.test(email)) return { error: "Enter a valid email address." };
+  if (!(await rateLimit(await clientKey("login-otp-send"), 10, 900)) || !(await rateLimit(emailKey("login-otp-send", email), 5, 900))) {
+    return { error: "Too many attempts. Wait 15 minutes." };
+  }
+  const u = await db.staffUser.findUnique({ where: { email } });
+  if (u && u.active) {
+    try {
+      await sendLoginCode(email);
+    } catch {
+      return { error: "Could not send the code right now. Try again shortly." };
+    }
+  }
+  return { ok: "If that email has an admin account, a login code is on its way." };
+}
+
+/** Step 2: the 6-digit code from that email. */
+export async function verifyLoginCodeAction(_: ActionState, f: FormData): Promise<ActionState> {
+  const email = str(f, "email").toLowerCase();
+  const code = str(f, "code");
+  if (!(await rateLimit(await clientKey("login-otp-verify"), 20, 900)) || !(await rateLimit(emailKey("login-otp-verify", email), 8, 900))) {
+    return { error: "Too many attempts. Wait 15 minutes." };
+  }
+  const u = await db.staffUser.findUnique({ where: { email } });
+  if (!u || !u.active || !(await verifyLoginCode(email, code))) {
+    await audit(null, email.slice(0, 60), "admin.login_failed", "Admin");
+    return { error: "Wrong or expired code." };
+  }
+  await db.staffUser.update({ where: { id: u.id }, data: { lastLoginAt: new Date() } });
+  await startSession({ id: u.id, name: u.name, role: u.role as Role });
+  await audit(null, u.name, "admin.login", "Admin", u.id, { role: u.role, via: "email code" });
+  redirect(u.role === "staff" ? "/staff" : "/admin");
 }
 
 export async function logoutAction() {

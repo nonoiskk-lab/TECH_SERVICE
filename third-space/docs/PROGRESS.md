@@ -356,3 +356,33 @@ Added:
 Added an e2e test (`e2e/dashboard.spec.ts`) that books as a guest while two separate staff sessions sit on different admin pages, and checks the toast appears live in both, is dismissible, and links to the right booking.
 
 Verified: typecheck and lint 0 errors; e2e full suite — 169 passed (the new test included), 80 skipped, the same 15 pre-existing unrelated price-seed failures from the entry above (untouched by this change).
+
+## Admin login: dropped name/password for email + one-time code (26 Dec 2026, owner request)
+
+Owner asked to remove name/email+password admin login entirely and replace it with email or mobile + a one-time code, "find all weaknesses and be super smart about it." This tracks two items already flagged in our own earlier audits (`docs/SECURITY_AUDIT.md` O2, `docs/v4/MISSING-DECISIONS.md` MD-17): the shared bootstrap `ADMIN_PASSWORD` login staying enabled next to per-person accounts was a known risk, not a new one.
+
+Before touching anything, checked three facts that changed how this had to be rolled out:
+1. **Zero `StaffUser` rows exist on production.** The owner has been logging in entirely with the shared bootstrap password. Removing that outright, with nothing to fall back on, would have locked the owner out completely.
+2. **No SMS provider is connected** (`src/server/otp.ts` already throws `OTP_PROVIDER_NOT_CONFIGURED` outside mock mode for the existing guest-phone OTP) — same gap as the WhatsApp integration. So mobile OTP isn't buildable yet; asked the owner, who confirmed **email OTP only for now**, mobile deferred until an SMS provider is connected.
+3. **Email (Resend) is already live** on this project, so email OTP is real today.
+
+Asked the owner which email becomes the new login, and registered their chosen email as `super_admin` directly in production.
+
+Built:
+- `prisma/schema.prisma` — new `StaffLoginCode` model (email-keyed, hashed code, 10-minute expiry, 5 attempts, one-time use — deleted on success); `StaffUser.passwordHash` made nullable (migration `20261226120003_staff_login_otp`).
+- `src/server/admin/otp.ts` (new) — `sendLoginCode`/`verifyLoginCode`, mirroring the guest OTP module's shape. Mock code `123456` locally/in tests (`ADMIN_OTP_MODE` can force "mock"/"real"; defaults off `NODE_ENV`), a real code emailed directly via the Resend HTTP API otherwise — deliberately not through `notify.ts`'s `sendEmail()`, so a short-lived login code never sits in the `/admin/notifications` outbox.
+- `src/server/admin/actions.ts` — new `requestLoginCodeAction`/`verifyLoginCodeAction`. Step 1 always returns the same "if that email has an account..." message whether or not the email is registered, so the login page can't be used to find out who has an admin account.
+- `src/app/admin/login/page.tsx` + new `src/components/admin/login-form.tsx` — the two-step email → code UI. No name or password field anywhere.
+- `src/app/admin/(panel)/staff/page.tsx` + `src/server/admin/manage.ts` — creating or editing a staff account no longer asks for or sets a password; everyone logs in the same way.
+
+**The old `loginAction`/`checkPassword`/bootstrap `ADMIN_PASSWORD` path was deliberately left in the code, just unreferenced** — no page links to it anymore, so it's unreachable from the live site, but it still works as a safety net while the owner confirms the new login for real. Once that confirmation comes in, a follow-up commit removes it entirely: the dead code, the `passwordHash` column, and the `ADMIN_PASSWORD` env var. **That removal has not happened yet — don't treat the owner's original "remove the old login" as done until this second commit lands.**
+
+Updated every e2e spec that logged in through the old `admin-name`/`admin-password` fields (`e2e/helpers.ts`'s `adminLogin`/new `staffLogin`, `admin.spec.ts`, `staff.spec.ts`, `master.spec.ts`) to go through the new flow instead.
+
+Two bugs found and fixed while testing this against the real `next start` build the e2e suite uses (not `next dev`):
+- The mock-code check was based only on `NODE_ENV !== "production"`, but `next start` sets `NODE_ENV=production` the same as a real deploy — exactly the reason the existing guest OTP module reads an explicit `OTP_MODE` env var instead of inferring from `NODE_ENV` alone. Added the same kind of override (`ADMIN_OTP_MODE`) and set it to `"mock"` in `playwright.config.ts`'s shared test env.
+- `e2e/helpers.ts`'s `adminLogin()` originally reused one fixed test email every call. Since a login code is one-time-use and keyed by email, two tests logging in around the same moment raced to consume the same code and one got "Wrong or expired code." Now generates a fresh email per call (name stays `"Asha (test)"`, since a few specs assert that string).
+
+Verified: typecheck and lint 0 errors; unit 123/123; e2e full suite against a from-scratch local database — 169 passed, 80 skipped, the same 15 pre-existing unrelated price-seed failures as every entry above (unchanged, confirmed by rerunning with this change reverted).
+
+TODO(owner): once you've logged in on the live site with your email and confirmed the one-time code works, say so — only then does the follow-up cleanup commit (removing the old password login's code, the `passwordHash` column, and the `ADMIN_PASSWORD` env var) go out. Mobile/SMS OTP stays on hold until an SMS provider is connected, same as WhatsApp.

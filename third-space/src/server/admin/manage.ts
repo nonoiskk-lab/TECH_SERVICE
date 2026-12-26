@@ -20,7 +20,7 @@ import { buildQuote, formatINR } from "@/lib/pricing";
 import { parseRupees } from "@/lib/money";
 import { post, postCredit, InsufficientCreditsError } from "@/server/credits";
 import { resolveSession } from "@/lib/session";
-import { hashPassword, requireRole, ROLES, type Permission } from "./auth";
+import { requireRole, ROLES, type Permission } from "./auth";
 import type { ActionState } from "./actions";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -256,16 +256,13 @@ export async function saveStaffAction(_: ActionState, f: FormData): Promise<Acti
   const who = await guard("staff");
   const email = str(f, "email").toLowerCase();
   const role = str(f, "role");
-  const password = str(f, "password");
   if (!/.+@.+\..+/.test(email) || str(f, "name").length < 2 || !(ROLES as readonly string[]).includes(role)) return { error: "Name, email and role are required." };
   const existing = await db.staffUser.findUnique({ where: { email } });
-  if (!existing && password.length < 10) return { error: "New staff need a password of 10+ characters." };
-  if (password && password.length < 10) return { error: "Password must be 10+ characters." };
-  const data = { name: str(f, "name"), role, active: bool(f, "active"), ...(password ? { passwordHash: await hashPassword(password) } : {}) };
+  const data = { name: str(f, "name"), role, active: bool(f, "active") };
   if (existing) await db.staffUser.update({ where: { email }, data });
-  else await db.staffUser.create({ data: { email, ...data, passwordHash: data.passwordHash! } });
-  await audit(null, who, existing ? "staff.updated" : "staff.created", "StaffUser", email, { role, active: data.active, passwordChanged: !!password });
-  return done(["/admin/staff"], `Saved ${email}.`);
+  else await db.staffUser.create({ data: { email, ...data } });
+  await audit(null, who, existing ? "staff.updated" : "staff.created", "StaffUser", email, { role, active: data.active });
+  return done(["/admin/staff"], `Saved ${email}. They log in with this email at /admin/login — no password to set.`);
 }
 
 // ---------------------------------------------------------------- bookings: manual, reschedule, payments

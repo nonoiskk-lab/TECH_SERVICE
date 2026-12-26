@@ -22,7 +22,7 @@ export default async function StaffPage() {
                 <Status value={u.active ? "active" : "hidden"} />
               </li>
             ))}
-            {rows.length === 0 && <li className="py-2 text-muted">No staff accounts yet. You are signed in with the owner password.</li>}
+            {rows.length === 0 && <li className="py-2 text-muted">No staff accounts yet.</li>}
           </ul>
           <dl className="mt-4 space-y-1 text-xs text-muted">
             <dt className="font-semibold">What each role can do</dt>
@@ -50,9 +50,7 @@ export default async function StaffPage() {
                 ))}
               </select>
             </Field>
-            <Field label="Password (10+ characters; blank keeps the current one)">
-              <input name="password" type="password" autoComplete="new-password" className="ts-input" />
-            </Field>
+            <p className="text-xs text-muted">They log in at /admin/login with this email and a one-time code — no password to set.</p>
             <label className="flex min-h-11 items-center gap-3 text-sm">
               <input type="checkbox" name="active" defaultChecked className="h-5 w-5" /> Active (untick to block login at once)
             </label>

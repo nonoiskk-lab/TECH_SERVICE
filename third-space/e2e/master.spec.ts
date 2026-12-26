@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { acceptTerms, adminLogin, bookPodcast, chooseDate, fillDetailsAndVerify, firstAvailableSlot, isOpen } from "./helpers";
+import { acceptTerms, adminLogin, bookPodcast, chooseDate, fillDetailsAndVerify, firstAvailableSlot, isOpen, staffLogin } from "./helpers";
 
 const WEBHOOK_SECRET = "test-webhook-secret";
 
@@ -145,15 +145,11 @@ test.describe("Payments, My Booking and admin controls", () => {
     await f.getByLabel("Name").fill("Desk Staff");
     await f.getByLabel("Email (login)").fill(email);
     await f.getByLabel("Role").selectOption("staff");
-    await f.getByLabel(/Password/).fill("desk-staff-pass-1");
     await f.getByRole("button", { name: "Save account" }).click();
     await expect(f.getByRole("status")).toContainText(`Saved ${email}`);
 
     await page.context().clearCookies();
-    await page.goto("/admin/login");
-    await page.getByTestId("admin-name").fill(email);
-    await page.getByTestId("admin-password").fill("desk-staff-pass-1");
-    await page.getByRole("button", { name: "Log in" }).click();
+    await staffLogin(page, email);
     await expect(page).toHaveURL(/\/staff$/); // staff land in the staff portal, not the admin dashboard
     await page.goto("/admin/payments");
     await expect(page).toHaveURL(/denied=/);

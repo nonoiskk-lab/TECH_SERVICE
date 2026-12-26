@@ -18,6 +18,7 @@ const contactEnv = {
   PAYMENTS_MODE: "mock",
   RATE_LIMIT_DISABLED: "1",
   OTP_MODE: "mock",
+  ADMIN_OTP_MODE: "mock",
   RAZORPAY_WEBHOOK_SECRET: "test-webhook-secret",
 };
 

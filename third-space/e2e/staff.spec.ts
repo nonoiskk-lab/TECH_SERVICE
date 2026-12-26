@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
-import { adminLogin, bookPodcast, isOpen } from "./helpers";
+import { adminLogin, bookPodcast, isOpen, staffLogin } from "./helpers";
 
 const db = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL ?? "postgresql://thirdspace:thirdspace@localhost:5432/thirdspace_test" } } });
 test.afterAll(async () => { await db.$disconnect(); });
@@ -9,7 +9,6 @@ test.beforeEach(({}, info) => test.skip(isOpen(info), "runs once, on the gate-cl
 test("staff portal: assigned booking, room ready, check-in, notes, issue, complete; role limits", async ({ page }) => {
   const stamp = Date.now().toString(36);
   const email = `ops${stamp}@thirdspace.in`;
-  const password = "ops-staff-pass-1";
   const staffName = `Ops Staff ${stamp}`; // unique, so repeated runs on one database never pick another run's account
 
   // 1. A guest books and pays (test mode); admin creates a staff account and assigns the booking.
@@ -20,7 +19,6 @@ test("staff portal: assigned booking, room ready, check-in, notes, issue, comple
   await f.getByLabel("Name").fill(staffName);
   await f.getByLabel("Email (login)").fill(email);
   await f.getByLabel("Role").selectOption("staff");
-  await f.getByLabel(/Password/).fill(password);
   await f.getByRole("button", { name: "Save account" }).click();
   await expect(f.getByRole("status")).toContainText(`Saved ${email}`);
 
@@ -29,12 +27,9 @@ test("staff portal: assigned booking, room ready, check-in, notes, issue, comple
   await page.getByTestId("assign-form").getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("assign-form").getByRole("status")).toContainText("Assigned");
 
-  // 2. Staff log in and land in the staff portal.
+  // 2. Staff log in (their own email, no password) and land in the staff portal.
   await page.context().clearCookies();
-  await page.goto("/admin/login");
-  await page.getByTestId("admin-name").fill(email);
-  await page.getByTestId("admin-password").fill(password);
-  await page.getByRole("button", { name: "Log in" }).click();
+  await staffLogin(page, email);
   await expect(page).toHaveURL(/\/staff$/);
 
   // 3. "My bookings" on the booking's day shows it; a stranger's day does not.
