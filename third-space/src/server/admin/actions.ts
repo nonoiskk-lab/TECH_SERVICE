@@ -64,7 +64,8 @@ export async function requestLoginCodeAction(_: ActionState, f: FormData): Promi
   if (u && u.active) {
     try {
       await sendLoginCode(email);
-    } catch {
+    } catch (e) {
+      console.error("admin login code send failed:", e instanceof Error ? e.message : e);
       return { error: "Could not send the code right now. Try again shortly." };
     }
   }
