@@ -344,3 +344,15 @@ Added one new e2e test (`e2e/upi.spec.ts`) that submits a UTR, checks the instan
 While testing against a from-scratch local database, found (and ruled out as unrelated) 15 pre-existing e2e failures, all about package prices — e.g. the podcast package showing ₹1,899 instead of ₹1,499. Traced it to the `20261120095124_master_catalog` migration's seed `INSERT`s being a stale snapshot from before several later admin corrections (this price change among them, done directly on the live database like every other admin catalogue edit, never backported into a migration). Confirmed on the actual production database that `podcast.startingPrice` is correctly `149900` (₹1,499) — **this only affects a from-scratch local test database, not anything live** — and confirmed the same 15 failures reproduce identically with this change's commit reverted, so they're pre-existing and untouched here.
 
 Verified: typecheck and lint 0 errors; unit 123/123; e2e — the full UPI suite (13/13, including the new test) and everything else pass; the only failures are the 15 pre-existing, unrelated, already-explained price-seed ones above (168 passed, 79 skipped otherwise).
+
+## Live booking feed on the admin panel (26 Dec 2026, owner request)
+
+Owner asked to drop the WhatsApp-notification idea for now (Meta Business API template approval needs the owner's own login and Meta's review time, which stalled mid-setup) and instead wanted every booking to show up on the site itself, with admin able to log in from anywhere and see it. Checked `src/server/admin/auth.ts`: admin login is already a plain email/password session cookie with no IP or location restriction, so "log in from anywhere" was already true — nothing to add there. The actual gap was that nothing on the admin side was *live*: a new booking only appeared after someone manually reloaded a page.
+
+Added:
+- `GET /api/admin/live-bookings` (`src/app/api/admin/live-bookings/route.ts`) — returns bookings created after a given timestamp, gated on the same signed-in staff session every admin page already requires (`currentSession()` + the `bookings.view` permission every role already has).
+- `src/components/admin/live-bookings.tsx` — a small client component, mounted once in `src/app/admin/(panel)/layout.tsx` so it is present on every admin page. Polls the endpoint every 10 seconds; the moment a new booking lands, a toast appears bottom-right naming the guest, package and amount, linking straight to that booking, regardless of which admin page staff happen to be on.
+
+Added an e2e test (`e2e/dashboard.spec.ts`) that books as a guest while two separate staff sessions sit on different admin pages, and checks the toast appears live in both, is dismissible, and links to the right booking.
+
+Verified: typecheck and lint 0 errors; e2e full suite — 169 passed (the new test included), 80 skipped, the same 15 pre-existing unrelated price-seed failures from the entry above (untouched by this change).

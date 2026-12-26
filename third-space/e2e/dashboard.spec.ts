@@ -70,6 +70,36 @@ test("daily checklist: tick, undo, close the day, save the report note; past day
   await expect(page.locator('[data-testid^="toggle-"]')).toHaveCount(5); // falls back to today, editable
 });
 
+test("a new booking shows up live on every admin page, for staff logged in anywhere, without a reload", async ({ page, browser }) => {
+  // Other specs book around the same moment on this shared server, so this test's own toast is found by its
+  // booking's link, not by assuming it is the only toast on screen.
+  await adminLogin(page);
+  await page.goto("/admin/reports"); // staff can be on any admin page, not just the dashboard, when it lands
+
+  const guest = await browser.newPage({ baseURL: "http://localhost:3100" });
+  const id = await bookPodcast(guest, 14);
+  await guest.close();
+
+  const toast = page.locator(`[data-testid="live-booking-toast"]:has(a[href="/admin/bookings/${id}"])`);
+  await expect(toast).toBeVisible({ timeout: 20_000 });
+  await expect(toast).toContainText("Test Guest");
+  await expect(toast).toContainText("Podcast Studio");
+
+  await toast.getByTestId("live-booking-dismiss").click();
+  await expect(toast).toHaveCount(0);
+
+  // A second staff session, signed in on its own, sees the same live booking too - not something tied to one browser.
+  const otherStaff = await browser.newPage({ baseURL: "http://localhost:3100" });
+  await adminLogin(otherStaff);
+  const guest2 = await browser.newPage({ baseURL: "http://localhost:3100" });
+  const id2 = await bookPodcast(guest2, 15);
+  await guest2.close();
+  const toast2 = otherStaff.locator(`[data-testid="live-booking-toast"]:has(a[href="/admin/bookings/${id2}"])`);
+  await expect(toast2).toBeVisible({ timeout: 20_000 });
+  await expect(toast2).toContainText("Podcast Studio");
+  await otherStaff.close();
+});
+
 test("daily checklist needs a staff login", async ({ page }) => {
   await page.context().clearCookies();
   await page.goto("/staff/checklist");

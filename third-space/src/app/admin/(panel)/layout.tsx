@@ -3,6 +3,7 @@ import Link from "next/link";
 import { can, requireRole, ROLE_LABELS, type Permission } from "@/server/admin/auth";
 import { logoutAction } from "@/server/admin/actions";
 import { Wordmark } from "@/components/site-header";
+import { LiveBookings } from "@/components/admin/live-bookings";
 
 export const metadata: Metadata = { title: "Admin | THIRD SPACE", robots: { index: false, follow: false } };
 
@@ -59,6 +60,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <main id="main" className="mx-auto max-w-6xl px-4 py-6">
         {children}
       </main>
+      {can(me.role, "bookings.view") && <LiveBookings />}
     </div>
   );
 }
