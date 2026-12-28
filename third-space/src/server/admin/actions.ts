@@ -38,7 +38,7 @@ export async function loginAction(_: ActionState, f: FormData): Promise<ActionSt
       return { error: "Wrong email or password." };
     }
     await db.staffUser.update({ where: { id: u.id }, data: { lastLoginAt: new Date() } });
-    await startSession({ id: u.id, name: u.name, role: u.role as Role });
+    await startSession({ id: u.id, name: u.name, role: u.role as Role }, u.passwordHash);
     await audit(null, u.name, "admin.login", "Admin", u.id, { role: u.role });
     redirect(u.role === "staff" ? "/staff" : "/admin");
   }
@@ -66,12 +66,17 @@ export async function passwordLoginAction(_: ActionState, f: FormData): Promise<
     return { error: "Wrong email or password." };
   }
   await db.staffUser.update({ where: { id: u.id }, data: { lastLoginAt: new Date() } });
-  await startSession({ id: u.id, name: u.name, role: u.role as Role });
+  await startSession({ id: u.id, name: u.name, role: u.role as Role }, u.passwordHash);
   await audit(null, u.name, "admin.login", "Admin", u.id, { role: u.role });
   redirect(u.role === "staff" ? "/staff" : "/admin");
 }
 
-/** Step 1 of account setup/password reset: email only. Never reveals whether the email has an account. */
+/**
+ * Step 1 of account setup/password reset: email only. Always returns the same message, whether the
+ * email has an account, is inactive, or the send itself failed (a provider outage, say) - a different
+ * message for a send failure would tell an attacker which emails are real accounts just as surely as
+ * revealing unregistered ones would. Failures are logged server-side only.
+ */
 export async function requestSetupCodeAction(_: ActionState, f: FormData): Promise<ActionState> {
   const email = str(f, "email").toLowerCase();
   if (!/.+@.+\..+/.test(email)) return { error: "Enter a valid email address." };
@@ -84,7 +89,6 @@ export async function requestSetupCodeAction(_: ActionState, f: FormData): Promi
       await sendLoginCode(email);
     } catch (e) {
       console.error("admin setup code send failed:", e instanceof Error ? e.message : e);
-      return { error: "Could not send the code right now. Try again shortly." };
     }
   }
   return { ok: "If that email has an admin account, a code is on its way." };
@@ -104,8 +108,9 @@ export async function confirmSetupAction(_: ActionState, f: FormData): Promise<A
     await audit(null, email.slice(0, 60), "admin.setup_failed", "Admin");
     return { error: "Wrong or expired code." };
   }
-  await db.staffUser.update({ where: { id: u.id }, data: { passwordHash: await hashPassword(password), lastLoginAt: new Date() } });
-  await startSession({ id: u.id, name: u.name, role: u.role as Role });
+  const passwordHash = await hashPassword(password);
+  await db.staffUser.update({ where: { id: u.id }, data: { passwordHash, lastLoginAt: new Date() } });
+  await startSession({ id: u.id, name: u.name, role: u.role as Role }, passwordHash);
   await audit(null, u.name, "admin.password_set", "Admin", u.id, { role: u.role });
   redirect(u.role === "staff" ? "/staff" : "/admin");
 }

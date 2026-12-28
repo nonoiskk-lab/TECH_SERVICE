@@ -405,3 +405,16 @@ Given that, and the owner's own follow-up instruction (email + password, with th
 Verified: typecheck and lint 0 errors; unit 123/123; e2e full suite against a from-scratch local database — 170 passed, 81 skipped, the same 15 pre-existing unrelated price-seed failures as every entry above.
 
 TODO(owner): verify `mythirdspace.co.in` on resend.com/domains — this blocks both the `/admin/setup` code and, possibly, booking-confirmation emails. Once your own account has a password set and you've logged in with it successfully, say so and the temporary owner-password fallback (and the dormant old login code, the `passwordHash`-nullable migration's old bootstrap path, and `ADMIN_PASSWORD`) get removed for good.
+
+## Admin login hardening (28 Dec 2026, owner asked to "find all weakness and make it 10x strong")
+
+Two real weaknesses in the brand-new email+password/setup flow, found by review and fixed (both now in `docs/SECURITY_AUDIT.md` as S15/S16):
+
+1. **A password reset didn't sign out other sessions.** If someone's account (or session) were ever compromised, changing the password alone wouldn't have ended a session already open elsewhere - it would have kept working for up to 12h (the session TTL). Fixed in `src/server/admin/auth.ts`: `startSession` now embeds a short fingerprint of the password hash in the signed session cookie, and `currentSession()` re-checks it against the live value on every request. Setting a new password at `/admin/setup` invalidates every other session for that account at once. Covered by a new e2e test (two browser sessions, same account: one resets the password, the other is signed out on its next request).
+2. **The "account setup" step leaked which emails had real accounts** - but only while email sending itself was failing, which is exactly the situation in production right now. `requestSetupCodeAction` returned a *different* message when `sendLoginCode()` threw (Resend being down, say) than when the email simply had no account, defeating the whole point of giving both cases the same wording. Now it always returns the same message; a send failure is only logged server-side (`console.error`), never shown to the browser.
+
+Also corrected a stale doc comment on `StaffUser.passwordHash` in `prisma/schema.prisma` left over from the first (OTP-only) version of this login.
+
+**What this did not and could not fix:** the Resend `mythirdspace.co.in` domain verification itself. That is entirely inside the owner's own Resend account (add the domain at resend.com/domains, then add the DNS records Resend gives you to wherever `mythirdspace.co.in`'s DNS is managed) - no code change or tool here can complete that step; it needs the owner's own login to both Resend and their domain's DNS provider. Offered to walk through it live if the owner shares what Resend's "add domain" screen shows.
+
+Verified: typecheck and lint 0 errors; unit 123/123; e2e full suite — 171 passed (the new session-invalidation test included), 82 skipped, the same 15 pre-existing unrelated price-seed failures as every entry above.

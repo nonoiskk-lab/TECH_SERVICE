@@ -462,9 +462,8 @@ model StaffUser {
   email        String    @unique
   name         String
   role         String // super_admin | studio_manager | booking_manager | finance_manager | staff
-  /// Nullable: login is now by emailed one-time code (StaffLoginCode), not a password. Kept, not yet
-  /// dropped, only because the old shared-password login is still in the codebase (unused by any page)
-  /// as a safety net until the owner has confirmed the new login on the live site.
+  /// Nullable until the account completes /admin/setup (email code once, to prove it's them) and picks
+  /// its own password; every login after that is email + this password, not the code.
   passwordHash String?
   active       Boolean   @default(true)
   lastLoginAt  DateTime?

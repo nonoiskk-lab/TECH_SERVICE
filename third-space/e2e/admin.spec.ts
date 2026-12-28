@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminLogin, bookPodcast, isOpen } from "./helpers";
+import { adminLogin, bookPodcast, createStaffAccount, isOpen, setStaffPassword, staffLogin } from "./helpers";
 
 test.describe("Booking software (admin)", () => {
   test.beforeEach(({}, info) => test.skip(isOpen(info), "admin flows run once, on the gate-closed server"));
@@ -24,6 +24,29 @@ test.describe("Booking software (admin)", () => {
     await page.getByTestId("setup-password").fill("some-long-enough-password");
     await page.getByTestId("setup-confirm").click();
     await expect(page.getByTestId("admin-setup").getByRole("alert")).toHaveText("Wrong or expired code.");
+  });
+
+  test("setting a new password signs that account out everywhere else at once", async ({ page, browser }) => {
+    const email = `pwreset${Date.now().toString(36)}@thirdspace.test`;
+    await createStaffAccount(email);
+    await setStaffPassword(email);
+    await staffLogin(page, email);
+    await expect(page).toHaveURL(/\/admin$/);
+
+    // A second session for the same account sets a brand new password via /admin/setup.
+    const other = await browser.newPage({ baseURL: "http://localhost:3100" });
+    await other.goto("/admin/setup");
+    await other.getByTestId("setup-email").fill(email);
+    await other.getByTestId("setup-send-code").click();
+    await other.getByTestId("setup-code").fill("123456");
+    await other.getByTestId("setup-password").fill("a-brand-new-password-1");
+    await other.getByTestId("setup-confirm").click();
+    await expect(other).toHaveURL(/\/admin$/);
+    await other.close();
+
+    // The first session's cookie is still the old one, but the password it was issued under is gone.
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/admin\/login/);
   });
 
   test("check-in records only '18+ verified', balance, and the acceptance record", async ({ page }) => {

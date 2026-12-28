@@ -20,6 +20,8 @@
 | S12 | Medium | Ops statuses could be set from any state (a cancelled or refunded booking could be "completed"). | `canOpsTransition` guard in admin and staff actions | `tests/booking-state.test.ts` |
 | S13 | Medium | Vitest (dev dependency) had critical advisories. | Upgraded to 5.1.1 | `npm audit` |
 | S14 | Medium | Colour contrast and invalid ARIA on the calendar (accessibility). | Token and markup fixed | `e2e/a11y.spec.ts` |
+| S15 | Medium | Admin login moved to email + password (28 Dec 2026). A session kept working for up to 12h after an account's password was reset, so a stolen or still-open session on another device wasn't closed by changing the password. | A fingerprint of the password hash is embedded in the signed session and re-checked against the live value on every request; setting a new password at `/admin/setup` invalidates every other session for that account immediately. | `e2e/admin.spec.ts` ("setting a new password signs that account out everywhere else at once") |
+| S16 | Medium | `/admin/setup`'s step 1 (request a code) returned a different message when sending the email failed than when the account simply didn't exist — while Resend's sending domain was unverified, this let anyone tell which emails had real admin accounts just by watching for the error text, the opposite of the enumeration protection the message was meant to give. | Step 1 always returns the same message regardless of outcome; a send failure is logged server-side only. | Code review; `e2e/admin.spec.ts` ("account setup never reveals whether an email has an account") |
 
 ## Checked and found acceptable
 
@@ -38,12 +40,12 @@
 | # | Sev | Finding | Plan |
 |---|---|---|---|
 | O1 | High | 4 `npm audit` high advisories in Prisma 6's CLI toolchain (`prisma`, `@prisma/config`, `effect`, `deepmerge-ts`). They affect the build-time CLI, not the running app. The fix is Prisma 7 (major). | Upgrade Prisma in a separate, tested change |
-| O2 | High | The bootstrap login with the shared `ADMIN_PASSWORD` is still enabled next to per-person staff accounts. | Owner decision MD-17: restrict to break-glass with an alert, or remove |
+| O2 | High | The bootstrap login with the shared `ADMIN_PASSWORD` is still enabled next to per-person staff accounts. As of 28 Dec 2026 it is also a visible, collapsed option on the live `/admin/login` page (a deliberate, temporary step: it's the only way in while Resend's sending domain is unverified, so `/admin/setup`'s own email code can't send either). Still rate-limited and audited the same as before. | Owner decision MD-17 still applies; additionally, remove the visible fallback once the Resend domain is verified and the owner has confirmed email + password login works end to end |
 | O3 | High | No staging database; previews read production data. | Create a staging Supabase project (needs owner approval: it creates a resource) |
 | O4 | High | Backups, point-in-time recovery and a restore drill are unverified. No error monitoring or uptime alerting. | Verify the Supabase plan and run a drill; add monitoring (DEPLOYMENT_GUIDE) |
 | O5 | Medium | CSP allows `'unsafe-inline'` for scripts and styles (Next.js inline bootstrap). | Move to nonce-based CSP |
 | O6 | Medium | Reset links are stored in the `Notification` outbox body in clear (they expire in 30 minutes and are single use). | Scrub bodies of sent reset messages, or send by provider without storing the token |
-| O7 | Medium | No two-factor authentication for admin; login throttling is per IP, not per account. | Add TOTP; per-account lockout |
+| O7 | Medium | No two-factor authentication for admin. Login throttling is now per IP *and* per account (email) for both `/admin/login` and `/admin/setup`, but there is still no lockout that survives across IPs for one targeted account beyond the rate-limit window. | Add TOTP; a true per-account lockout |
 | O8 | Medium | Razorpay has never been exercised against the real API (no keys). | Test-mode run (RELEASE_CHECKLIST) |
 | O9 | Low | The daily cron limits how quickly expired holds' bookings and missed payments are cleaned up. | Run `/api/cron/run` every 15 minutes |
 | O10 | Low | `CRON_SECRET` is not set in production, so the cron endpoint answers 401 and no cron step currently runs. | Owner sets `CRON_SECRET` (never in chat) |

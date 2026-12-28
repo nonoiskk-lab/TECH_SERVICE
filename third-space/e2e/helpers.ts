@@ -88,6 +88,11 @@ export async function adminLogin(page: Page) {
   await expect(page.getByTestId("readiness")).toBeVisible();
 }
 
+/** Creates a bare active StaffUser with no password yet, for tests that drive the real /admin/setup flow themselves. */
+export async function createStaffAccount(email: string, role = "super_admin") {
+  await helpersDb.staffUser.create({ data: { email, name: "Pw Test", role, active: true } });
+}
+
 /** Sets TEST_PASSWORD as an already-created StaffUser's password directly, standing in for the real /admin/setup flow. */
 export async function setStaffPassword(email: string) {
   await helpersDb.staffUser.update({ where: { email }, data: { passwordHash: await testHashPassword(TEST_PASSWORD) } });

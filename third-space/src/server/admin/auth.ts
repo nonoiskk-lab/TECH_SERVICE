@@ -64,6 +64,7 @@ export function can(role: Role, p: Permission) {
 }
 
 export type StaffSession = { id: string; name: string; role: Role };
+type SignedSession = StaffSession & { exp: number; pwStamp?: string };
 
 function secret() {
   const s = (process.env.AUTH_SECRET ?? "").trim();
@@ -71,6 +72,9 @@ function secret() {
   return s;
 }
 const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
+
+/** Short fingerprint of a password hash, embedded in the session so changing the password invalidates old sessions elsewhere at once. */
+const pwStamp = (passwordHash: string) => createHmac("sha256", secret()).update(passwordHash).digest("base64url").slice(0, 16);
 
 export function adminEnabled() {
   return (process.env.AUTH_SECRET ?? "").trim().length >= 16;
@@ -97,8 +101,13 @@ export async function verifyPassword(pw: string, stored: string) {
   return key.length === want.length && timingSafeEqual(key, want);
 }
 
-export async function startSession(s: StaffSession) {
-  const payload = Buffer.from(JSON.stringify({ ...s, exp: Date.now() + TTL_MS })).toString("base64url");
+/**
+ * `passwordHash` (the value just verified against) is embedded as a short stamp, not the hash itself, so
+ * that setting a new password at /admin/setup invalidates any other session for that account at once -
+ * without it, a stolen or still-open session would keep working for up to 12h after a password reset.
+ */
+export async function startSession(s: StaffSession, passwordHash?: string) {
+  const payload = Buffer.from(JSON.stringify({ ...s, exp: Date.now() + TTL_MS, pwStamp: passwordHash ? pwStamp(passwordHash) : undefined })).toString("base64url");
   (await cookies()).set(COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "strict",
@@ -121,11 +130,11 @@ export async function currentSession(): Promise<StaffSession | null> {
   const b = Buffer.from(sig);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   try {
-    const s = JSON.parse(Buffer.from(payload, "base64url").toString()) as StaffSession & { exp: number };
+    const s = JSON.parse(Buffer.from(payload, "base64url").toString()) as SignedSession;
     if (s.exp <= Date.now()) return null;
     if (s.id === "bootstrap") return { id: s.id, name: s.name, role: "super_admin" };
     const u = await db.staffUser.findUnique({ where: { id: s.id } });
-    if (!u || !u.active) return null;
+    if (!u || !u.active || !u.passwordHash || s.pwStamp !== pwStamp(u.passwordHash)) return null;
     return { id: u.id, name: u.name, role: u.role as Role };
   } catch {
     return null;
