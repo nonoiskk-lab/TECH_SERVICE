@@ -20,7 +20,15 @@ const notifyStaff = vi.fn<(...a: unknown[]) => Promise<void>>(async () => {});
 vi.mock("@/server/notify", () => ({ notifyBooking: (...a: unknown[]) => notifyBooking(...a), notifyStaff: (...a: unknown[]) => notifyStaff(...a), deliver: async () => {} }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("next/navigation", () => ({ redirect: () => { throw new Error("redirect"); } }));
-vi.mock("@/server/admin/auth", async (orig) => ({ ...(await orig<typeof import("@/server/admin/auth")>()), requireRole: async () => ({ name: "Asha", role: "owner" }) }));
+vi.mock("@/server/admin/auth", async (orig) => ({
+  ...(await orig<typeof import("@/server/admin/auth")>()),
+  requireRole: async () => ({ name: "Asha", role: "owner" }),
+  // requireStaff(perm) is requireRole(perm).name, but it's defined inside the real auth.ts module and calls
+  // requireRole through its own closure, not through this mock's export object - so it must be overridden here
+  // too, or every admin action that uses it (all of them, via the admin/manage.ts dedup) would hit the real
+  // requireRole/currentSession/redirect path in tests instead of this mock.
+  requireStaff: async () => "Asha",
+}));
 
 const prisma = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL } } });
 const TAG = "vitest-upi";
@@ -84,7 +92,7 @@ describe("no code path confirms a UPI booking without a staff member", () => {
     expect(callers).toEqual(["app/api/checkout/confirm/route.ts", "app/api/webhooks/razorpay/route.ts", "server/admin/manage.ts", "server/reconcile.ts", "server/slots/engine.ts"].sort());
     const manage = readFileSync(path.resolve(__dirname, "../src/server/admin/manage.ts"), "utf8");
     const fn = manage.slice(manage.indexOf("export async function confirmUpiPaymentAction"), manage.indexOf("export async function rejectUpiPaymentAction"));
-    expect(fn).toContain('guard("payments")');
+    expect(fn).toContain('requireStaff("payments")');
     expect(fn).toContain("confirmPayment(");
   });
 

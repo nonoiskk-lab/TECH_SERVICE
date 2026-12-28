@@ -9,9 +9,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { currentCustomer, endCustomerSession, startCustomerSession } from "@/server/customer-auth";
 import { queueAccountEmail } from "@/server/notify";
 import { siteUrl } from "@/config/site";
+import { str } from "@/lib/form";
 
 export type AccountState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
-const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const phoneOf = (s: string) => s.replace(/\D/g, "").slice(-10);
 const safeNext = (s: string) => (s.startsWith("/") && !s.startsWith("//") ? s : "/account");
 

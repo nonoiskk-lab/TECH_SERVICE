@@ -5,9 +5,9 @@ import { db } from "@/server/db";
 import { audit } from "@/server/audit";
 import { clientKey, rateLimit } from "@/server/rate-limit";
 import { FEEDBACK_STATUSES } from "@/lib/feedback";
+import { str } from "@/lib/form";
 
 export type FeedbackState = { error?: string } | undefined;
-const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 
 /** Guest rates a finished session once, through the private link in the feedback message. */

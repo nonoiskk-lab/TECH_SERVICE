@@ -1,10 +1,6 @@
 import { otp } from "@/server/slots";
 import { json } from "@/lib/api";
-import { createHash } from "node:crypto";
-import { clientKey, rateLimit } from "@/server/rate-limit";
-
-/** Phone numbers are personal data: rate-limit keys use a hash, never the raw number. */
-const phoneKey = (prefix: string, phone: string) => `${prefix}:${createHash("sha256").update(phone).digest("hex").slice(0, 24)}`;
+import { clientKey, hashedKey as phoneKey, rateLimit } from "@/server/rate-limit";
 
 const PHONE = /^[6-9]\d{9}$/;
 

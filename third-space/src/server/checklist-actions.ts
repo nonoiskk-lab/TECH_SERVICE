@@ -7,8 +7,7 @@ import { requireRole } from "@/server/admin/auth";
 import { istToday, toIstIso } from "@/server/slots/time";
 import { checklistKey, isChecklistItem, parseChecklist, type ChecklistState } from "@/lib/checklist";
 import type { ActionState } from "@/server/admin/actions";
-
-const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+import { str } from "@/lib/form";
 
 /** Read, change and write one day's checklist under a per-day advisory lock, so two people ticking different items cannot overwrite each other. */
 async function update(date: string, who: string, change: (s: ChecklistState) => void) {

@@ -11,15 +11,12 @@ import { openManualRefund } from "@/server/manual-refund";
 import { notifyBooking } from "@/server/notify";
 import { checkPassword, endSession, hashPassword, requireStaff, startSession, verifyPassword, type Role } from "./auth";
 import { sendLoginCode, verifyLoginCode } from "./otp";
-import { clientKey, rateLimit } from "@/server/rate-limit";
+import { clientKey, hashedKey as emailKey, rateLimit } from "@/server/rate-limit";
 import { formatINR } from "@/lib/pricing";
 import { parseRupees } from "@/lib/money";
-import { createHash } from "node:crypto";
+import { str } from "@/lib/form";
 
 export type ActionState = { error?: string; ok?: string } | undefined;
-
-const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
-const emailKey = (prefix: string, email: string) => `${prefix}:${createHash("sha256").update(email).digest("hex").slice(0, 24)}`;
 
 /**
  * Shared owner-password login (bootstrap path) kept as a collapsed "Code not arriving?" fallback on

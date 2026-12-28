@@ -20,10 +20,10 @@ import { buildQuote, formatINR } from "@/lib/pricing";
 import { parseRupees } from "@/lib/money";
 import { post, postCredit, InsufficientCreditsError } from "@/server/credits";
 import { resolveSession } from "@/lib/session";
-import { requireRole, ROLES, type Permission } from "./auth";
+import { requireStaff, ROLES } from "./auth";
 import type { ActionState } from "./actions";
+import { str } from "@/lib/form";
 
-const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const int = (f: FormData, k: string) => {
   const v = str(f, k);
   return v === "" ? null : Number.isFinite(Number(v)) ? Math.round(Number(v)) : NaN;
@@ -34,10 +34,6 @@ const money = (f: FormData, k: string) => {
   return v === "" ? null : (parseRupees(v) ?? NaN);
 };
 const bool = (f: FormData, k: string) => f.get(k) === "on";
-
-async function guard(perm: Permission) {
-  return (await requireRole(perm)).name;
-}
 function done(paths: string[], ok: string): ActionState {
   for (const p of paths) revalidatePath(p);
   return { ok };
@@ -68,7 +64,7 @@ const PackageForm = z.object({
 });
 
 export async function savePackageAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("packages");
+  const who = await requireStaff("packages");
   const parsed = PackageForm.safeParse({
     id: str(f, "id"),
     resourceId: str(f, "resourceId"),
@@ -132,7 +128,7 @@ export async function savePackageAction(_: ActionState, f: FormData): Promise<Ac
 // ---------------------------------------------------------------- add-ons and coupons
 
 export async function saveAddOnAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("packages");
+  const who = await requireStaff("packages");
   const id = str(f, "id");
   const price = money(f, "price");
   const modes = ["watch", "create", "celebrate"].filter((m) => bool(f, `mode_${m}`));
@@ -145,7 +141,7 @@ export async function saveAddOnAction(_: ActionState, f: FormData): Promise<Acti
 }
 
 export async function saveCouponAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("coupons");
+  const who = await requireStaff("coupons");
   const code = str(f, "code").toUpperCase();
   const kind = str(f, "kind") === "flat" ? "flat" : "percent";
   const value = kind === "flat" ? money(f, "value") : int(f, "value");
@@ -169,7 +165,7 @@ export async function saveCouponAction(_: ActionState, f: FormData): Promise<Act
 // ---------------------------------------------------------------- calendar: resources and closures
 
 export async function saveResourceAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("calendar");
+  const who = await requireStaff("calendar");
   const id = str(f, "id");
   const t = (k: string) => (/^\d{2}:\d{2}$/.test(str(f, k)) ? str(f, k) : null);
   const open = t("openTime");
@@ -187,7 +183,7 @@ export async function saveResourceAction(_: ActionState, f: FormData): Promise<A
 }
 
 export async function createClosureAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("calendar");
+  const who = await requireStaff("calendar");
   const resources = (str(f, "resource") === "both" ? ["room", "studio"] : [str(f, "resource")]).filter((r) => ["room", "studio"].includes(r));
   const kind = ["maintenance", "holiday", "event"].includes(str(f, "kind")) ? str(f, "kind") : "maintenance";
   const from = str(f, "fromDate");
@@ -211,7 +207,7 @@ export async function createClosureAction(_: ActionState, f: FormData): Promise<
 // ---------------------------------------------------------------- settings
 
 export async function saveBusinessSettingsAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("settings");
+  const who = await requireStaff("settings");
   const n = (k: string, lo: number, hi: number) => {
     const v = int(f, k);
     return v !== null && !Number.isNaN(v) && v >= lo && v <= hi ? v : null;
@@ -243,7 +239,7 @@ export async function saveBusinessSettingsAction(_: ActionState, f: FormData): P
 }
 
 export async function saveNotificationSettingsAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("notifications");
+  const who = await requireStaff("notifications");
   const value = { reminder24h: bool(f, "reminder24h"), reminder2h: bool(f, "reminder2h"), feedbackAfterHours: int(f, "feedbackAfterHours") ?? 3 };
   await db.setting.upsert({ where: { key: "notifications" }, create: { key: "notifications", value, updatedBy: who }, update: { value, updatedBy: who } });
   await audit(null, who, "settings.notifications", "Setting", "notifications", value);
@@ -253,7 +249,7 @@ export async function saveNotificationSettingsAction(_: ActionState, f: FormData
 // ---------------------------------------------------------------- staff
 
 export async function saveStaffAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("staff");
+  const who = await requireStaff("staff");
   const email = str(f, "email").toLowerCase();
   const role = str(f, "role");
   if (!/.+@.+\..+/.test(email) || str(f, "name").length < 2 || !(ROLES as readonly string[]).includes(role)) return { error: "Name, email and role are required." };
@@ -268,7 +264,7 @@ export async function saveStaffAction(_: ActionState, f: FormData): Promise<Acti
 // ---------------------------------------------------------------- bookings: manual, reschedule, payments
 
 export async function manualBookingAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("bookings.manage");
+  const who = await requireStaff("bookings.manage");
   const pkg = getPackage(str(f, "packageId"));
   if (!pkg) return { error: "Pick a package." };
   const date = str(f, "date");
@@ -360,7 +356,7 @@ export async function manualBookingAction(_: ActionState, f: FormData): Promise<
 }
 
 export async function rescheduleAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("bookings.manage");
+  const who = await requireStaff("bookings.manage");
   const id = str(f, "bookingId");
   const b = await db.booking.findUnique({ where: { id } });
   if (!b || !["confirmed", "pending_payment"].includes(b.status)) return { error: "Only confirmed or pending bookings can be moved." };
@@ -375,7 +371,7 @@ export async function rescheduleAction(_: ActionState, f: FormData): Promise<Act
 }
 
 export async function manualConfirmAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("bookings.manage");
+  const who = await requireStaff("bookings.manage");
   const id = str(f, "bookingId");
   const b = await db.booking.findUnique({ where: { id } });
   if (!b || b.status !== "pending_payment") return { error: "Only bookings waiting for payment can be confirmed manually." };
@@ -399,7 +395,7 @@ export async function manualConfirmAction(_: ActionState, f: FormData): Promise<
  * place a UPI booking becomes confirmed, and it needs a signed-in staff member with the payments role.
  */
 export async function confirmUpiPaymentAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("payments");
+  const who = await requireStaff("payments");
   const id = str(f, "bookingId");
   const pay = await db.payment.findFirst({ where: { bookingId: id, provider: "upi", kind: { not: "refund" }, status: "pending" } });
   if (!pay || !pay.orderId) return { error: "No UPI payment is waiting to be checked for this booking." };
@@ -419,7 +415,7 @@ export async function confirmUpiPaymentAction(_: ActionState, f: FormData): Prom
 
 /** UPI mode: the money did not arrive (or the transaction ID was wrong). Releases the slot and tells the guest how to reach us. */
 export async function rejectUpiPaymentAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("payments");
+  const who = await requireStaff("payments");
   const id = str(f, "bookingId");
   const r = await releaseUpiBooking(id, { actor: who, paymentNote: `Not received (checked by ${who})`, cancelReason: "UPI payment not received", auditAction: "payment.upi_rejected" });
   if (!r.released) return { error: "No UPI payment is waiting to be checked for this booking." };
@@ -428,7 +424,7 @@ export async function rejectUpiPaymentAction(_: ActionState, f: FormData): Promi
 }
 
 export async function recordPaymentAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("checkin");
+  const who = await requireStaff("checkin");
   const id = str(f, "bookingId");
   const b = await db.booking.findUnique({ where: { id } });
   const amount = money(f, "amount");
@@ -444,7 +440,7 @@ export async function recordPaymentAction(_: ActionState, f: FormData): Promise<
 }
 
 export async function setProgressAction(f: FormData) {
-  const who = await guard("checkin");
+  const who = await requireStaff("checkin");
   const id = str(f, "bookingId");
   const to = z.enum(["in_progress", "completed", "no_show"]).parse(str(f, "status"));
   const cur = await db.booking.findUnique({ where: { id } });
@@ -459,7 +455,7 @@ export async function setProgressAction(f: FormData) {
 
 /** Sends the pending refund to the payment gateway (full or partial amount set at cancellation). */
 export async function issueRefundAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("payments");
+  const who = await requireStaff("payments");
   const id = str(f, "bookingId");
   const r = await issueGatewayRefund(id, who);
   if (!r.ok) return { error: r.error };
@@ -467,7 +463,7 @@ export async function issueRefundAction(_: ActionState, f: FormData): Promise<Ac
 }
 
 export async function markRefundedAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("payments");
+  const who = await requireStaff("payments");
   const id = str(f, "bookingId");
   const b = await db.booking.findUnique({ where: { id } });
   if (!b || b.status !== "refund_pending") return { error: "Only bookings with a pending refund." };
@@ -497,7 +493,7 @@ export async function markRefundedAction(_: ActionState, f: FormData): Promise<A
 // ---------------------------------------------------------------- memberships
 
 export async function membershipUsageAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("memberships");
+  const who = await requireStaff("memberships");
   const id = str(f, "membershipId");
   const minutes = int(f, "minutes");
   const m = await db.creatorMembership.findUnique({ where: { id } });
@@ -515,7 +511,7 @@ export async function membershipUsageAction(_: ActionState, f: FormData): Promis
 
 /** Admin correction (goodwill credit or fix). Signed minutes; a written reason is mandatory. */
 export async function adjustCreditsAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("memberships");
+  const who = await requireStaff("memberships");
   const id = str(f, "membershipId");
   const minutes = int(f, "minutes");
   const note = str(f, "note");
@@ -535,7 +531,7 @@ export async function adjustCreditsAction(_: ActionState, f: FormData): Promise<
 // ---------------------------------------------------------------- recordings
 
 export async function attachRecordingAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("recordings");
+  const who = await requireStaff("recordings");
   const bookingId = str(f, "bookingId");
   const url = str(f, "url");
   const days = int(f, "expiryDays") ?? 7;
@@ -562,7 +558,7 @@ export async function attachRecordingAction(_: ActionState, f: FormData): Promis
 }
 
 export async function revokeRecordingAction(f: FormData) {
-  const who = await guard("recordings");
+  const who = await requireStaff("recordings");
   const id = str(f, "fileId");
   const r = await db.recordingFile.update({ where: { id }, data: { expiresAt: new Date() } });
   await audit(null, who, "recording.revoked", "Booking", r.bookingId, { file: id });
@@ -572,7 +568,7 @@ export async function revokeRecordingAction(f: FormData) {
 // ---------------------------------------------------------------- content and customers
 
 export async function saveTestimonialAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("content");
+  const who = await requireStaff("content");
   if (str(f, "name").length < 2 || str(f, "text").length < 10 || str(f, "source").length < 3) return { error: "Name, text and source (where it was posted) are required. Only real reviews." };
   const rating = int(f, "rating");
   const t = await db.testimonial.create({ data: { name: str(f, "name"), text: str(f, "text"), source: str(f, "source"), rating: rating && rating >= 1 && rating <= 5 ? rating : null } });
@@ -581,7 +577,7 @@ export async function saveTestimonialAction(_: ActionState, f: FormData): Promis
 }
 
 export async function saveGalleryImageAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("content");
+  const who = await requireStaff("content");
   if (!/^https:\/\//.test(str(f, "url")) || str(f, "alt").length < 3) return { error: "Image https URL and a description are required." };
   const g = await db.galleryImage.create({ data: { url: str(f, "url"), alt: str(f, "alt"), category: str(f, "category") || "studio", sortOrder: int(f, "sortOrder") ?? 0 } });
   await audit(null, who, "gallery.added", "GalleryImage", g.id);
@@ -589,7 +585,7 @@ export async function saveGalleryImageAction(_: ActionState, f: FormData): Promi
 }
 
 export async function toggleContentAction(f: FormData) {
-  const who = await guard("content");
+  const who = await requireStaff("content");
   const id = str(f, "id");
   if (str(f, "type") === "testimonial") {
     const t = await db.testimonial.findUnique({ where: { id } });
@@ -604,7 +600,7 @@ export async function toggleContentAction(f: FormData) {
 
 /** Data deletion request: anonymise personal data, keep financial/legal records. */
 export async function anonymiseCustomerAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("customers");
+  const who = await requireStaff("customers");
   const id = str(f, "customerId");
   const c = await db.customer.findUnique({ where: { id }, include: { bookings: true } });
   if (!c) return { error: "Not found." };
@@ -619,7 +615,7 @@ export async function anonymiseCustomerAction(_: ActionState, f: FormData): Prom
 }
 
 export async function saveAssetAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("calendar");
+  const who = await requireStaff("calendar");
   const name = str(f, "name");
   const kind = str(f, "kind") === "equipment" ? "equipment" : "staff";
   const ids = f.getAll("packageIds").map(String).filter((id) => getPackage(id));
@@ -634,7 +630,7 @@ export async function saveAssetAction(_: ActionState, f: FormData): Promise<Acti
 
 /** Publishes a guest's feedback as a testimonial. Only when the guest ticked consent and wrote a comment. */
 export async function publishFeedbackAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("content");
+  const who = await requireStaff("content");
   const fb = await db.feedback.findUnique({ where: { id: str(f, "id") }, include: { booking: true } });
   if (!fb) return { error: "Feedback not found." };
   if (!fb.allowPublish) return { error: "The guest did not allow publishing this feedback." };
@@ -654,7 +650,7 @@ export async function publishFeedbackAction(_: ActionState, f: FormData): Promis
  * "Name — detail" (detail optional). Empty list hides the section; nothing is shown that staff did not enter.
  */
 export async function saveEquipmentAction(_: ActionState, f: FormData): Promise<ActionState> {
-  const who = await guard("calendar");
+  const who = await requireStaff("calendar");
   const resource = str(f, "resource");
   if (!["room", "studio"].includes(resource)) return { error: "Unknown space." };
   const items = String(f.get("items") ?? "")

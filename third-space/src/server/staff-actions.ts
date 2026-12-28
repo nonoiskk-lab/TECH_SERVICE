@@ -8,8 +8,8 @@ import { requireRole } from "@/server/admin/auth";
 import { canOpsTransition } from "@/server/booking-state";
 import { istTimeLabel, toIstIso } from "@/server/slots/time";
 import type { ActionState } from "@/server/admin/actions";
+import { str } from "@/lib/form";
 
-const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const LIVE = ["confirmed", "checked_in", "in_progress"];
 
 function refresh(id: string) {

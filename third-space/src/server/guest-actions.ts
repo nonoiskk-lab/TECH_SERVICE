@@ -10,9 +10,9 @@ import { refundFor } from "@/lib/pricing";
 import { openManualRefund } from "@/server/manual-refund";
 import { ensureCatalog } from "@/server/catalog";
 import { guestRescheduleBlock, moveBooking } from "@/server/reschedule";
+import { str } from "@/lib/form";
 
 export type GuestState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
-const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 /** Find a booking with ID + phone + email (all three must match). Rate-limited. */
 export async function findBookingAction(_: GuestState, f: FormData): Promise<GuestState> {
