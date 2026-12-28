@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { confirmSetupAction, requestSetupCodeAction } from "@/server/admin/actions";
+import { PasswordInput } from "@/components/admin/password-input";
 
 /** First-time account setup and password reset: email, then a one-time code + a new password. */
 export function AdminSetupForm() {
@@ -47,7 +48,7 @@ export function AdminSetupForm() {
           </label>
           <label className="block">
             <span className="mb-1 block text-sm text-muted">New password (10+ characters)</span>
-            <input name="password" type="password" minLength={10} required autoComplete="new-password" className="ts-input" data-testid="setup-password" />
+            <PasswordInput name="password" autoComplete="new-password" minLength={10} testId="setup-password" />
           </label>
           {confirmState?.error && (
             <p role="alert" className="text-sm text-danger">

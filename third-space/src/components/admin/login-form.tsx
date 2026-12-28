@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { loginAction, passwordLoginAction } from "@/server/admin/actions";
 import { ActionForm } from "@/components/admin/action-form";
+import { PasswordInput } from "@/components/admin/password-input";
 
 /** Everyday login: email + password. First-time setup and password reset happen at /admin/setup. */
 export function AdminLoginForm() {
@@ -17,7 +18,7 @@ export function AdminLoginForm() {
         </label>
         <label className="block">
           <span className="mb-1 block text-sm text-muted">Password</span>
-          <input name="password" type="password" required autoComplete="current-password" className="ts-input" data-testid="admin-login-password" />
+          <PasswordInput name="password" autoComplete="current-password" testId="admin-login-password" />
         </label>
         {state?.error && (
           <p role="alert" className="text-sm text-danger">
@@ -44,7 +45,7 @@ export function AdminLoginForm() {
             </label>
             <label className="block">
               <span className="mb-1 block text-sm text-muted">Password</span>
-              <input name="password" type="password" className="ts-input" autoComplete="current-password" required data-testid="admin-password" />
+              <PasswordInput name="password" autoComplete="current-password" testId="admin-password" />
             </label>
           </ActionForm>
         </div>
