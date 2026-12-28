@@ -29,9 +29,10 @@ export function AdminLoginForm() {
           {pending ? "…" : "Log in"}
         </button>
       </form>
-      <a href="/admin/setup" className="block text-center text-sm text-muted underline">
-        First time, or forgot your password?
+      <a href="/admin/setup" className="ts-btn w-full text-center text-sm" data-testid="goto-setup">
+        Create account
       </a>
+      <p className="text-center text-xs text-muted">Already set up but forgot your password? Same link works for that too.</p>
 
       {/* Temporary fallback while the Resend sending domain isn't verified (emails, setup codes included, fail to send):
           the shared owner password still works, so this isn't locked out behind the one thing that's currently broken. */}
