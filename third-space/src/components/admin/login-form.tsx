@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { requestLoginCodeAction, verifyLoginCodeAction } from "@/server/admin/actions";
+import { loginAction, requestLoginCodeAction, verifyLoginCodeAction } from "@/server/admin/actions";
+import { ActionForm } from "@/components/admin/action-form";
 
 /** Email, then the one-time code sent to it. No name or password field: see actions.ts for why. */
 export function AdminLoginForm() {
@@ -58,6 +59,24 @@ export function AdminLoginForm() {
           </button>
         </form>
       )}
+
+      {/* Temporary fallback while the Resend sending domain isn't verified (emails, OTP included, fail to send):
+          the owner password still works, so this isn't locked out behind the one thing that's currently broken. */}
+      <details className="pt-2">
+        <summary className="cursor-pointer text-sm text-muted">Code not arriving? Use the owner password</summary>
+        <div className="mt-3">
+          <ActionForm action={loginAction} submit="Log in with password" testId="admin-password-login">
+            <label className="block">
+              <span className="mb-1 block text-sm text-muted">Name or email</span>
+              <input name="name" className="ts-input" autoComplete="username" required data-testid="admin-name" />
+            </label>
+            <label className="block">
+              <span className="mb-1 block text-sm text-muted">Password</span>
+              <input name="password" type="password" className="ts-input" autoComplete="current-password" required data-testid="admin-password" />
+            </label>
+          </ActionForm>
+        </div>
+      </details>
     </div>
   );
 }
