@@ -53,7 +53,7 @@ export type NotifyKind =
   | "owner_new_booking";
 
 /** Kinds meant for the owner/venue team, not the guest. WhatsApp for these uses a one-variable template (the whole message), not the guest layout. */
-const STAFF_KINDS = new Set<string>(["staff_upi_submitted", "staff_upi_alert", "staff_upi_released", "owner_new_booking"]);
+const STAFF_KINDS = new Set<string>(["staff_upi_submitted", "staff_upi_alert", "staff_upi_released", "staff_new_enquiry", "owner_new_booking"]);
 
 export type MessageExtra = { link?: string; utr?: string; amount?: number; refundUtr?: string };
 
@@ -191,6 +191,7 @@ const SUBJECTS: Record<string, string> = {
   staff_upi_submitted: "New UPI payment to check",
   staff_upi_alert: "UPI payment waiting too long to be checked",
   staff_upi_released: "UPI booking released: payment not verified in time",
+  staff_new_enquiry: "New enquiry received",
   owner_new_booking: "New booking received",
 };
 
@@ -256,7 +257,7 @@ export async function queueAccountEmail(to: string, kind: "password_reset", body
  * Alert for the venue team (email to the business address; also shown in /admin). Written to the outbox like every message, so it is
  * never lost: it goes out when an email provider is connected, and is visible under Messages until then.
  */
-export async function notifyStaff(kind: "staff_upi_submitted" | "staff_upi_alert" | "staff_upi_released", body: string, bookingId?: string) {
+export async function notifyStaff(kind: "staff_upi_submitted" | "staff_upi_alert" | "staff_upi_released" | "staff_new_enquiry", body: string, bookingId?: string) {
   const row = await db.notification.create({ data: { kind, channel: "email", to: contact.email, body: `THIRD SPACE staff alert:\n${body}`, bookingId } });
   await deliver(row.id).catch(() => undefined);
 }

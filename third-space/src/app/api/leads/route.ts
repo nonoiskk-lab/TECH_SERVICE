@@ -2,7 +2,7 @@ import { z } from "zod";
 import { enquiryPurposes, isLegalGateOpen } from "@/config/site";
 import { db } from "@/server/db";
 import { json } from "@/lib/api";
-import { notifyEnquiry } from "@/server/notify";
+import { notifyEnquiry, notifyStaff } from "@/server/notify";
 
 const Body = z.object({
   purpose: z.string(),
@@ -21,5 +21,9 @@ export async function POST(req: Request) {
   const lead = await db.lead.create({ data: parsed.data });
   // Acknowledge on WhatsApp when a provider is configured; never blocks the response on failure.
   await notifyEnquiry(parsed.data.phone, parsed.data.name).catch(() => undefined);
+  // The lead is always saved and visible at /admin/leads regardless, but without this the owner had no
+  // way to learn a new enquiry had arrived short of checking that page themselves.
+  const lines = [`${parsed.data.name} (${parsed.data.phone}) · ${purpose.label.en}`, parsed.data.message || "(no message)"];
+  await notifyStaff("staff_new_enquiry", lines.join("\n")).catch(() => undefined);
   return json({ ok: true, id: lead.id }, 201);
 }
