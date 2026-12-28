@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
-import { adminLogin, bookPodcast, isOpen, staffLogin } from "./helpers";
+import { adminLogin, bookPodcast, isOpen, setStaffPassword, staffLogin } from "./helpers";
 
 const db = new PrismaClient({ datasources: { db: { url: process.env.TEST_DATABASE_URL ?? "postgresql://thirdspace:thirdspace@localhost:5432/thirdspace_test" } } });
 test.afterAll(async () => { await db.$disconnect(); });
@@ -21,13 +21,14 @@ test("staff portal: assigned booking, room ready, check-in, notes, issue, comple
   await f.getByLabel("Role").selectOption("staff");
   await f.getByRole("button", { name: "Save account" }).click();
   await expect(f.getByRole("status")).toContainText(`Saved ${email}`);
+  await setStaffPassword(email); // stands in for them completing /admin/setup themselves
 
   await page.goto(`/admin/bookings/${bookingId}`);
   await page.getByTestId("assign-form").getByLabel("Runs this booking").selectOption({ label: staffName });
   await page.getByTestId("assign-form").getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("assign-form").getByRole("status")).toContainText("Assigned");
 
-  // 2. Staff log in (their own email, no password) and land in the staff portal.
+  // 2. Staff log in (their own email + password) and land in the staff portal.
   await page.context().clearCookies();
   await staffLogin(page, email);
   await expect(page).toHaveURL(/\/staff$/);

@@ -7,14 +7,23 @@ test.describe("Booking software (admin)", () => {
   test("admin needs a login", async ({ page }) => {
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/login/);
-    // Step 1 never reveals whether the email has an account; a made-up email still gets the same message...
     await page.getByTestId("login-email").fill("intruder@thirdspace.test");
-    await page.getByTestId("login-send-code").click();
-    await expect(page.getByTestId("admin-login")).toContainText("If that email has an admin account");
+    await page.getByTestId("admin-login-password").fill("wrong-password");
+    await page.getByTestId("login-submit").click();
+    await expect(page.getByTestId("admin-login").getByRole("alert")).toHaveText("Wrong email or password.");
+  });
+
+  test("account setup never reveals whether an email has an account", async ({ page }) => {
+    await page.goto("/admin/setup");
+    // Step 1 never reveals whether the email has an account; a made-up email still gets the same message...
+    await page.getByTestId("setup-email").fill("intruder@thirdspace.test");
+    await page.getByTestId("setup-send-code").click();
+    await expect(page.getByTestId("admin-setup")).toContainText("If that email has an admin account");
     // ...but there is no real code waiting for it, so even the test's own mock code is wrong for this email.
-    await page.getByTestId("login-code").fill("123456");
-    await page.getByTestId("login-verify-code").click();
-    await expect(page.getByTestId("admin-login").getByRole("alert")).toHaveText("Wrong or expired code.");
+    await page.getByTestId("setup-code").fill("123456");
+    await page.getByTestId("setup-password").fill("some-long-enough-password");
+    await page.getByTestId("setup-confirm").click();
+    await expect(page.getByTestId("admin-setup").getByRole("alert")).toHaveText("Wrong or expired code.");
   });
 
   test("check-in records only '18+ verified', balance, and the acceptance record", async ({ page }) => {

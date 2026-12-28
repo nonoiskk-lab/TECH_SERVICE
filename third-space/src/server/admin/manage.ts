@@ -262,7 +262,7 @@ export async function saveStaffAction(_: ActionState, f: FormData): Promise<Acti
   if (existing) await db.staffUser.update({ where: { email }, data });
   else await db.staffUser.create({ data: { email, ...data } });
   await audit(null, who, existing ? "staff.updated" : "staff.created", "StaffUser", email, { role, active: data.active });
-  return done(["/admin/staff"], `Saved ${email}. They log in with this email at /admin/login — no password to set.`);
+  return done(["/admin/staff"], `Saved ${email}. They set a password at /admin/setup, then log in with this email at /admin/login.`);
 }
 
 // ---------------------------------------------------------------- bookings: manual, reschedule, payments

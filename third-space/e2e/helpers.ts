@@ -1,5 +1,18 @@
 import { expect, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
+import { randomBytes, scrypt as scryptCb } from "node:crypto";
+import { promisify } from "node:util";
+
+const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
+
+/** Mirrors src/server/admin/auth.ts's hashPassword, so tests can seed a StaffUser with a known password directly. */
+async function testHashPassword(pw: string) {
+  const salt = randomBytes(16);
+  const key = await scrypt(pw, salt, 64);
+  return `scrypt$${salt.toString("base64")}$${key.toString("base64")}`;
+}
+
+export const TEST_PASSWORD = "test-password-123";
 
 export const isOpen = (info: TestInfo) => info.project.name === "gate-open";
 
@@ -63,29 +76,29 @@ export async function openTerms(page: Page) {
 }
 
 /**
- * Logs in as a seeded super_admin test account via the real email + one-time code flow (code is mocked
- * outside production). A fresh email every call, not a shared one: the login code is keyed by email and
- * one-time-use, so two tests sharing an email race to consume the same code and one gets "Wrong or
- * expired code." The name stays "Asha (test)" — several specs assert that exact string.
+ * Logs in as a seeded super_admin test account via email + password (seeded directly with a known
+ * password hash, same as a real account after it finishes /admin/setup). A fresh email every call, not
+ * a shared one, so parallel tests never contend on the same row. The name stays "Asha (test)" — several
+ * specs assert that exact string.
  */
 export async function adminLogin(page: Page) {
   const email = `asha+${Date.now()}-${Math.random().toString(36).slice(2, 8)}@thirdspace.test`;
-  await helpersDb.staffUser.create({ data: { email, name: "Asha (test)", role: "super_admin", active: true } });
-  await page.goto("/admin/login");
-  await page.getByTestId("login-email").fill(email);
-  await page.getByTestId("login-send-code").click();
-  await page.getByTestId("login-code").fill("123456");
-  await page.getByTestId("login-verify-code").click();
+  await helpersDb.staffUser.create({ data: { email, name: "Asha (test)", role: "super_admin", active: true, passwordHash: await testHashPassword(TEST_PASSWORD) } });
+  await staffLogin(page, email);
   await expect(page.getByTestId("readiness")).toBeVisible();
 }
 
-/** Logs a given, already-created StaffUser email into the staff portal (not super_admin) via the same flow. */
+/** Sets TEST_PASSWORD as an already-created StaffUser's password directly, standing in for the real /admin/setup flow. */
+export async function setStaffPassword(email: string) {
+  await helpersDb.staffUser.update({ where: { email }, data: { passwordHash: await testHashPassword(TEST_PASSWORD) } });
+}
+
+/** Logs a given, already-created StaffUser email into the staff portal (not super_admin) via email + password. */
 export async function staffLogin(page: Page, email: string) {
   await page.goto("/admin/login");
   await page.getByTestId("login-email").fill(email);
-  await page.getByTestId("login-send-code").click();
-  await page.getByTestId("login-code").fill("123456");
-  await page.getByTestId("login-verify-code").click();
+  await page.getByTestId("admin-login-password").fill(TEST_PASSWORD);
+  await page.getByTestId("login-submit").click();
 }
 
 /** Books a podcast slot through the UI and returns the booking ID. */

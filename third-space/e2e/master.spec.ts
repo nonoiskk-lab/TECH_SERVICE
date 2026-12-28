@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type APIRequestContext } from "@playwright/test";
-import { acceptTerms, adminLogin, bookPodcast, chooseDate, fillDetailsAndVerify, firstAvailableSlot, isOpen, staffLogin } from "./helpers";
+import { acceptTerms, adminLogin, bookPodcast, chooseDate, fillDetailsAndVerify, firstAvailableSlot, isOpen, setStaffPassword, staffLogin } from "./helpers";
 
 const WEBHOOK_SECRET = "test-webhook-secret";
 
@@ -147,6 +147,7 @@ test.describe("Payments, My Booking and admin controls", () => {
     await f.getByLabel("Role").selectOption("staff");
     await f.getByRole("button", { name: "Save account" }).click();
     await expect(f.getByRole("status")).toContainText(`Saved ${email}`);
+    await setStaffPassword(email);
 
     await page.context().clearCookies();
     await staffLogin(page, email);

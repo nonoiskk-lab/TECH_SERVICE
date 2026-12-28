@@ -9,7 +9,7 @@ import { db } from "@/server/db";
 import { audit } from "@/server/audit";
 import { openManualRefund } from "@/server/manual-refund";
 import { notifyBooking } from "@/server/notify";
-import { checkPassword, endSession, requireStaff, startSession, verifyPassword, type Role } from "./auth";
+import { checkPassword, endSession, hashPassword, requireStaff, startSession, verifyPassword, type Role } from "./auth";
 import { sendLoginCode, verifyLoginCode } from "./otp";
 import { clientKey, rateLimit } from "@/server/rate-limit";
 import { formatINR } from "@/lib/pricing";
@@ -22,10 +22,9 @@ const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const emailKey = (prefix: string, email: string) => `${prefix}:${createHash("sha256").update(email).digest("hex").slice(0, 24)}`;
 
 /**
- * Name/shared-password login — replaced by email + one-time code (requestLoginCodeAction /
- * verifyLoginCodeAction below). No page links to this anymore, so it is unreachable from the live site;
- * it stays only as a safety net until the owner has confirmed the new login actually works for them in
- * production, and is removed at that point along with ADMIN_PASSWORD and StaffUser.passwordHash.
+ * Shared owner-password login (bootstrap path) kept as a collapsed "Code not arriving?" fallback on
+ * /admin/login, since /admin/setup's code still goes by email and the Resend sending domain isn't
+ * verified yet. Remove ADMIN_PASSWORD and this action once email delivery is confirmed working.
  */
 export async function loginAction(_: ActionState, f: FormData): Promise<ActionState> {
   const id = str(f, "name");
@@ -53,11 +52,30 @@ export async function loginAction(_: ActionState, f: FormData): Promise<ActionSt
   redirect("/admin");
 }
 
-/** Step 1 of the current admin login: email only. Never reveals whether the email has an account. */
-export async function requestLoginCodeAction(_: ActionState, f: FormData): Promise<ActionState> {
+/** Everyday admin login: email + the password set up via /admin/setup. */
+export async function passwordLoginAction(_: ActionState, f: FormData): Promise<ActionState> {
+  const email = str(f, "email").toLowerCase();
+  const password = str(f, "password");
+  if (!/.+@.+\..+/.test(email)) return { error: "Enter your email." };
+  if (!(await rateLimit(await clientKey("login"), 10, 900)) || !(await rateLimit(emailKey("login", email), 8, 900))) {
+    return { error: "Too many attempts. Wait 15 minutes." };
+  }
+  const u = await db.staffUser.findUnique({ where: { email } });
+  if (!u || !u.active || !u.passwordHash || !(await verifyPassword(password, u.passwordHash))) {
+    await audit(null, email.slice(0, 60), "admin.login_failed", "Admin");
+    return { error: "Wrong email or password." };
+  }
+  await db.staffUser.update({ where: { id: u.id }, data: { lastLoginAt: new Date() } });
+  await startSession({ id: u.id, name: u.name, role: u.role as Role });
+  await audit(null, u.name, "admin.login", "Admin", u.id, { role: u.role });
+  redirect(u.role === "staff" ? "/staff" : "/admin");
+}
+
+/** Step 1 of account setup/password reset: email only. Never reveals whether the email has an account. */
+export async function requestSetupCodeAction(_: ActionState, f: FormData): Promise<ActionState> {
   const email = str(f, "email").toLowerCase();
   if (!/.+@.+\..+/.test(email)) return { error: "Enter a valid email address." };
-  if (!(await rateLimit(await clientKey("login-otp-send"), 10, 900)) || !(await rateLimit(emailKey("login-otp-send", email), 5, 900))) {
+  if (!(await rateLimit(await clientKey("setup-send"), 10, 900)) || !(await rateLimit(emailKey("setup-send", email), 5, 900))) {
     return { error: "Too many attempts. Wait 15 minutes." };
   }
   const u = await db.staffUser.findUnique({ where: { email } });
@@ -65,28 +83,30 @@ export async function requestLoginCodeAction(_: ActionState, f: FormData): Promi
     try {
       await sendLoginCode(email);
     } catch (e) {
-      console.error("admin login code send failed:", e instanceof Error ? e.message : e);
+      console.error("admin setup code send failed:", e instanceof Error ? e.message : e);
       return { error: "Could not send the code right now. Try again shortly." };
     }
   }
-  return { ok: "If that email has an admin account, a login code is on its way." };
+  return { ok: "If that email has an admin account, a code is on its way." };
 }
 
-/** Step 2: the 6-digit code from that email. */
-export async function verifyLoginCodeAction(_: ActionState, f: FormData): Promise<ActionState> {
+/** Step 2: the code from that email, plus a new password. Verifying the code proves email ownership once; the password is what every later login uses. */
+export async function confirmSetupAction(_: ActionState, f: FormData): Promise<ActionState> {
   const email = str(f, "email").toLowerCase();
   const code = str(f, "code");
-  if (!(await rateLimit(await clientKey("login-otp-verify"), 20, 900)) || !(await rateLimit(emailKey("login-otp-verify", email), 8, 900))) {
+  const password = str(f, "password");
+  if (!(await rateLimit(await clientKey("setup-verify"), 20, 900)) || !(await rateLimit(emailKey("setup-verify", email), 8, 900))) {
     return { error: "Too many attempts. Wait 15 minutes." };
   }
+  if (password.length < 10) return { error: "Password must be at least 10 characters." };
   const u = await db.staffUser.findUnique({ where: { email } });
   if (!u || !u.active || !(await verifyLoginCode(email, code))) {
-    await audit(null, email.slice(0, 60), "admin.login_failed", "Admin");
+    await audit(null, email.slice(0, 60), "admin.setup_failed", "Admin");
     return { error: "Wrong or expired code." };
   }
-  await db.staffUser.update({ where: { id: u.id }, data: { lastLoginAt: new Date() } });
+  await db.staffUser.update({ where: { id: u.id }, data: { passwordHash: await hashPassword(password), lastLoginAt: new Date() } });
   await startSession({ id: u.id, name: u.name, role: u.role as Role });
-  await audit(null, u.name, "admin.login", "Admin", u.id, { role: u.role, via: "email code" });
+  await audit(null, u.name, "admin.password_set", "Admin", u.id, { role: u.role });
   redirect(u.role === "staff" ? "/staff" : "/admin");
 }
 

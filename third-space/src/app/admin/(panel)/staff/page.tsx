@@ -50,7 +50,7 @@ export default async function StaffPage() {
                 ))}
               </select>
             </Field>
-            <p className="text-xs text-muted">They log in at /admin/login with this email and a one-time code — no password to set.</p>
+            <p className="text-xs text-muted">They set their own password at /admin/setup (email code once, to confirm it&apos;s them), then log in with this email + that password.</p>
             <label className="flex min-h-11 items-center gap-3 text-sm">
               <input type="checkbox" name="active" defaultChecked className="h-5 w-5" /> Active (untick to block login at once)
             </label>
