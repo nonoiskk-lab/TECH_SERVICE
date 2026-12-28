@@ -4,6 +4,9 @@ import type { GatewayPayment, PaymentService } from "@/server/slots/types";
 import { contact } from "@/config/site";
 import { isValidVpa } from "@/lib/upi";
 
+/** A plain `fetch` with no signal can hang indefinitely on a stalled gateway; every call here bounds it. */
+const GATEWAY_TIMEOUT_MS = 8000;
+
 /**
  * Payment adapters. With RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET set, real
  * Razorpay orders are created and the checkout signature is verified.
@@ -69,6 +72,7 @@ function razorpay(keyId: string, secret: string): PaymentService {
         method: "POST",
         headers: { "content-type": "application/json", authorization: auth },
         body: JSON.stringify({ amount, currency: "INR", receipt }),
+        signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
       });
       if (!r.ok) throw new Error(`RAZORPAY_ORDER_FAILED_${r.status}`);
       const j = (await r.json()) as { id: string };
@@ -83,6 +87,7 @@ function razorpay(keyId: string, secret: string): PaymentService {
           "X-Refund-Idempotency": receipt, // same receipt => Razorpay returns the same refund, never a second one
         },
         body: JSON.stringify({ amount, speed: "normal", receipt }),
+        signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
       });
       if (!r.ok) throw new Error(`RAZORPAY_REFUND_FAILED_${r.status}`);
       const j = (await r.json()) as { id: string; status: string };
@@ -91,13 +96,14 @@ function razorpay(keyId: string, secret: string): PaymentService {
     async listOrderPayments(orderId) {
       const r = await fetch(`${API}/v1/orders/${encodeURIComponent(orderId)}/payments`, {
         headers: { authorization: auth },
+        signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
       });
       if (!r.ok) throw new Error(`RAZORPAY_LIST_FAILED_${r.status}`);
       const j = (await r.json()) as { items?: { id: string; status: string; amount: number; currency: string }[] };
       return (j.items ?? []).map((p) => ({ id: p.id, status: p.status as GatewayPayment["status"], amount: p.amount, currency: p.currency }));
     },
     async settle(paymentId, expectedAmount) {
-      const get = await fetch(`${API}/v1/payments/${encodeURIComponent(paymentId)}`, { headers: { authorization: auth } });
+      const get = await fetch(`${API}/v1/payments/${encodeURIComponent(paymentId)}`, { headers: { authorization: auth }, signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS) });
       if (!get.ok) throw new Error(`RAZORPAY_PAYMENT_FAILED_${get.status}`);
       const p = (await get.json()) as { status: string; amount: number; currency: string };
       // Never capture money that is not exactly what we ordered.
@@ -107,6 +113,7 @@ function razorpay(keyId: string, secret: string): PaymentService {
           method: "POST",
           headers: { "content-type": "application/json", authorization: auth },
           body: JSON.stringify({ amount: p.amount, currency: p.currency }),
+          signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
         });
         if (!cap.ok) throw new Error(`RAZORPAY_CAPTURE_FAILED_${cap.status}`);
         const c = (await cap.json()) as { status: string };
