@@ -202,8 +202,8 @@ export const booking = {
   advancePercent: 50,
   /** How long a selected slot is held for the guest during checkout. */
   holdMinutes: 15,
-  /** UPI mode: minutes the guest has to pay and enter the transaction ID. */
-  upiPayMinutes: 20,
+  /** UPI mode: minutes the guest has to pay and enter the transaction ID. Owner asked for 4 minutes, 28 Dec 2026. */
+  upiPayMinutes: 4,
   /** UPI mode: hours the slot stays held after the guest says they paid, while staff check the money arrived. */
   upiVerifyHours: 12,
   /**
