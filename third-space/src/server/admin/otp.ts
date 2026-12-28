@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomInt } from "node:crypto";
+import { after } from "next/server";
 import { db } from "@/server/db";
 
 /**
@@ -31,6 +32,8 @@ async function deliver(email: string, code: string) {
       subject: "Your THIRD SPACE admin login code",
       text: `Your one-time login code is ${code}. It expires in 10 minutes and works once. If you did not ask for this, ignore it.`,
     }),
+    // A plain fetch with no signal can hang indefinitely on a stalled provider.
+    signal: AbortSignal.timeout(8000),
   }).catch((e: Error) => ({ ok: false, status: 0, text: async () => e.message }) as unknown as Response);
   if (!r.ok) throw new Error(`email_${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
@@ -42,7 +45,11 @@ export async function sendLoginCode(email: string) {
     create: { email, codeHash: hash(email, code), expiresAt: new Date(Date.now() + 10 * 60_000) },
     update: { codeHash: hash(email, code), expiresAt: new Date(Date.now() + 10 * 60_000), attempts: 0 },
   });
-  await deliver(email, code);
+  // Deliver after this request's response has already gone out, not before: awaiting a live call to the
+  // email provider here would make a request for a real account visibly slower than one for an email
+  // with no account at all (which never reaches this function) - a timing side-channel that defeats the
+  // whole point of the caller returning the identical message either way.
+  after(() => deliver(email, code).catch((e: unknown) => console.error("admin login code send failed:", e instanceof Error ? e.message : e)));
 }
 
 export async function verifyLoginCode(email: string, code: string): Promise<boolean> {

@@ -76,6 +76,11 @@ export async function passwordLoginAction(_: ActionState, f: FormData): Promise<
  * email has an account, is inactive, or the send itself failed (a provider outage, say) - a different
  * message for a send failure would tell an attacker which emails are real accounts just as surely as
  * revealing unregistered ones would. Failures are logged server-side only.
+ *
+ * `sendLoginCode` itself defers the actual email delivery to run after this response has gone out
+ * (see src/server/admin/otp.ts), so a real account never makes this request measurably slower than a
+ * made-up one - a timing side-channel that would otherwise leak exactly what the identical message
+ * below is meant to hide.
  */
 export async function requestSetupCodeAction(_: ActionState, f: FormData): Promise<ActionState> {
   const email = str(f, "email").toLowerCase();
@@ -84,13 +89,7 @@ export async function requestSetupCodeAction(_: ActionState, f: FormData): Promi
     return { error: "Too many attempts. Wait 15 minutes." };
   }
   const u = await db.staffUser.findUnique({ where: { email } });
-  if (u && u.active) {
-    try {
-      await sendLoginCode(email);
-    } catch (e) {
-      console.error("admin setup code send failed:", e instanceof Error ? e.message : e);
-    }
-  }
+  if (u && u.active) await sendLoginCode(email);
   return { ok: "If that email has an admin account, a code is on its way." };
 }
 

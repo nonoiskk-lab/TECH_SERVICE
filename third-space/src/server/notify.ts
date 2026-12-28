@@ -1,11 +1,15 @@
 import { paiseToInput as rupees } from "@/lib/money";
 import "server-only";
+import { after } from "next/server";
 import type { Booking } from "@prisma/client";
 import { getPackage } from "@/config/packages";
 import { booking as bookingCfg, contact, siteUrl } from "@/config/site";
 import { db } from "@/server/db";
 import { istTimeLabel, toIstIso } from "@/server/slots/time";
 import { bookingTicketPdf } from "@/server/ticket";
+
+/** A plain `fetch` with no signal can hang indefinitely on a stalled provider; every call here bounds it. */
+const PROVIDER_TIMEOUT_MS = 8000;
 
 /**
  * Customer notifications (WhatsApp + email).
@@ -144,6 +148,7 @@ async function sendWhatsApp(kind: NotifyKind, to: string, b: Booking | null, bod
       type: "template",
       template: { name: template, language: { code: process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en" }, components: [{ type: "body", parameters: params.map((text) => ({ type: "text", text })) }] },
     }),
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
   }).catch((e: Error) => ({ ok: false, status: 0, text: async () => e.message }) as unknown as Response);
   return r.ok ? { ok: true } : { ok: false, error: `whatsapp_${r.status}: ${(await r.text()).slice(0, 200)}` };
 }
@@ -158,6 +163,7 @@ async function sendEmail(to: string, subject: string, body: string, attachment?:
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
   }).catch((e: Error) => ({ ok: false, status: 0, text: async () => e.message }) as unknown as Response);
   return r.ok ? { ok: true } : { ok: false, error: `email_${r.status}: ${(await r.text()).slice(0, 200)}` };
 }
@@ -234,10 +240,16 @@ export async function notifyOwnerNewBooking(b: Booking) {
   for (const r of rows) await deliver(r.id).catch(() => undefined);
 }
 
-/** Account email that is not about a booking (password reset). Queued in the outbox, sent if email is configured. */
+/**
+ * Account email that is not about a booking (password reset). Queued in the outbox, sent if email is
+ * configured. Delivery runs in `after()`, once the response has gone out, not before: the caller
+ * (forgot-password) always returns the same generic message whether or not the login matches an
+ * account, and awaiting a live send here would make a real account's request measurably slower than a
+ * nonexistent one's - leaking by timing exactly what that identical message is meant to hide.
+ */
 export async function queueAccountEmail(to: string, kind: "password_reset", body: string) {
   const row = await db.notification.create({ data: { kind, channel: "email", to, body } });
-  await deliver(row.id).catch(() => undefined);
+  after(() => deliver(row.id).catch(() => undefined));
 }
 
 /**
