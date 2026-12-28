@@ -390,9 +390,6 @@ export const enquiryPurposes = [
   { id: "podcast", label: { en: "Podcast", hi: "Podcast" } as L, gated: false },
   { id: "creator", label: { en: "Creator Studio shoot", hi: "Creator Studio shoot" } as L, gated: false },
   { id: "celebration", label: { en: "Birthday / Anniversary", hi: "Birthday / Anniversary" } as L, gated: false },
-  { id: "corporate", label: { en: "Corporate", hi: "Corporate" } as L, gated: false },
-  { id: "creator-plan", label: { en: "Creator Plan", hi: "Creator Plan" } as L, gated: false },
-  { id: "custom-decor", label: { en: "Custom decor quote", hi: "Custom decor quote" } as L, gated: false },
   { id: "other", label: { en: "Other", hi: "Other" } as L, gated: false },
 ];
 
