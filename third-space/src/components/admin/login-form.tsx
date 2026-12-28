@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { loginAction, passwordLoginAction } from "@/server/admin/actions";
 import { ActionForm } from "@/components/admin/action-form";
-import { PasswordInput } from "@/components/admin/password-input";
+import { PasswordInput } from "@/components/password-input";
 
 /** Everyday login: email + password. First-time setup and password reset happen at /admin/setup. */
 export function AdminLoginForm() {
@@ -30,14 +30,14 @@ export function AdminLoginForm() {
         </button>
       </form>
       <a href="/admin/setup" className="ts-btn w-full text-center text-sm" data-testid="goto-setup">
-        Create account
+        Create account or reset password
       </a>
-      <p className="text-center text-xs text-muted">Already set up but forgot your password? Same link works for that too.</p>
+      <p className="text-center text-xs text-muted">Same link works whether this is your first time or you just forgot your password - it will not make a second account.</p>
 
       {/* Temporary fallback while the Resend sending domain isn't verified (emails, setup codes included, fail to send):
           the shared owner password still works, so this isn't locked out behind the one thing that's currently broken. */}
       <details className="pt-2">
-        <summary className="cursor-pointer text-sm text-muted">Code not arriving? Use the owner password</summary>
+        <summary className="ts-btn-text flex cursor-pointer items-center justify-center text-sm text-muted">Trouble logging in? Use the owner password instead</summary>
         <div className="mt-3">
           <ActionForm action={loginAction} submit="Log in with password" testId="admin-password-login">
             <label className="block">

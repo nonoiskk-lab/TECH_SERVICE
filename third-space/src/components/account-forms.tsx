@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { customerLoginAction, requestPasswordResetAction, resetPasswordAction, signupAction, updateProfileAction, type AccountState } from "@/server/customer-actions";
+import { PasswordInput } from "@/components/password-input";
 
 function Msg({ s }: { s: AccountState }) {
   if (!s || (!s.error && !s.ok)) return null;
@@ -32,7 +33,7 @@ export function LoginForm({ l, next }: { l: L; next: string }) {
         <input name="login" className="ts-input" autoComplete="username" required defaultValue={state?.values?.login} data-testid="login-id" />
       </Field>
       <Field label={l.password}>
-        <input name="password" type="password" className="ts-input" autoComplete="current-password" required data-testid="login-password" />
+        <PasswordInput name="password" autoComplete="current-password" testId="login-password" />
       </Field>
       <Msg s={state} />
       <button className="ts-btn ts-btn-primary w-full" disabled={pending}>
@@ -58,7 +59,7 @@ export function SignupForm({ l, next }: { l: L; next: string }) {
         <input name="email" type="email" className="ts-input" autoComplete="email" required defaultValue={v.email} data-testid="signup-email" />
       </Field>
       <Field label={l.password}>
-        <input name="password" type="password" minLength={8} className="ts-input" autoComplete="new-password" required data-testid="signup-password" />
+        <PasswordInput name="password" autoComplete="new-password" minLength={8} testId="signup-password" />
       </Field>
       <label className="flex min-h-11 items-start gap-3 text-sm">
         <input type="checkbox" name="age18" required className="mt-1 h-5 w-5" data-testid="signup-age" /> {l.age18}
@@ -82,10 +83,10 @@ export function ProfileForm({ l, name, email, marketing }: { l: L; name: string;
         <input name="email" type="email" className="ts-input" defaultValue={email} required />
       </Field>
       <Field label={l.currentPassword}>
-        <input name="currentPassword" type="password" className="ts-input" autoComplete="current-password" />
+        <PasswordInput name="currentPassword" autoComplete="current-password" required={false} />
       </Field>
       <Field label={l.newPassword}>
-        <input name="newPassword" type="password" minLength={8} className="ts-input" autoComplete="new-password" />
+        <PasswordInput name="newPassword" autoComplete="new-password" minLength={8} required={false} />
       </Field>
       <label className="flex min-h-11 items-start gap-3 text-sm">
         <input type="checkbox" name="marketing" defaultChecked={marketing} className="mt-1 h-5 w-5" /> {l.marketing}
@@ -119,10 +120,10 @@ export function ResetForm({ token }: { token: string }) {
     <form action={action} className="ts-card space-y-4 p-6" data-testid="account-reset">
       <input type="hidden" name="token" value={token} />
       <Field label="New password (8+ characters)">
-        <input name="password" type="password" minLength={8} className="ts-input" autoComplete="new-password" required data-testid="reset-password" />
+        <PasswordInput name="password" autoComplete="new-password" minLength={8} testId="reset-password" />
       </Field>
       <Field label="Repeat new password">
-        <input name="confirm" type="password" minLength={8} className="ts-input" autoComplete="new-password" required data-testid="reset-confirm" />
+        <PasswordInput name="confirm" autoComplete="new-password" minLength={8} testId="reset-confirm" />
       </Field>
       <Msg s={state} />
       <button className="ts-btn ts-btn-primary w-full" disabled={pending}>

@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { confirmSetupAction, requestSetupCodeAction } from "@/server/admin/actions";
-import { PasswordInput } from "@/components/admin/password-input";
+import { PasswordInput } from "@/components/password-input";
 
 /** First-time account setup and password reset: email, then a one-time code + a new password. */
 export function AdminSetupForm() {
@@ -61,6 +61,13 @@ export function AdminSetupForm() {
           <button type="button" className="ts-btn ts-btn-ghost w-full text-sm" onClick={() => setBackToEmail(true)}>
             Use a different email
           </button>
+          <p className="text-center text-xs text-muted">
+            Code not arriving?{" "}
+            <a href="/admin/login" className="underline">
+              Log in with the owner password instead
+            </a>
+            .
+          </p>
         </form>
       )}
       <a href="/admin/login" className="block text-center text-sm text-muted underline">

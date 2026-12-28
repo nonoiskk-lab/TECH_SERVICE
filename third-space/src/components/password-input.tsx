@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 
-/** A password field with a "Show" toggle so the owner can see what they typed. */
+/** A password field with a "Show" toggle so people can see what they typed. */
 export function PasswordInput({
   name,
   autoComplete,
   minLength,
+  required = true,
   testId,
 }: {
   name: string;
   autoComplete: "current-password" | "new-password";
   minLength?: number;
+  required?: boolean;
   testId?: string;
 }) {
   const [shown, setShown] = useState(false);
@@ -20,7 +22,7 @@ export function PasswordInput({
       <input
         name={name}
         type={shown ? "text" : "password"}
-        required
+        required={required}
         autoComplete={autoComplete}
         minLength={minLength}
         className="ts-input flex-1"
