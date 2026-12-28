@@ -18,34 +18,38 @@ export async function dashboardMetrics(now = new Date()) {
   const monthStart = istDateTime(`${today.slice(0, 7)}-01`, "00:00");
   const weekEnd = istDateTime(addDays(today, 7), "00:00");
   const todayStart = istDateTime(today, "00:00");
-  const [payments, refunds, pending, upcoming, newCustomers, monthBookings, week] = await Promise.all([
-    db.payment.findMany({ where: { status: "captured", kind: { not: "refund" } }, select: { amount: true, createdAt: true } }),
-    db.payment.findMany({ where: { kind: "refund", status: "refunded" }, select: { amount: true, createdAt: true } }),
+  // Sums and per-status counts are computed in the DB (aggregate/groupBy), not by fetching every
+  // payment/booking the venue has ever taken into JS just to add them up - that fetch has no natural
+  // ceiling and gets slower and costlier every day this stays a live, growing business.
+  const [revenueAllAgg, revenueMonthAgg, refundsAllAgg, refundsMonthAgg, pending, upcoming, newCustomers, statusCounts, week] = await Promise.all([
+    db.payment.aggregate({ _sum: { amount: true }, where: { status: "captured", kind: { not: "refund" } } }),
+    db.payment.aggregate({ _sum: { amount: true }, where: { status: "captured", kind: { not: "refund" }, createdAt: { gte: monthStart } } }),
+    db.payment.aggregate({ _sum: { amount: true }, where: { kind: "refund", status: "refunded" } }),
+    db.payment.aggregate({ _sum: { amount: true }, where: { kind: "refund", status: "refunded", createdAt: { gte: monthStart } } }),
     db.booking.findMany({ where: { OR: [{ status: "pending_payment" }, { status: { in: ["confirmed", "checked_in"] }, balanceDue: { gt: 0 } }] }, select: { status: true, balanceDue: true } }),
     db.booking.count({ where: { status: { in: ["confirmed", "pending_payment"] }, start: { gte: now, lt: weekEnd } } }),
     db.customer.count({ where: { createdAt: { gte: monthStart } } }),
-    db.booking.findMany({ where: { createdAt: { gte: monthStart } }, select: { status: true } }),
+    db.booking.groupBy({ by: ["status"], where: { createdAt: { gte: monthStart } }, _count: { _all: true } }),
     db.booking.findMany({ where: { status: { in: LIVE }, start: { gte: todayStart, lt: weekEnd } }, select: { resource: true, start: true, end: true } }),
   ]);
-  const sum = (xs: { amount: number }[]) => xs.reduce((a, b) => a + b.amount, 0);
-  const inMonth = <T extends { createdAt: Date }>(xs: T[]) => xs.filter((x) => x.createdAt >= monthStart);
   const util = (resource: string) => {
     const used = week.filter((b) => b.resource === resource).reduce((a, b) => a + (b.end.getTime() - b.start.getTime()) / 60_000, 0);
     const open = openMinutes(resource, 7);
     return open ? Math.round((used / open) * 100) : 0;
   };
-  const cancelled = monthBookings.filter((b) => ["cancelled", "refund_pending", "refunded"].includes(b.status)).length;
+  const bookingsMonth = statusCounts.reduce((a, s) => a + s._count._all, 0);
+  const cancelled = statusCounts.filter((s) => ["cancelled", "refund_pending", "refunded"].includes(s.status)).reduce((a, s) => a + s._count._all, 0);
   return {
-    revenueMonth: sum(inMonth(payments)) - sum(inMonth(refunds)),
-    revenueAll: sum(payments) - sum(refunds),
+    revenueMonth: (revenueMonthAgg._sum.amount ?? 0) - (refundsMonthAgg._sum.amount ?? 0),
+    revenueAll: (revenueAllAgg._sum.amount ?? 0) - (refundsAllAgg._sum.amount ?? 0),
     pendingPayments: pending.filter((b) => b.status === "pending_payment").length,
     balanceDue: pending.filter((b) => b.status !== "pending_payment").reduce((a, b) => a + b.balanceDue, 0),
     upcoming7: upcoming,
     theatreUtil: util("room"),
     studioUtil: util("studio"),
     newCustomers,
-    cancellationRate: monthBookings.length ? Math.round((cancelled / monthBookings.length) * 100) : 0,
+    cancellationRate: bookingsMonth ? Math.round((cancelled / bookingsMonth) * 100) : 0,
     cancelledMonth: cancelled,
-    bookingsMonth: monthBookings.length,
+    bookingsMonth,
   };
 }

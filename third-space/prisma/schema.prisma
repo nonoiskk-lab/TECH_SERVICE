@@ -76,6 +76,9 @@ model Booking {
   @@index([resource, start])
   @@index([start])
   @@index([assignedStaffId, start])
+  @@index([status])
+  @@index([end])
+  @@index([createdAt])
   feedback         Feedback?
 
   /// Staff operations: who runs this booking, room preparation and internal notes.
@@ -216,6 +219,8 @@ model Notification {
   status    String    @default("queued") // queued | sent | failed
   sentAt    DateTime?
   createdAt DateTime  @default(now())
+
+  @@index([bookingId])
 }
 
 model EventCount {
@@ -408,6 +413,8 @@ model Payment {
   note      String   @default("")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([bookingId])
 }
 
 model WebhookEvent {
@@ -471,7 +478,8 @@ model StaffUser {
   assignedBookings Booking[]
 }
 
-/// One-time code for staff login by email, in place of a shared or per-person password.
+/// One-time code used to prove email ownership at /admin/setup (first-time account setup and
+/// password reset), not everyday login - everyday login is email + password (see StaffUser.passwordHash).
 model StaffLoginCode {
   email     String   @id
   codeHash  String

@@ -8,10 +8,12 @@ import { Card, H1, minutesAgo } from "@/components/admin/ui";
 export default async function ReportsPage() {
   await requireRole("reports");
   const since = minutesAgo(30 * 24 * 60);
-  const [m, pays, bookings, upiEvents, upiWaiting] = await Promise.all([
+  const [m, pays, statusGroups, upiEvents, upiWaiting] = await Promise.all([
     dashboardMetrics(),
     db.payment.findMany({ where: { status: { in: ["captured", "refunded"] } }, include: { booking: { select: { packageName: true, packageId: true, resource: true } } } }),
-    db.booking.findMany({ select: { status: true, packageName: true, packageId: true, resource: true, createdAt: true } }),
+    // Grouped in the DB, not fetched row by row just to be counted - this page shows all-time counts,
+    // which otherwise means pulling every booking the venue has ever taken on every load.
+    db.booking.groupBy({ by: ["status"], _count: { _all: true } }),
     db.auditLog.findMany({ where: { at: { gte: since }, action: { in: ["payment.upi_proof_submitted", "payment.upi_verified", "payment.upi_rejected", "payment.upi_expired_unverified"] } }, orderBy: { at: "desc" } }),
     db.payment.aggregate({ where: { provider: "upi", kind: { not: "refund" }, status: "pending", booking: { status: "pending_payment" } }, _sum: { amount: true }, _count: true }),
   ]);
@@ -39,8 +41,7 @@ export default async function ReportsPage() {
     }
     byMonth.set(k, e);
   }
-  const statusCounts = new Map<string, number>();
-  for (const b of bookings) statusCounts.set(b.status, (statusCounts.get(b.status) ?? 0) + 1);
+  const statusCounts = new Map(statusGroups.map((g) => [g.status, g._count._all]));
   const maxPkg = Math.max(1, ...byPackage.values());
   return (
     <>
