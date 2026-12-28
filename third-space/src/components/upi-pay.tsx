@@ -334,10 +334,11 @@ export function UpiPay(props: {
       data-testid="upi-confirmed"
       onClose={() => router.refresh()}
     >
-      <div className="ts-thanks-burst" aria-hidden="true">
-        <span className="ts-thanks-emoji" data-testid="upi-confirmed-emoji">
-          🎉
-        </span>
+      <div className="ts-success-badge" aria-hidden="true">
+        <svg viewBox="0 0 52 52" className="ts-success-icon h-14 w-14" data-testid="upi-confirmed-check">
+          <circle cx="26" cy="26" r="23" />
+          <path d="M15 27l7.5 7.5L37 18" />
+        </svg>
       </div>
       <h3 id="upi-confirmed-title" className="t-h3 mt-4">
         {l.confirmedTitle}
