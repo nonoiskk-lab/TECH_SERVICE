@@ -291,7 +291,7 @@ export default async function BookingDetail({ params }: PageProps<"/admin/bookin
           </Card>
         )}
 
-        {active && (
+        {["checked_in", "in_progress"].includes(b.status) && (
           <Card title="Stop session (rule breach or safety)" testId="stop">
             <ActionForm action={stopSessionAction} submit="Stop session and open incident" danger>
               <input type="hidden" name="bookingId" value={b.id} />

@@ -380,6 +380,16 @@ export async function confirmPayment(orderId: string, paymentId: string | undefi
     if (pay.status === "captured") {
       return { state: b.status === "refund_pending" ? ("refund_pending" as const) : ("confirmed" as const), bookingId: b.id, token: b.accessToken, fresh: false };
     }
+    if (b.status !== "pending_payment") {
+      // The booking already left pending_payment on its own - cancelled by the hold-expiry cron, stopped,
+      // completed, whatever - before this capture (a delayed webhook or a reconciliation pass) arrived. A
+      // late capture must never resurrect it to "confirmed"; record the money and flag it for a manual
+      // refund instead of silently reviving a booking the system, and possibly the guest, already closed.
+      await tx.payment.update({ where: { id: pay.id }, data: { status: "captured", paymentId: paymentId ?? null } });
+      const updated = await tx.booking.update({ where: { id: b.id }, data: { status: "refund_pending", advancePaid: { increment: pay.amount }, balanceDue: { decrement: pay.amount } } });
+      await audit(tx, actor, "payment.captured_after_cancel", "Booking", b.id, { orderId, paymentId, amount: pay.amount, bookingStatus: b.status });
+      return { state: "refund_pending" as const, bookingId: updated.id, token: updated.accessToken, fresh: true };
+    }
     await lock(tx, b.packageId);
     const hold = b.holdId ? await tx.hold.findUnique({ where: { id: b.holdId } }) : null;
     let ok = !!hold && hold.expiresAt > new Date();

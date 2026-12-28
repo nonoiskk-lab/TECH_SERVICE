@@ -203,6 +203,10 @@ export async function stopSessionAction(_: ActionState, f: FormData): Promise<Ac
   const id = str(f, "bookingId");
   const b = await db.booking.findUnique({ where: { id } });
   if (!b) return { error: "Booking not found." };
+  if (!canOpsTransition(b.status, "stopped", { start: b.start })) {
+    await audit(null, who, "booking.transition_refused", "Booking", id, { from: b.status, to: "stopped" });
+    return { error: "This booking can't be stopped from its current status." };
+  }
   const description = str(f, "description");
   if (description.length < 10) return { error: "Describe what happened (objective facts)." };
   const category = z.enum(["conduct", "prohibited_item", "content", "safety", "medical", "property", "other"]).safeParse(str(f, "category"));

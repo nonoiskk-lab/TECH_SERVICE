@@ -159,7 +159,7 @@ describe("not received", () => {
     expect((await prisma.auditLog.findFirstOrThrow({ where: { entityId: b.id, action: "payment.upi_rejected" } })).actor).toBe("Asha");
   });
 
-  it("a tick and a release racing each other cannot both win", async () => {
+  it("a tick and a release racing each other cannot both win, and never silently resurrect or lose money", async () => {
     const { confirmPayment } = await import("@/server/slots");
     const { releaseUpiBooking } = await import("@/server/upi-release");
     for (let i = 0; i < 6; i++) {
@@ -170,8 +170,15 @@ describe("not received", () => {
       ]);
       const row = await booking(b.id);
       const p = await payment(b.id);
+      // Three outcomes are all safe, depending only on which side wins the row lock: the tick wins outright
+      // (confirmed/captured), the release wins outright (cancelled/failed, no money recorded), or the release
+      // commits first and the tick's confirmPayment call then finds the booking already cancelled - it must
+      // still record the money (never lose it) without resurrecting the booking to confirmed, so it lands in
+      // refund_pending for a manual refund instead.
       expect(
-        (row.status === "confirmed" && p.status === "captured" && row.advancePaid === b.amount) || (row.status === "cancelled" && p.status === "failed" && row.advancePaid === 0),
+        (row.status === "confirmed" && p.status === "captured" && row.advancePaid === b.amount) ||
+          (row.status === "cancelled" && p.status === "failed" && row.advancePaid === 0) ||
+          (row.status === "refund_pending" && p.status === "captured" && row.advancePaid === b.amount),
         `${row.status}/${p.status}/${row.advancePaid}`,
       ).toBe(true);
     }

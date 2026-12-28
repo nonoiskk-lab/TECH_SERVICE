@@ -643,7 +643,7 @@ Devanagari falls back to Noto Sans Devanagari.
 - **Hold:** 15 minutes, created under `pg_advisory_xact_lock(hashtext('ts:'+resource))`, with an extra lock on shared assets. This is how double booking is prevented.
 - **Month view:** `GET /api/calendar?month&packageId&duration` returns `{date: available|full|unavailable}` from one query.
 - **Duration:** `resolveSession` sets work time + 30 minutes of setup; price = rate × time, with a floor at the package's starting price and the admin-set minimum (₹799).
-- **Reschedule:** `moveBooking()` marks the booking as "rescheduling" (which frees its slot), then takes a hold on the new time through the same lock and swaps it in. It rolls back if the new time isn't free.
+- **Reschedule:** `moveBooking()` takes a hold on the new time through the same lock first, without touching the booking's current status, then swaps the booking into the held time in one transaction. It rolls back if the new time isn't free. (Updated 28 Dec 2026 - see docs/PROGRESS.md: the earlier "mark it rescheduling first" approach could leave a booking stuck in limbo, neither busy nor held, if the process crashed mid-move.)
 
 ### Payment integration
 - Checkout creates a `pending_payment` booking, a `Payment(created)` row and a Razorpay order.
