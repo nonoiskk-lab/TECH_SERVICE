@@ -25,12 +25,12 @@ export default async function FeaturesPage() {
   const h = t.home2;
   const F = t.featuresPage;
   const P = t.pricing;
-  const { advancePercent, catalog } = flowEnv();
+  const { advancePercent, gateway, upi, catalog } = flowEnv();
   const tokens: Record<string, string> = {
     hold: String(catalog.holdMinutes),
     setup: String(sessionRules.setupMinutes),
     gap: String(hours.bufferMinutes),
-    payLine: advancePercent > 0 ? h.payOnline : h.payVenue,
+    payLine: gateway ? h.payOnline : upi ? h.payOnlineUpi : h.payVenue,
     advanceNote: advancePercent > 0 ? P.noteAdvance.replace("{pct}", String(advancePercent)) : P.noteVenue,
     minNote: P.noteMin.replace("{min}", formatINR(sessionRules.minimumCharge)),
     taxNote: P.noteTax.replace("{pct}", String(booking.taxPercent)),

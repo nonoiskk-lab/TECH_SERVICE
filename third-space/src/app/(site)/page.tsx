@@ -35,7 +35,7 @@ export default async function Home() {
   const { t, locale } = await getDict();
   const h = t.home2;
   const gateOpen = isLegalGateOpen();
-  const { advancePercent } = flowEnv();
+  const { advancePercent, gateway, upi } = flowEnv();
   const faqs = faqItems(t, locale, advancePercent);
   const steps = advancePercent > 0 ? t.home.steps : t.home.steps.map((s, i) => (i === 2 ? t.home.stepVenue : s));
   const from = formatINR(fromPrice(gateOpen));
@@ -67,7 +67,11 @@ export default async function Home() {
     })
     .filter((x): x is ServiceItem => x !== null);
   const featIcons = [CalendarIcon, LockIcon, ClockIcon, UserIcon, WalletIcon, ShieldIcon];
-  const feats = h.feats.map((f) => ({ ...f, d: f.d.replace("{payments}", advancePercent > 0 ? h.payOnline : h.payVenue) }));
+  // Matches the gateway that is actually live (payUpiOnly at checkout), so this line never promises cards/net banking we don't yet accept.
+  const feats = h.feats.map((f) => ({
+    ...f,
+    d: f.d.replace("{payments}", gateway ? h.payOnline : upi ? h.payOnlineUpi : h.payVenue),
+  }));
   const purposes = enquiryPurposes.filter((p) => !p.gated || gateOpen).map((p) => ({ id: p.id, label: tl(p.label, locale) }));
 
   return (

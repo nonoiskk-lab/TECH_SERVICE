@@ -184,6 +184,14 @@ export function PackageCard({
         {pkg.pricing.kind === "fixed" ? durationText(pkg.durationMinutes) : t.book.timeAuto} · {t.common.upTo} {pkg.capacity} {t.common.guests}
         {pkg.prepaidHours ? ` · ${pkg.prepaidHours} ${t.common.hours} prepaid` : ""}
       </p>
+      {pkg.pricing.kind === "fixed" && pkg.pricing.baseGuests && pkg.pricing.extraGuestPrice ? (
+        // So "Up to {capacity} guests" above never reads as contradicting the summary's "for {baseGuests} people".
+        <p className="text-xs text-faint">
+          {t.common.extraGuestNote
+            .replace("{base}", `${pkg.pricing.baseGuests} ${t.common.guests}`)
+            .replace("{rate}", formatINR(pkg.pricing.extraGuestPrice))}
+        </p>
+      ) : null}
       <p className="mt-3 text-muted">{tl(pkg.summary, locale)}</p>
       <h4 className="mt-4 text-xs font-semibold uppercase tracking-widest text-faint">{t.common.includes}</h4>
       <ul className="mt-2 space-y-1 text-sm">
