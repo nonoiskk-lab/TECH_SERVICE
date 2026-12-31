@@ -35,7 +35,11 @@ export type Session = {
   startingPrice: number;
   label: L;
 };
-export type SessionResult = { ok: true; session: Session } | { ok: false; reason: "NEED_TITLE" | "NEED_WORK" | "TOO_LONG" | "BAD_INPUT" };
+export type SessionResult =
+  | { ok: true; session: Session }
+  // `preview`: the session a fixed package would have anyway (title never changes its time or price), so the
+  // calendar and quote can still show while a title is missing — only paying stays blocked (booking-flow.tsx).
+  | { ok: false; reason: "NEED_TITLE" | "NEED_WORK" | "TOO_LONG" | "BAD_INPUT"; preview?: Session };
 
 const R = sessionRules;
 /** Time price in paise, rounded to a whole rupee so guests see clean prices (GST keeps its paise). */
@@ -68,12 +72,18 @@ export function resolveSession(pkg: Package, input: SessionInput, titles: TitleI
   let what: string;
   switch (p.kind) {
     case "fixed": {
-      if (pkg.requiresTitle && !titles.find((t) => t.id === input.titleId)) return { ok: false, reason: "NEED_TITLE" };
       const extra = p.extraGuestPrice && p.baseGuests ? p.extraGuestPrice * Math.max(0, (guestCount ?? p.baseGuests) - p.baseGuests) : 0;
-      return {
-        ok: true,
-        session: { workMinutes: pkg.durationMinutes, setupMinutes: 0, durationMinutes: pkg.durationMinutes, basePrice: pkg.price + extra, minimumApplied: false, startingPrice: pkg.price, label: pkg.name },
+      const session: Session = {
+        workMinutes: pkg.durationMinutes,
+        setupMinutes: 0,
+        durationMinutes: pkg.durationMinutes,
+        basePrice: pkg.price + extra,
+        minimumApplied: false,
+        startingPrice: pkg.price,
+        label: pkg.name,
       };
+      if (pkg.requiresTitle && !titles.find((t) => t.id === input.titleId)) return { ok: false, reason: "NEED_TITLE", preview: session };
+      return { ok: true, session };
     }
     case "title": {
       const title = titles.find((t) => t.id === input.titleId);

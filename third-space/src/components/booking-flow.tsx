@@ -159,7 +159,9 @@ export function BookingFlow(props: BookingFlowProps) {
   );
   const sessionInput = inputFor(packageId);
   const resolved = useMemo(() => (pkg ? resolveSession(pkg, sessionInput, titles, Math.min(guestCount, pkg.capacity)) : null), [pkg, sessionInput, titles, guestCount]);
-  const session = resolved?.ok ? resolved.session : null;
+  // A fixed package's calendar and price never depend on titleId, so a missing title still shows its real
+  // date/slot picker and price (resolved.preview) instead of hiding them; pay() stays blocked by titleReady below.
+  const session = resolved ? (resolved.ok ? resolved.session : (resolved.preview ?? null)) : null;
   const duration = session?.durationMinutes ?? 0;
   const quote = useMemo(() => (pkg ? buildQuote(pkg, addOnIds, flowMode, session, payPct(advancePercent, payPlan), { addOns: catalog.addOns, taxPercent: catalog.taxPercent, coupon }) : null),
     [pkg, addOnIds, flowMode, session, advancePercent, payPlan, catalog.addOns, catalog.taxPercent, coupon],
@@ -168,6 +170,7 @@ export function BookingFlow(props: BookingFlowProps) {
   const addendum = pkg && pkg.service !== "visit" && pkg.service !== "celebration" ? POLICY_DOCS[pkg.service] : null;
   const capacity = pkg?.capacity ?? 1;
   const isFree = (quote?.total ?? 0) === 0;
+  const titleReady = !pkg?.requiresTitle || titles.some((ti) => ti.id === sessionInput.titleId);
 
   const releaseHold = useCallback(async (h: Hold | null) => {
     if (!h) return;
@@ -323,18 +326,23 @@ export function BookingFlow(props: BookingFlowProps) {
 
   const detailsOk = name.trim().length >= 2 && /^[6-9]\d{9}$/.test(phone.replace(/\D/g, "").slice(-10)) && /.+@.+\..+/.test(email) && (otpOk || !otpRequired);
   const consentOk = agreeTerms;
-  const canPay = !!hold && detailsOk && consentOk && !paying;
+  const canPay = !!hold && titleReady && detailsOk && consentOk && !paying;
   // What still blocks the confirm button, in page order. Tapping the button (or an item) jumps to the first one.
   const missing = [
+    !titleReady && { key: "movie" as const, label: t.book.missingMovie },
     !hold && { key: "slot" as const, label: t.book.missingSlot },
     !detailsOk && { key: "details" as const, label: t.book.missingDetails },
     !consentOk && { key: "terms" as const, label: t.book.missingTerms },
-  ].filter((m): m is { key: "slot" | "details" | "terms"; label: string } => !!m);
-  function goTo(key: "slot" | "details" | "terms") {
+  ].filter((m): m is { key: "slot" | "details" | "terms" | "movie"; label: string } => !!m);
+  function goTo(key: "slot" | "details" | "terms" | "movie") {
     if (key === "terms") {
       const box = document.querySelector<HTMLInputElement>('[data-testid="consent-terms"]');
       box?.scrollIntoView({ behavior: "smooth", block: "center" });
       box?.focus({ preventScroll: true });
+      return;
+    }
+    if (key === "movie") {
+      document.querySelector('[data-testid="session-step"]')?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     document.getElementById(key === "slot" ? "step-slot" : "step-details")?.scrollIntoView({ behavior: "smooth", block: "start" });
