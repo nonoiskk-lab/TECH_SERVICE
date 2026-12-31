@@ -1,0 +1,70 @@
+{
+  "$meta": {
+    "name": "THIRD SPACE design tokens",
+    "version": "7.1.0",
+    "date": "2026-12-03",
+    "source": "src/styles/tokens.css (the single source of truth). The live style guide is Admin > Design system (/admin/design).",
+    "credit": "Structure from the owner's Cinema Design System Audit & Build Plan (Cinema tickets booking app by Yuriy Apretov, CC BY 4.0)",
+    "rollback": "Orange and white v6.1 is commit 8f69e04",
+    "status": "Implemented, preview only, not owner-approved"
+  },
+  "color": {
+    "theme": "indigo and white, with a night tone for pictures and one warm spark accent",
+    "rule": "about 60% neutrals, 30% indigo, 10% spark",
+    "indigo-500": "#5B5CE2",
+    "indigo-600": "#4A4BD0",
+    "indigo-800": "#3F3BBF",
+    "night-900": "#14123A",
+    "night-800": "#1D1A52",
+    "spark-400": "#FFB454",
+    "spark-300": "#FFD08A",
+    "ink": "#15132B",
+    "white": "#FFFFFF",
+    "lavender-50": "#F6F5FF",
+    "lavender-100": "#ECEBFF",
+    "lavender-200": "#D3D0FF",
+    "lavender-300": "#D9D6F5",
+    "slate-500": "#7D79B0",
+    "slate-700": "#54508A",
+    "mode-theatre": "#E4572E",
+    "mode-podcast": "#F2A33A",
+    "mode-studio": "#3FB3A3",
+    "contrast": {
+      "white-on-indigo-500": "5.1:1",
+      "indigo-800-on-white": "8:1",
+      "ink-on-white": "17:1 or better",
+      "white-on-night-900": "16:1"
+    }
+  },
+  "names": {
+    "brand": "--ts-brand (indigo fill), --ts-brand-hover, --ts-brand-pressed, --ts-on-brand",
+    "accent": "--ts-accent (accent colour used as text), --ts-accent-strong, --ts-accent-ink",
+    "spark": "--ts-spark",
+    "note": "v7.1 replaced the legacy names gold and warm (they meant orange) with brand and accent"
+  },
+  "bands": {
+    "ts-band-dark": "indigo, white text, white buttons (hero, page headers, header bar, statement band)",
+    "ts-band-night": "night, white text, spark accent (room pictures, gallery, footer)",
+    "ts-band-light": "cool white",
+    "ts-band-lavender": "lavender, ink text"
+  },
+  "type": {
+    "headings": "Bricolage Grotesque 700 to 800",
+    "text": "Poppins 400 to 700 (Devanagari included)",
+    "display-xl": "clamp(2.75rem, 7.4vw, 6.5rem), home hero only",
+    "display": "clamp(2.5rem, 6.4vw, 5rem), h1",
+    "title": "clamp(2rem, 4.2vw, 3.25rem), h2 section titles",
+    "heading": "clamp(1.375rem, 1.5vw + 0.9rem, 1.75rem), h3",
+    "subheading": "1.125rem, h4",
+    "body": "1rem / 1.65",
+    "small": "0.875rem / 1.5",
+    "caption": "0.75rem minimum"
+  },
+  "shape": { "field": "12px", "card": "20px", "media": "28px", "pill": "999px" },
+  "elevation": {
+    "1": "0 1px 2px rgba(21,19,43,.06), 0 4px 14px rgba(40,30,120,.08)",
+    "2": "0 2px 4px rgba(21,19,43,.06), 0 14px 36px rgba(40,30,120,.16)",
+    "3": "0 4px 8px rgba(14,12,58,.2), 0 30px 70px rgba(14,12,58,.42)"
+  },
+  "spacing": { "section": "64px, 96px from 1024px", "container": "1200px", "tap": "44px" }
+}
